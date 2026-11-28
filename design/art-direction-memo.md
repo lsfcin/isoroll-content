@@ -36,7 +36,9 @@
 - **Camera distance & shader strength:**
   - Zoom/distance strongly governs readability: `Pixel Art 3D` looked minimally decent at one zoom extreme and overly blurry at the other, while painted/ink lenses (`Tinta & Guache`, etc.) worked better at the opposite zoom. Shaders and outlines must adapt cleanly to camera distance.
   - Non-pixel lenses feel too modest/timid — add a **shader strength/intensity control** and pair **textures + shaders** rather than relying on post-process filters over flat colors alone.
-- **Lab v2 UX & honesty fixes:**
-  - Fix **inverted mouse-wheel zoom** in `controls.js` / `lab-engine.js`.
-  - **Reference Wall (Tab 2):** embed images/videos/previews directly in the cards so Lucas can judge visually without clicking out to every link.
-  - **Scope honesty:** Observatório alone is narrow (coastal stone) and won't exercise all shader strengths — acceptable for a first study, expand test scenes later. Keep 2D portrait style labels separate from placeholder 3D meshes ("ugly" coded models look nothing like Hades or Arcane and must not wear those labels).
+- **Lab v2 & Reference Wall scope (2026-11-28):**
+  - Core thesis sharpened: **existence proof that cheap, zero-UV 3D geometry (easy monster/character creation) can render as high-craft 2D on PC & 390 px phone**, with **no new character animations** right now (only 12 fps normal walk + 60 fps graphic VFX).
+  - Research synthesized in [npr-3d-to-2d-research.md](npr-3d-to-2d-research.md); `lab.html` v2 upgraded with Tab 2 first-class Reference Wall (13 local visual previews + 5-axis taste interview), zero-UV triplanar materials, primitive Coral Golem test actor, zoom-adaptive outlines + discrete texel-snapped Pixel Art 3D, shader intensity slider, fixed wheel zoom, and redesigned 60 fps `ShaderMaterial` slash VFX.
+- **Multi-style "ao sabor do narrador" hypothesis (2026-11-28):**
+  - Instead of forcing one house look, test whether one shared cheap-3D geometry layer can feed **swappable narrator themes** (e.g. Sable ligne-claire, Orbitals retro-anime toon, Deep Paint watercolor, Project Shadowglass 3D pixel art, or D4 offline 2D + normal maps like Sea of Stars / D.O.R.F.).
+  - Session 2 reverses HOW each reference achieves its look into `design/npr-techniques-matrix.md` before prototyping the top 2–3 themes in Session 3.

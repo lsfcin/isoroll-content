@@ -74,3 +74,25 @@
 - [Undershine lighting](https://lucassf.pages.dev/isoroll/undershine-light-post) — Second per-pixel map (wall, depth) so a fire lights each wall. [spritefusion-normals].
 - [Brush-shader snowboard](https://lucassf.pages.dev/isoroll/brush-snowboard-post) — three.js painterly shader; reproduce in the offline bake. [style-tests].
 - [Low-poly as pixel art](https://lucassf.pages.dev/isoroll/lowpoly-pixel-post) — 32x32 textures, 360 px render, upscaled. [style-tests].
+
+## 3D→2D & 2D-Lit-Like-3D Art Direction Canon (2026-11-28)
+
+### Advanced Toon Shading (anime / hard shadows / camera-dependent)
+- [Orbitals (2026)](https://www.youtube.com/watch?v=q2RU7o2S9Aw) — [site](https://www.orbitalsgame.com/); retro sci-fi anime 3D→2D; top teardown target in Session 2.
+- [Serie from Frieren (80.lv)](https://80.lv/articles/stylized-take-on-serie-from-frieren-that-feels-purely-2d) — 3D→pure 2D anime/Disney breakdown.
+- [Wild Blue Skies (Make Visual)](https://makevisual.com/project/wild-blue-skies-ft) — stylized 3D→2D visual benchmark.
+- Lucas IG batch (pending `video --level full` in Session 2): [DgP86gjAZ5v](https://www.instagram.com/p/DgP86gjAZ5v/) · [DfggZZiTSL3](https://www.instagram.com/p/DfggZZiTSL3/) · [Dc6xKl3Ph2S](https://www.instagram.com/p/Dc6xKl3Ph2S/) ("bem interessante") · [DfIuElQAQcN](https://www.instagram.com/p/DfIuElQAQcN/) ("excelente") · [DecdQ9ltnjf](https://www.instagram.com/p/DecdQ9ltnjf/) (combat animation) · [DgQRwIzsqLe](https://www.instagram.com/reel/DgQRwIzsqLe/) (INBOX 2026-11-27: "se o isoroll fosse isso einn").
+
+### Painterly & Illustrative 3D→2D
+- [Blender Deep Paint (Gaku Tada)](https://gakutada.com/dp-en/) — [children's book case](https://www.creativebloq.com/art/animation/this-blender-deep-paint-artist-makes-3d-look-like-a-childrens-book-brought-to-life); watercolor/oil 3D→2D wow reference.
+- [MIO: Memories in Orbit](https://www.creativebloq.com/3d/video-game-design/mio-memories-in-orbits-stunning-hand-drawn-art-direction-explained-by-its-creators) — [video](https://www.youtube.com/watch?v=38tZ9yeyoz0); hand-drawn interactive world.
+- [Singularity (Blender Studio)](https://studio.blender.org/projects/singularity/) — pictorial 3D experimentation.
+- **Danse Macabre** — AI-assisted oil-paint 3D reference (verify source/mechanics in Session 2).
+- [Sable](https://www.creativereview.co.uk/meet-sable-a-game-for-people-that-dont-like-video-games/) — [video](https://www.youtube.com/watch?v=a0evJUp7-aw); illustrative ligne-claire, flagged by Lucas as state-of-the-art.
+
+### 3D Pixel Art & Neural Stylization
+- [Project Shadowglass](https://80.lv/articles/interview-how-project-shadowglass-creates-its-impossible-fully-3d-pixel-art-look) — fully 3D pixel art pipeline; companion GDC talk [How We Draw a 3D...](https://gdcvault.com/play/1035701/How-We-Draw-a-3D) + **Never's End** (verify Session 2).
+- Neural 3D stylization (audit vs RTX 3050 6GB & mobile in Session 2): [AnyStyle 3DGS](https://anystyle3dgs.github.io/) · [StyleGaussian](https://kunhao-liu.github.io/StyleGaussian/) · [Diffutoon-2](https://ecnu-cilab.github.io/DiffutoonProjectPage/) ([video](https://www.youtube.com/watch?v=Nsa5CDfIL_g)) · [Disney Research 2026](https://arxiv.org/abs/2611.30945).
+
+### Inverse Lane: 2D Sprites Lit Like 3D (normal maps + dynamic lighting; pairs with `[spritefusion-normals]`)
+- **The Siege and the Sandfox** (2025, hand-drawn normals), **Sea of Stars** (2023, custom 2D lighting/day-night), **Lost Crypt** & **Happy Harvest** (Unity downloadable 2D normal-map demos), **D.O.R.F.** (isometric RTS sprite normals + shadow casting), **Nome** (2D PBR), **Pyramid Plunge** (per-pixel lit pixel art), **Hollow Knight** (2D atmospheric integration).

@@ -13,4 +13,5 @@
 | [`feel-rig/build.py`](feel-rig/build.py) | [`feel-rig/build.pyi`](feel-rig/build.pyi) | build.py — assemble painter-feel-rig.html from rig.frag + kit_b64.txt (repo copy; publish via Artifact tool, same URL) |
 | [`feel-rig/kit_b64.txt`](feel-rig/kit_b64.txt) | — | ← add first-line comment |
 | [`feel-rig/stage_kit_paint.py`](feel-rig/stage_kit_paint.py) | [`feel-rig/stage_kit_paint.pyi`](feel-rig/stage_kit_paint.pyi) | stage_kit_paint.py — one-off: stage P5 kit-painting inputs into output/gen-inbox (arm A + arm B) |
+| [`npr-3d-to-2d-research.md`](npr-3d-to-2d-research.md) | — | Technical synthesis for `[art-direction]` (2026-11-28): how deliberately simple, UV-free 3D geometry reads as crafted 2D art on PC and 390 px mobile screens. |
 <!-- routing:end -->
