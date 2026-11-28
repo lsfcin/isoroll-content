@@ -45,4 +45,14 @@
   3. **Painterly Rendering:** Watercolor/oil/gouache (Hades, Arcane, Blender Deep Paint, MIO, Singularity, Danse Macabre, Oil-Paint).
   4. **Pixel Art Rendering:** 3D pixel art (Project Shadowglass, Never's End, t3ssel8r, DrunkyFrogGames, Diorama).
   5. **Stylized Realism:** Realistic materials/lighting + 2D/3D normal-map bridge (D.O.R.F., Nome, Siege & Sandfox).
-  - Each style governs **shaders, lighting, materials, and animation cadence/feel** (not post-process alone). Pending Session 1 eyeball gate: Lab v2 A/B test (`../../outputs/isoroll-travessia/dist/lab.html`) + 5-axis Taste Interview; Session 2 reverses HOW each reference works (`design/npr-techniques-matrix.md`) before prototyping themes in Session 3.
+  - **North Star — Easy Content Generation (Lucas, 2026-11-28):** Creating the 2nd hero, 2nd monster, or new map must stay fast and cheap (0-UV / shader-driven / modular / geometry-derived), never per-asset hand-painting or hand-drawn normal maps.
+
+## Lab v2 Eyeball Verdict & Bug List (Lucas, 2026-11-28)
+
+- **Telemetry (PC):** 191 fps (p95 10.1 ms), 1 draw (`A=baseline/flat` vs `B=gouache-hades/tex`). Physical phone GPU check still pending.
+- **Triplanar brick alignment bug:** World-space floor pattern aligns 100% with camera horizontal/vertical axes at some angles, producing unnatural vertical stripes — rotate floor triplanar axes off-grid from all 8 camera views.
+- **Pixel Art 3D regression:** Looked worse than Lab v1, and intensity slider had negligible effect (v1 worked at max zoom; v2 inverted `lowHeightForZoom`, hurting close-up legibility).
+- **Linha Clara:** Best of the 3 (interesting at **150% intensity**, not yet sufficient), and reads **cleaner with triplanar textures OFF** (flat planes).
+- **Cadence & VFX locked:** **12 fps character + 60 fps VFX** confirmed ideal; graphic VFX improved over v1 but still reads exaggerated/"goofy", so **VFX Simples 60 fps** remains superior for now.
+- **5-Axis Interview & 5-Style principle:** Answers (`Selective thin line`, `Pixel + dither`, `Equal hero/scene weight`, `Dark fantasy`, `Modular customizer`) are exploratory signals only — Lucas explicitly requires **enabling all 5 narrator styles** rather than locking one.
+- **Reference votes:** `sim` = `art-of-hades`, `oil-paint`, `t3ssel8r`, `brush-rush`, `feather-3d`, `vertex-paint`, `pixel-lighter`, `undershine`, `nostra-grass`, `diorama`, `ludo-directional`; `talvez` = `maxime-painterly`, `drunkyflog-360p`, `caio-lowpoly`, `three-halftone`, `guilty-gear-gdc`, `pixelfx`, `drawing-spin-up`; `nao` = `animated-drawings`.

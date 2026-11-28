@@ -9,14 +9,13 @@
 
 **🔵 [art-direction] Player artwork in nine views**
 
-Compare playable treatments in the Observatório das Marés encounter. Lucas approved its spatial feel and fluidity, judged the current flat low-poly style and continuous 60 fps motion insufficient, and locked the **translated** reading (Hades model: player's portrait stays in UI; character is translated into Isoroll's house style). Options, effort & panel verdicts: [design/art-direction-memo.md](design/art-direction-memo.md). [src: agent 2026-11-28]
-  - **[art-direction-v2] 5-Style Narrator Library (cheap 3D → 2D; Illustrative flagship):**
-    - **Pending eyeball gate (Lucas):** test Lab v2 A/B (`../../outputs/isoroll-travessia/dist/lab.html`, PC + 390 px phone: 3 zero-UV pipelines, Coral Golem crude mesh, 60 fps shader VFX) + Tab 2 5-axis Taste Interview.
-    - **Session 2 (Reference Teardown + Wall v3):** extract 6 IG posts (`DgP86gjAZ5v`, `DfggZZiTSL3`, `Dc6xKl3Ph2S`, `DfIuElQAQcN`, `DecdQ9ltnjf`, `DgQRwIzsqLe`) via `video --level full`; reverse-engineer HOW Lucas's **5 target styles** work — **#1 Illustrative flagship (Sable)** first, then **Toon (Orbitals, Frieren)**, **Painterly (Deep Paint, MIO, Singularity)**, **Pixel 3D (Shadowglass)**, **Realism (D.O.R.F., Nome)**, plus audit AnyStyle/StyleGaussian/Diffutoon/arXiv:2611.30945 — across shaders, lighting, animation cadence, 0-UV cheap 3D, and 390 px cost → `design/npr-techniques-matrix.md` + Visual Wall v3.
-    - **Session 3 (Lab v3 & Pricing):** prototype flagship Illustrative + next narrator themes on the same cheap 3D assets, verify phone frame times (`<= 16.7 ms`), and price the 2nd asset.
-  - **3D customizer candidate:** parametric articulated parts + sockets for humanoids and monsters (VLM-assisted portrait→preset translation; CSG/SDF reserved for rigid gear/props, never deforming joints).
-  - **D4 (offline bake) reopen gate:** conditional on live 3D + shaders + temporal rendering crossing Lucas's visual bar at real phone scale and frame time; keep "anything that rotates passes through known geometry".
-  - **Next after taste filter:** price the *second* asset (player character + narrator creature/prop) across hands-on minutes, free-tool limits, repairs, download size and phone/PC frame times before adopting a renderer. Platform comparison: `../isoroll-module/ROADMAP.md` [isoroll-2].
+Lucas approved Observatório's spatial feel, rejected flat low-poly and continuous 60 fps, and locked the **translated** reading (Hades: portrait in UI, house-style actor on board). Options & Lab v2 verdict: [design/art-direction-memo.md](design/art-direction-memo.md). [src: agent 2026-11-28]
+  - **[art-direction-v2] 5-Style Narrator Library (cheap 0-UV 3D → 2D; Illustrative flagship):**
+    - **Pending eyeball gate (Lucas):** test Lab v2.5 (`../../outputs/isoroll-travessia/dist/lab.html` :8765, PC + physical 390 px phone `<= 16.7 ms`): `#1 Ilustrativo · Sable` slice (3-band flat ramp, 0 tex), 32° rotated floor triplanar fix, fixed Pixel Art 3D zoom/strength, `VFX Simples 60 fps` default, and Wall v3 (5 Styles + 6 IG frames).
+    - **Session 3 (Lab v3 & Pricing):** refine `#1 Illustrative` from Lucas's eyeball (anchor hatch against pan crawl, verify phone fill-rate), prototype `#2 Toon`, `#3 Painterly`, `#4 Pixel 3D` and `#5 2D-Lit-3D` on the same 0-UV assets, redesign 60 fps graphic VFX, and price the 2nd asset. Matrix & N1 kill-gate: [design/npr-techniques-matrix.md](design/npr-techniques-matrix.md).
+  - **3D customizer candidate:** parametric articulated parts + sockets for humanoids/monsters (VLM portrait→preset; CSG/SDF for rigid gear only).
+  - **D4 (offline bake) reopen gate:** reopen if live 3D + shaders + stepped acting pass Lucas's bar at real phone scale/frame time; keep rotation through geometry.
+  - **Next after taste filter:** price the *second* asset (hands-on minutes, free limits, repairs, size, frame time). Platform comparison: `../isoroll-module/ROADMAP.md` [isoroll-2].
 
 ## Foundry production baseline (2026-07-29)
 
@@ -165,6 +164,12 @@ Open work (not scheduled — BAKEOFF-time, listed so it is not re-derived):
       ComfyUI `/history` + `prompt_id`; batch mode (multiple prompts / seed range).
 - [ ] `cli/sprite_splitter.py`: 5-panel layouts → `tiles/{name}/{name}_{facing}.png` + rembg (character
       lane, unaffected by the replan).
+
+## Rejected
+
+- **Neural 3D runtime stylization (`AnyStyle 3DGS`, `StyleGaussian`, `Diffutoon-2` / `arXiv:2611.30945`, Disney multi-layer 3DGS):** killed 2026-11-28 (N1 gate, `design/npr-techniques-matrix.md`) — 12–24 GB VRAM exceeds 3050 6 GB; breaks 9-view geometry and 16.7 ms mobile budget.
+- **2D cutout puppets (`Animated Drawings`):** killed 2026-11-28 (T3a + Lucas `nao`) — mirror fails 8+1 views.
+- **Per-frame hand-drawn 2D (`Eternal Life of Goldman` workflow):** rejected 2026-11-28 (`DfIuElQAQcN`) — up to 1 year/area violates minute-scale content generation.
 
 ## Verification
 
