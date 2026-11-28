@@ -25,3 +25,18 @@
 - **Observatório baseline:** spatial feel and fluidity approved on PC & phone; **flat low-poly shading and continuous 60 fps motion are explicitly insufficient**. Needs shader/paint pass + 12 fps stepped acting + graphic VFX.
 - **3D customizer + CSG:** use rigid articulated parts and parametric sockets for humanoids and monsters (different base rigs per body plan); reserve Constructive Solid Geometry (CSG) / Signed Distance Fields (SDF) for rigid armor/gear/props, never deforming joints.
 - **D4 (offline Python bake) reopen gate:** keep "anything that rotates passes through known geometry"; reopen D4 for standalone play only if live 3D + shaders + stepped acting pass Lucas's visual bar at real phone scale and frame time.
+
+## Lab v1 feedback & v2 requirements (Lucas, 2026-11-28)
+
+- **3D → 2D stylization gap (research needed before locking a look):** DrunkyFrogGames ([reel](https://www.instagram.com/reel/DfqSGsDsBx7/)) shows 3D genuinely reading as 2D; Lab v1 is still far from that bar. Pixelation is only one option among others. Reaching convincing 3D → 2D requires combining authored/painted textures (currently missing; Observatório uses flat vertex colors), pixel shaders, camera-distance scaling, and outlines — study stylized Non-Photorealistic Rendering (NPR) deeply before choosing.
+- **Temporal cadence & VFX (decided):**
+  - **12 fps normal** preferred for character walk (acting concept works, but current squash/bounce walk is exaggerated — tone down).
+  - **VFX must run at 60 fps** — low-fps/stepped VFX looks bad in all cases.
+  - Current "Hades graphic VFX" looks ugly due to weak implementation, not the Hades reference itself; redesign properly at 60 fps.
+- **Camera distance & shader strength:**
+  - Zoom/distance strongly governs readability: `Pixel Art 3D` looked minimally decent at one zoom extreme and overly blurry at the other, while painted/ink lenses (`Tinta & Guache`, etc.) worked better at the opposite zoom. Shaders and outlines must adapt cleanly to camera distance.
+  - Non-pixel lenses feel too modest/timid — add a **shader strength/intensity control** and pair **textures + shaders** rather than relying on post-process filters over flat colors alone.
+- **Lab v2 UX & honesty fixes:**
+  - Fix **inverted mouse-wheel zoom** in `controls.js` / `lab-engine.js`.
+  - **Reference Wall (Tab 2):** embed images/videos/previews directly in the cards so Lucas can judge visually without clicking out to every link.
+  - **Scope honesty:** Observatório alone is narrow (coastal stone) and won't exercise all shader strengths — acceptable for a first study, expand test scenes later. Keep 2D portrait style labels separate from placeholder 3D meshes ("ugly" coded models look nothing like Hades or Arcane and must not wear those labels).
