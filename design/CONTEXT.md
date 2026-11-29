@@ -14,5 +14,5 @@
 | [`feel-rig/kit_b64.txt`](feel-rig/kit_b64.txt) | — | ← add first-line comment |
 | [`feel-rig/stage_kit_paint.py`](feel-rig/stage_kit_paint.py) | [`feel-rig/stage_kit_paint.pyi`](feel-rig/stage_kit_paint.pyi) | stage_kit_paint.py — one-off: stage P5 kit-painting inputs into output/gen-inbox (arm A + arm B) |
 | [`npr-3d-to-2d-research.md`](npr-3d-to-2d-research.md) | — | Technical synthesis for `[art-direction]` (2026-11-28): how deliberately simple, UV-free 3D geometry reads as crafted 2D art on PC and 390 px mobile screens. |
-| [`npr-techniques-matrix.md`](npr-techniques-matrix.md) | — | Session 2 reverse-engineering for `[art-direction-v2]` (2026-11-28): **easy content generation** (`0-UV / modular`) on PC & 390 px phone (`<= 16.7 ms`). |
+| [`npr-techniques-matrix.md`](npr-techniques-matrix.md) | — | Session 3 consolidation for `[art-direction-v2]` (2026-11-29): **easy content generation** (`0-UV / modular`) on PC & 390 px phone (`<= 16.7 ms`). |
 <!-- routing:end -->

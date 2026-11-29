@@ -10,9 +10,9 @@
 **🔵 [art-direction] Player artwork in nine views**
 
 Lucas approved Observatório's spatial feel, rejected flat low-poly and continuous 60 fps, and locked the **translated** reading (Hades: portrait in UI, house-style actor on board). Options & Lab v2 verdict: [design/art-direction-memo.md](design/art-direction-memo.md). [src: agent 2026-11-28]
-  - **[art-direction-v2] 5-Style Narrator Library (cheap 0-UV 3D → 2D; Illustrative flagship):**
-    - **Pending eyeball gate (Lucas):** test Lab v2.5 (`../../outputs/isoroll-travessia/dist/lab.html` :8765, PC + physical 390 px phone `<= 16.7 ms`): `#1 Ilustrativo · Sable` slice (3-band flat ramp, 0 tex), 32° rotated floor triplanar fix, fixed Pixel Art 3D zoom/strength, `VFX Simples 60 fps` default, and Wall v3 (5 Styles + 6 IG frames).
-    - **Session 3 (Lab v3 & Pricing):** refine `#1 Illustrative` from Lucas's eyeball (anchor hatch against pan crawl, verify phone fill-rate), prototype `#2 Toon`, `#3 Painterly`, `#4 Pixel 3D` and `#5 2D-Lit-3D` on the same 0-UV assets, redesign 60 fps graphic VFX, and price the 2nd asset. Matrix & N1 kill-gate: [design/npr-techniques-matrix.md](design/npr-techniques-matrix.md).
+  - **[art-direction-v2] Isolated Style Studies + Transversal Layer (`[art-direction]`):**
+    - **Next — Isolated Study #1 (`Ilustrativo`):** Build standalone outside Observatório's `MeshStandardMaterial` (pure custom NPR shader from scratch, zero leaked PBR gradients/noise) and iterate directly against *Sable* / *Moebius* / *Feather-3D* until Lucas's eyeball bar is met. Also extract new water reel [`Deb7phGMK-m`](https://www.instagram.com/reel/Deb7phGMK-m/) (`video --level full`).
+    - **Queued studies (one isolated sandbox per style before re-integrating into main prototype):** `#2 Advanced Toon` (*Orbitals* / *Frieren* / *Hades*), `#3 Painterly` (**`Brush Rush` Snowboarding** + *Oil-Paint*), `#4 Pixel Art 3D` (*NOSTRA* / *t3ssel8r* / *Never's End*), and **Transversal Layer** (reactive water `@thirteen_autumns` + `Deb7phGMK-m`, normal light `Pixel Art Lighter` / `Undershine`, instanced grass `nostra-grass`). Matrix & N1 kill-gate: [design/npr-techniques-matrix.md](design/npr-techniques-matrix.md).
   - **3D customizer candidate:** parametric articulated parts + sockets for humanoids/monsters (VLM portrait→preset; CSG/SDF for rigid gear only).
   - **D4 (offline bake) reopen gate:** reopen if live 3D + shaders + stepped acting pass Lucas's bar at real phone scale/frame time; keep rotation through geometry.
   - **Next after taste filter:** price the *second* asset (hands-on minutes, free limits, repairs, size, frame time). Platform comparison: `../isoroll-module/ROADMAP.md` [isoroll-2].
@@ -97,23 +97,11 @@ Then D10 thin walls, then PLAYABLE.
 - S4 enclosure masks, S4t and S4b dimensional vocabulary are container-specific to arm A; work is preserved at 92b6c50 and resumes only if arm A wins BAKEOFF.
 - S6 slice/stitch, edge alpha ramps and ground transitions return only if arm A wins. Cross-view sprite checks stay with the arm A baseline; rendered arm B is consistent by construction.
 
-## Research finding — Wang tiles apply, and they qualify a kill-log row (2026-07-30, Lucas asked)
+## Research finding — Wang tiles (2026-07-30, Lucas asked)
 
-Finite Wang sets match edge colours; corner tiles also constrain diagonal neighbours, fixing corner joins, halving texture memory and simplifying tiling (Lagae & Dutré 2006). Floors need this diagonal constraint; the painter grammar's dual-grid is the same idea, including its blob-47 → ~16 reduction. Sources: [refs/REFS.md](refs/REFS.md).
-
-The kill-log's impossibility applies to one sprite per piece, not variant sets; SCENE-CREATION.md already qualifies it. Derouet-Jourdan et al. cover our stone/brick `wall_band`: boundless, hash-placed stochastic patterns with "no cross" and "no long lines" controls.
-
-A′ selects a neighbour-matched variant in O(1), without a paint-stroke re-render; B re-renders the affected region. This is A′'s painter-latency advantage, not a reason to restore the parked painter. Variants are rendered rather than painted, preserving D6's texture-scale art cost. Wang tiling gives structural continuity, not a globally registered mural: murals stay decals. Bake variants per projection family (×3), pricing D7's unique-pixel memory guard.
-
-Open work (not scheduled — BAKEOFF-time, listed so it is not re-derived):
-- [ ] Decide the matching unit for a 3D cell: our "edge" is a vertical edge between wall-band faces
-      (1×3 voxels), not a flat square side. Corner colours would live on the module's face corners.
-- [ ] The bake must be able to *produce* a variant that meets a given boundary colour. Two candidate
-      routes: Cohen-2003-style graphcut from a source texture, or the Derouet-Jourdan route of
-      generating the brick STRUCTURE procedurally and painting bricks — the latter fits our linework
-      look and D6 better.
-- [ ] Reuse the BAKEOFF cross-cell edge-energy oracle as the falsifier: it can *measure* whether A′
-      reaches arm B's continuity, which is what turns this from an argument into a result.
+Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory and solving corner joins (Lagae & Dutré 2006). Derouet-Jourdan et al. cover stone/brick `wall_band` procedurally ("no cross / no long lines"). `A′` selects a neighbour-matched variant in O(1) (3 projection families, murals stay decals), while `B` re-renders. Open at BAKEOFF-time:
+- [ ] Define 3D cell matching unit (1×3 vertical edge vs face corners) and variant generation route (Derouet-Jourdan procedural brick vs Cohen graphcut).
+- [ ] Measure `A′` vs `B` cross-cell edge energy at BAKEOFF.
 
 ## Backlog
 
@@ -169,7 +157,9 @@ Open work (not scheduled — BAKEOFF-time, listed so it is not re-derived):
 
 - **Neural 3D runtime stylization (`AnyStyle 3DGS`, `StyleGaussian`, `Diffutoon-2` / `arXiv:2611.30945`, Disney multi-layer 3DGS):** killed 2026-11-28 (N1 gate, `design/npr-techniques-matrix.md`) — 12–24 GB VRAM exceeds 3050 6 GB; breaks 9-view geometry and 16.7 ms mobile budget.
 - **2D cutout puppets (`Animated Drawings`):** killed 2026-11-28 (T3a + Lucas `nao`) — mirror fails 8+1 views.
-- **Per-frame hand-drawn 2D (`Eternal Life of Goldman` workflow):** rejected 2026-11-28 (`DfIuElQAQcN`) — up to 1 year/area violates minute-scale content generation.
+- **Per-frame hand-drawn 2D (`Eternal Life of Goldman` workflow):** rejected 2026-11-28 (`DfIuElQAQcN`) — up to 1 year/area violates minute-scale content generation (kept as visual bar only).
+- **#5 Stylized Realism (`D.O.R.F.`, `Shadowglass`):** dropped 2026-11-29 (Lucas Lab v2.5 verdict) — normal-map dynamic lighting (`Pixel Art Lighter`) promoted to Transversal Layer across the 4 remaining styles.
+- **Multi-style NPR patched over Observatório's monolithic `MeshStandardMaterial` (`lab.html` v1–v3):** rejected 2026-11-29 (Lucas Lab v3 verdict: `#1` and `#2` both *Fraco*) — leaks PBR shadow gradients and reads as generic old cel-shading with high token burn; replaced by isolated per-style studies built from scratch against reference targets.
 
 ## Verification
 

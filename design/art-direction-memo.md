@@ -56,3 +56,26 @@
 - **Cadence & VFX locked:** **12 fps character + 60 fps VFX** confirmed ideal; graphic VFX improved over v1 but still reads exaggerated/"goofy", so **VFX Simples 60 fps** remains superior for now.
 - **5-Axis Interview & 5-Style principle:** Answers (`Selective thin line`, `Pixel + dither`, `Equal hero/scene weight`, `Dark fantasy`, `Modular customizer`) are exploratory signals only — Lucas explicitly requires **enabling all 5 narrator styles** rather than locking one.
 - **Reference votes:** `sim` = `art-of-hades`, `oil-paint`, `t3ssel8r`, `brush-rush`, `feather-3d`, `vertex-paint`, `pixel-lighter`, `undershine`, `nostra-grass`, `diorama`, `ludo-directional`; `talvez` = `maxime-painterly`, `drunkyflog-360p`, `caio-lowpoly`, `three-halftone`, `guilty-gear-gdc`, `pixelfx`, `drawing-spin-up`; `nao` = `animated-drawings`.
+
+## Lab v2.5 & Wall v3 Verdict (Lucas, 2026-11-29)
+
+- **Telemetry (PC):** 400 fps (p95 9.8 ms), 23 draws (`A=baseline/flat/100%` vs `B=illustrative-sable/flat/100%`). Physical 390 px phone check pending Session 3.
+- **Lab v2.5 visual verdict:** `illustrative-sable` improved dramatically at **150% strength + 12 fps acting + graphic VFX** (both Sable and graphic VFX read much better), though noise/artifacts remain near tonal thresholds. Other lenses (`gouache-hades`, `pixel-3d`, `linha-clara`) are still weak.
+- **4-Style Library + Transversal Layer (taxonomy v4):**
+  1. **#1 Illustrative (Flagship):** *Sable*, *Moebius*, *Feather-3D*.
+  2. **#2 Advanced Toon:** *Orbitals*, *Frieren*, and **Hades** (reclassified here by resulting visual style rather than technique).
+  3. **#3 Painterly / Pictorial:** **`Brush Rush` (Snowboarding)** is the category winner, alongside *Oil-Paint*, *Deep Paint*, *MIO*, *Singularity*.
+  4. **#4 Pixel Art 3D:** **`NOSTRA` (`@runecraft_studios`)** + *t3ssel8r*, *Never's End*, *Diorama*, *Dim Rath*.
+  - **#5 Stylized Realism dropped:** *D.O.R.F.* and *Shadowglass* discarded (`nao`).
+  - **Transversal Layer (cross-style):** *Pixel Art Lighter* (editable normals / local light, moved out of Realism), *Undershine*, **`@thirteen_autumns`** (reactive water `DgQRwIzsqLe`, curtain `DgGKyX7M8c1`, sand `DfsWJh6t9ss`, torch trail `DfczAjuIxIv`), **`@runecraft_studios` / *NOSTRA*** (37k grass `DfwMdQ6hGlh`, winter `DfrC6gNBZSa`, water reflection `Dfl5VeghaTb`), *5-step hit juice* (`DecdQ9ltnjf`), *Vertex Paint*, and `12 fps acting + 60 fps VFX`.
+  - **Infeasible references kept as visual bar only:** *Eternal Life of Goldman* (`DfIuElQAQcN`).
+- **Session 3 scope (approved Option A, focused):** Replace 5-axis interview with **per-style evaluation panel**, update Wall v4, eliminate the 5 artifact sources in **#1 Illustrative**, and prototype **#2 Advanced Toon** (0-UV spherical/capsule proxy normals). Defer `#3 Painterly`, `#4 Pixel 3D`, and transversal feature code to Session 4 so Session 3 stays razor-focused.
+
+## Lab v3 Verdict & Isolated-Studies Pivot (Lucas, 2026-11-29)
+
+- **Telemetry (PC):** `235 fps (p95 8.1 ms) · zoom 1.08× · 1 draws` (`A=illustrative-sable/flat/100%/12fps-acting/graphic`).
+- **Lab v3 visual verdict:**
+  - `#1 Illustrativo` (**Fraco**): still has shadow gradients, noise/artifacts, and lines that lack clear hand-drawn quality.
+  - `#2 Toon Avançado` (**Fraco**): reads like generic old cel-shaded 3D, far from references (*Orbitals* / *Frieren* / *Hades*), with heavy black outlines.
+  - Note: Lucas still wants to test and enable all styles, but patching all styles inside one monolithic prototype burns tokens with tiny visual gain.
+- **Strategic pivot (Isolated Studies per Style):** Free each style from Observatório's monolithic `MeshStandardMaterial` + `onBeforeCompile` pipeline. Build **1 dedicated standalone study per style** from scratch (starting with `#1 Ilustrativo`, reproducing *Sable* / *Moebius* / *Feather-3D* directly against the visual references until it matches their quality bar), then `#2 Toon Avançado`, `#3 Painterly · Brush Rush`, `#4 Pixel Art 3D · NOSTRA`, and the Transversal layer (`Deb7phGMK-m`, `@thirteen_autumns`, `@runecraft_studios`). Integrate back into the main prototype only after each style clears Lucas's eyeball bar.

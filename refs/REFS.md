@@ -41,12 +41,7 @@
 - [Sprite Sheet Creator](https://github.com/blendi-remade/sprite-sheet-creator) ([post](https://www.instagram.com/reel/DbUJiTmiIRA/), Lucas 2026-07-31: *"tenho que olhar isso!"*) — [src: web:instagram.com] open-source, prompt→2D pixel sprite sheets, with an **isometric RPG mode** alongside side-scroller: walk/attack/idle animations, parallax backgrounds, top-down world maps. Same tension as PixelLab — pixel-art scale is off-target for our look, and prompt-generated views collide with the frozen "anything that rotates passes through geometry" rule — so the value is in its **sheet layout and animation-state vocabulary**, not its pixels. Assessment task tracked in ROADMAP Backlog
 
 ## Tools — video, not sprites
-- [CapCut, one recording into many cuts](https://www.instagram.com/reel/Ddboo3axo9t/) — [src: web:instagram.com] a
-  creator claims every cut in the reel came from a **single** take, and points at a shared CapCut project. Lucas: *"será
-  que o capcut pode ser útil pro isoroll?"* (INBOX 2026-09-18). It edits video, so it reaches devlog/promo and
-  table-session capture and never the sprite pipeline — the frozen rule that anything which rotates passes through
-  geometry rules the second use out by construction. Assessment task tracked in ROADMAP Backlog, mirrored in
-  `brain/goals/rpg-isoroll.md` [capcut-um-take].
+- [CapCut, one recording into many cuts](https://www.instagram.com/reel/Ddboo3axo9t/) — [src: web:instagram.com] video editor only (devlog/promo/capture), never sprite pipeline; tracked in `brain/goals/rpg-isoroll.md` [capcut-um-take] and ROADMAP Backlog.
 
 ## Process — level/scene creation
 - [diorama — procedural Three.js scenes](https://github.com/sloemo01/diorama) — [src: github:sloemo01/diorama; instagram.com] Palette, dither, ink, joint animation and per-entity frame checks; [reel](https://www.instagram.com/reel/DfEdYDOiIoq/). Offline assessment: [ROADMAP](../ROADMAP.md) [diorama]; runtime comparison: ../../isoroll-module/ROADMAP.md [isoroll-2].
@@ -72,16 +67,20 @@
 - [Qwen-Image-2.1-Turbo-GGUF](https://huggingface.co/AtomicChat/Qwen-Image-2.1-Turbo-Uncensored-GGUF) — [src: web:instagram.com reel Debla6vTCkU via nedz_reclassified] text encoder quantizado GGUF (3.3-8.7GB) para geração rápida em GPU local; requer pipeline Turbo e validação de nós ComfyUI — assessment em ../ROADMAP.md [qwen-turbo-comfy].
 - [T3-Video](https://lucassf.pages.dev/wos/t3-video) — Instagram/simplifyinai: native 4K research; paper speedups do not establish local hardware feasibility; [post](https://lucassf.pages.dev/wos/t3-video-post); task: ../ROADMAP.md [t3-video].
 - [Undershine lighting](https://lucassf.pages.dev/isoroll/undershine-light-post) — Second per-pixel map (wall, depth) so a fire lights each wall. [spritefusion-normals].
-- [Brush-shader snowboard](https://lucassf.pages.dev/isoroll/brush-snowboard-post) — three.js painterly shader; reproduce in the offline bake. [style-tests].
+- [Brush-shader snowboard (Brush Rush · Coder Army)](https://lucassf.pages.dev/isoroll/brush-snowboard-post) — [reel `DfqzcWMw5bj`](https://www.instagram.com/reel/DfqzcWMw5bj/), Fable 5.2 / Three.js painterly brush shader + concentric rings + speed lines; **vencedor #3 Painterly** (Sessão 4).
 - [Low-poly as pixel art](https://lucassf.pages.dev/isoroll/lowpoly-pixel-post) — 32x32 textures, 360 px render, upscaled. [style-tests].
+- **thirteen_autumns** ([IG](https://www.instagram.com/thirteen_autumns/), [YouTube](https://www.youtube.com/@thirteen_autumns)) — referência-âncora transversal (fantasia sombria reativa): água reativa ao passo ([`DgQRwIzsqLe`](https://www.instagram.com/p/DgQRwIzsqLe/)), cortina reativa ([`DgGKyX7M8c1`](https://www.instagram.com/p/DgGKyX7M8c1/)), areia afundando sob os pés ([`DfsWJh6t9ss`](https://www.instagram.com/p/DfsWJh6t9ss/)) e árvores massivas com luz filtrada & oclusão ([`DfczAjuIxIv`](https://www.instagram.com/p/DfczAjuIxIv/)).
+- **Runecraft Studios / NOSTRA** ([site](https://runecraftstudios.com), [IG](https://www.instagram.com/runecraft_studios/), [YouTube](https://www.youtube.com/@RunecraftStudios)) — Gökhan Cirag (*NeoMiles*), RPG dark-fantasy em NeoEngine: grama instanciada 37.140 quads em vertex+pixel shader ([`DfwMdQ6hGlh`](https://www.instagram.com/p/DfwMdQ6hGlh/), `nostra-grass`), inverno/neve ([`DfrC6gNBZSa`](https://www.instagram.com/p/DfrC6gNBZSa/)) e simulação de reflexão na água ([`Dfl5VeghaTb`](https://www.instagram.com/p/Dfl5VeghaTb/)).
+- [Animação de água explicada (IG reel Deb7phGMK-m)](https://www.instagram.com/reel/Deb7phGMK-m/?hvrq=czBkOXc4OW5yZWVz) — capturado 2026-11-29 (Lucas); extrair com `video --level full` na próxima sessão (fila Camada Transversal / água).
 
 ## 3D→2D & 2D-Lit-Like-3D Art Direction Canon (2026-11-28)
 
-### Advanced Toon Shading (anime / hard shadows / camera-dependent)
-- [Orbitals (2026)](https://www.youtube.com/watch?v=q2RU7o2S9Aw) — [site](https://www.orbitalsgame.com/); retro sci-fi anime 3D→2D; top teardown target in Session 2.
-- [Serie from Frieren (80.lv)](https://80.lv/articles/stylized-take-on-serie-from-frieren-that-feels-purely-2d) — 3D→pure 2D anime/Disney breakdown.
+### #1 Illustrative & #2 Advanced Toon (Session 3 active)
+- [Orbitals (2026)](https://www.youtube.com/watch?v=q2RU7o2S9Aw) — [site](https://www.orbitalsgame.com/); retro sci-fi anime 3D→2D; #2 Toon Avançado benchmark.
+- [Serie from Frieren (80.lv)](https://80.lv/articles/stylized-take-on-serie-from-frieren-that-feels-purely-2d) — 3D→pure 2D anime/Disney breakdown; #2 Toon Avançado.
 - [Wild Blue Skies (Make Visual)](https://makevisual.com/project/wild-blue-skies-ft) — stylized 3D→2D visual benchmark.
-- Lucas IG batch (extracted 2026-11-28 via `video --level full`): [DgP86gjAZ5v](https://www.instagram.com/p/DgP86gjAZ5v/) (2D palette/silhouette treehouses) · [DfggZZiTSL3](https://www.instagram.com/p/DfggZZiTSL3/) (*STILL*: iso 3D winter shadows & night pools) · [Dc6xKl3Ph2S](https://www.instagram.com/p/Dc6xKl3Ph2S/) (*Dim Rath*: pixel RPG golden crescent slash + white flash) · [DfIuElQAQcN](https://www.instagram.com/p/DfIuElQAQcN/) (*Eternal Life of Goldman*: hand-drawn beauty, 1-year/area cost warning) · [DecdQ9ltnjf](https://www.instagram.com/p/DecdQ9ltnjf/) (5-step punchy hit juice on 3D capsules: flash/SFX/sparks/knockback/hitstop) · [DgQRwIzsqLe](https://www.instagram.com/reel/DgQRwIzsqLe/) (`thirteen_autumns`: dynamic pixel water ripples/foam — INBOX 2026-11-27).
+- **Hades (Supergiant Games)** — [Art of Hades](https://www.gamedeveloper.com/art/art-of-hades); reclassificado por Lucas em 2026-11-29 como alvo visual de **#2 Toon Avançado** (retrato 2D na UI + tabuleiro cel/iluminação achatada + VFX gráficos).
+- Lucas IG batch (extracted 2026-11-28 via `video --level full`): [DgP86gjAZ5v](https://www.instagram.com/p/DgP86gjAZ5v/) (2D palette/silhouette treehouses — inspiração de paleta) · [DfggZZiTSL3](https://www.instagram.com/p/DfggZZiTSL3/) (*STILL*: iso 3D winter shadows & night pools) · [Dc6xKl3Ph2S](https://www.instagram.com/p/Dc6xKl3Ph2S/) (*Dim Rath*: pixel RPG golden crescent slash + white flash) · [DfIuElQAQcN](https://www.instagram.com/p/DfIuElQAQcN/) (*Eternal Life of Goldman*: barra visual apenas, 1 ano/área inviável) · [DecdQ9ltnjf](https://www.instagram.com/p/DecdQ9ltnjf/) (5 passos de impacto em cápsulas 3D: flash/SFX/sparks/knockback/hitstop).
 
 ### Painterly & Illustrative 3D→2D
 - [Blender Deep Paint (Gaku Tada)](https://gakutada.com/dp-en/) — [children's book case](https://www.creativebloq.com/art/animation/this-blender-deep-paint-artist-makes-3d-look-like-a-childrens-book-brought-to-life); Grease Pencil + custom brush layers (adapt to 0-UV shader in runtime).
@@ -91,8 +90,8 @@
 - [Sable](https://www.creativereview.co.uk/meet-sable-a-game-for-people-that-dont-like-video-games/) — [video](https://www.youtube.com/watch?v=a0evJUp7-aw); illustrative ligne-claire flagship (#1): depth+normal outlines, thresholded flat color, Shedworks "Imperfection".
 
 ### 3D Pixel Art & Neural Stylization
-- [Project Shadowglass](https://80.lv/articles/interview-how-project-shadowglass-creates-its-impossible-fully-3d-pixel-art-look) — "Pixerly" 3D pixel art with stabilized pixels & dynamic lighting; [Never's End (Hypersect)](https://www.neversendgame.com/) — [GDC talk](https://gdcvault.com/play/1035701/How-We-Draw-a-3D) (*How We Draw a 3D Sprite World*, full 3D models rendered as sprites).
-- Neural 3D stylization (killed by N1 gate 2026-11-28, see `design/npr-techniques-matrix.md`): [AnyStyle 3DGS](https://anystyle3dgs.github.io/) · [StyleGaussian](https://kunhao-liu.github.io/StyleGaussian/) · [Diffutoon-2 (`arXiv:2611.30945`)](https://ecnu-cilab.github.io/DiffutoonProjectPage/) ([video](https://www.youtube.com/watch?v=Nsa5CDfIL_g)) · [Disney Multi-Layer 3DGS Characters](https://studios.disneyresearch.com/).
+- [Never's End (Hypersect)](https://www.neversendgame.com/) — [GDC talk](https://gdcvault.com/play/1035701/How-We-Draw-a-3D) (*How We Draw a 3D Sprite World*, full 3D models rendered as pixel sprites). (*Project Shadowglass* discarded 2026-11-29.)
+- Neural 3D stylization (killed 2026-11-28, `design/npr-techniques-matrix.md`): [AnyStyle 3DGS](https://anystyle3dgs.github.io/) · [StyleGaussian](https://kunhao-liu.github.io/StyleGaussian/) · [Diffutoon-2 (`arXiv:2611.30945`)](https://ecnu-cilab.github.io/DiffutoonProjectPage/) · [Disney Multi-Layer 3DGS](https://studios.disneyresearch.com/).
 
-### Inverse Lane: 2D Sprites Lit Like 3D (normal maps + dynamic lighting; pairs with `[spritefusion-normals]`)
-- **The Siege and the Sandfox** (2025, hand-drawn normals), **Sea of Stars** (2023, custom 2D lighting/day-night), **Lost Crypt** & **Happy Harvest** (Unity downloadable 2D normal-map demos), **D.O.R.F.** (isometric RTS sprite normals + shadow casting), **Nome** (2D PBR), **Pyramid Plunge** (per-pixel lit pixel art), **Hollow Knight** (2D atmospheric integration).
+### Transversal: 2D Normal-Map Lighting (`[spritefusion-normals]`)
+- **Pixel Art Lighter** & **Undershine** (dynamic point lights on normal/depth buffers across styles); *Sea of Stars* / *Hollow Knight* (2D atmospheric/light integration). (*D.O.R.F.* discarded 2026-11-29.)
