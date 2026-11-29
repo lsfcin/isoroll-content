@@ -10,9 +10,12 @@
 **🔵 [art-direction] Player artwork in nine views**
 
 Lucas approved Observatório's spatial feel, rejected flat low-poly and continuous 60 fps, and locked the **translated** reading (Hades: portrait in UI, house-style actor on board). Options & Lab v2 verdict: [design/art-direction-memo.md](design/art-direction-memo.md). [src: agent 2026-11-28]
-  - **[art-direction-v2] Isolated Style Studies + Transversal Layer (`[art-direction]`):**
-    - **Next — Isolated Study #1 (`Ilustrativo`):** Build standalone outside Observatório's `MeshStandardMaterial` (pure custom NPR shader from scratch, zero leaked PBR gradients/noise) and iterate directly against *Sable* / *Moebius* / *Feather-3D* until Lucas's eyeball bar is met. Also extract new water reel [`Deb7phGMK-m`](https://www.instagram.com/reel/Deb7phGMK-m/) (`video --level full`).
-    - **Queued studies (one isolated sandbox per style before re-integrating into main prototype):** `#2 Advanced Toon` (*Orbitals* / *Frieren* / *Hades*), `#3 Painterly` (**`Brush Rush` Snowboarding** + *Oil-Paint*), `#4 Pixel Art 3D` (*NOSTRA* / *t3ssel8r* / *Never's End*), and **Transversal Layer** (reactive water `@thirteen_autumns` + `Deb7phGMK-m`, normal light `Pixel Art Lighter` / `Undershine`, instanced grass `nostra-grass`). Matrix & N1 kill-gate: [design/npr-techniques-matrix.md](design/npr-techniques-matrix.md).
+  - **[art-direction-v2] Isolated Style Studies (2 Routes × 1 Active Study at a Time) (`[art-direction]`):**
+    - **Acceptance gate (every study):** (1) Lucas eyeball vs canon refs (PC + `390 px`); (2) `<= 16.7 ms` p95 on `390 px`; (3) all 8+1 views legible; (4) priced 2nd-asset cost (minutes for 2nd hero/monster/biome).
+    - **Active — Route A #1 (`Ilustrativo`):** Standalone from scratch (`outputs/isoroll-travessia/dist/study-illustrative.html`, pure `ShaderMaterial` NPR + Object-ID/Normal/Depth Roberts Cross + hard binary shadow, zero `MeshStandardMaterial`) vs *Sable* / *Moebius* / *Feather-3D*.
+    - **Queued Route A (`3D → 2D` 0-UV realtime):** `#2 Advanced Toon` (*Orbitals* / *Frieren* / *Hades*), `#3 Painterly` (*Brush Rush* + *Oil-Paint*), `#4A Pixel Art 3D` (*NOSTRA* / *t3ssel8r* / *Never's End*).
+    - **Queued Route B (`2D → 3D-feel`, sequential after `#4A`):** `#4B Pixel Art 2D Enriched` + `#5 2D Painted/Illustrated Relit` — default **2A** (offline D4 bake → `albedo+normal+depth` 8+1 atlases + dynamic light); test **2B** micro-scale (*Land & Liege*, 10–18 px) for 8-dir legibility inside `#4B`; measure 3-atlas `390 px` perf.
+    - **Transversal Layer (on-demand):** Voronoi 0-frame water (*Valdrin* `Deb7phGMK-m`) + reactive `@thirteen_autumns`, normal light (`Pixel Art Lighter`/`Undershine`), `12 fps` actors + `60 fps` code VFX (ribbons + `patch.gg/pixel-effects` `DgTtfWuB5-a`), instanced grass (`nostra-grass`), and **Tactical Wide-Zoom Profile** (*Land & Liege* `Df6eR-JALrt`). Matrix & gate: [design/npr-techniques-matrix.md](design/npr-techniques-matrix.md).
   - **3D customizer candidate:** parametric articulated parts + sockets for humanoids/monsters (VLM portrait→preset; CSG/SDF for rigid gear only).
   - **D4 (offline bake) reopen gate:** reopen if live 3D + shaders + stepped acting pass Lucas's bar at real phone scale/frame time; keep rotation through geometry.
   - **Next after taste filter:** price the *second* asset (hands-on minutes, free limits, repairs, size, frame time). Platform comparison: `../isoroll-module/ROADMAP.md` [isoroll-2].
@@ -105,44 +108,30 @@ Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory a
 
 ## Backlog
 
-- [ ] [ludo-directional] Seriously assess Ludo's concept → 3D → rig → directional-sheet method for characters: licences/usage rights, exports/API, public code and reproducible implementation or reverse engineering of the demonstrated workflow. Compare eight views, animation indexing, scale and alpha with our geometry-based bake; top view remains to verify. Ref: [refs/REFS.md](refs/REFS.md) [ludo-directional].
-- [ ] [diorama] Assess Diorama's palette/dither/ink, joint animation and per-entity frame checks on one offline-bake example. Separate transferable techniques from its browser runtime; preserve nine-view geometry and export requirements. Ref: [refs/REFS.md](refs/REFS.md) [diorama]; platform comparison: ../isoroll-module/ROADMAP.md [isoroll-2].
-
-- [ ] [t3-video] Assess T3-Video hardware requirements, licence, runtime and usefulness for visual assets and teaching before selecting a trial. Preserve the frozen geometry-to-sprite contract. Ref: refs/REFS.md [t3-video] (Instagram lead).
-
-- [ ] [soundbox] Assess Soundbox for offline sound effects and ambience assets, checking machine compatibility, model licenses and export workflow. Ref: refs/REFS.md [soundbox].
-- [ ] [idol] Assess Gaussian-splat offline prop views against the frozen contract: hidden surfaces, transparency, scale, renderer, hardware and licences. Splats are not meshes or verified collision geometry. Ref: refs/REFS.md [idol].
-
-- [ ] [scenario-3d-os] Avaliar 3D OS (Scenario) e suas 80 skills de agentes para acelerar o pipeline de geração offline de assets e sprites 3D/isométricos. Ref: refs/REFS.md [scenario-3d-os].
-
-- [ ] [isoroll-environment-life] Compare one bounded environmental-life example with our geometry, sprite, animation and playback constraints before Lucas judges the achievable style. Ref: refs/REFS.md [isoroll-environment-life].
-
-- [ ] [gpu-unlock] Assess whether any supported compute-bound workload transfers to our actual GPU and pipeline, keeping hardware, precision, power and whole-task results distinct. Ref: refs/REFS.md [gpu-unlock].
-
-- [ ] [anatomy] Assess Anatomy on one bounded isometric/temporal example, separating editable browser geometry from verified scene semantics, offline sprites and Foundry playback. Ref: refs/REFS.md [anatomy].
-
-- [ ] [rated-tools] Assess Higgsfield media export, rights, retention and reproducibility for illustrations; it does not establish the sprite/geometry contract. Ref: refs/REFS.md [rated-tools].
-
-- [ ] [web-motion] Assess web-motion preview/playback fit, preserving deterministic geometry and the offline sprite pipeline. Ref: refs/REFS.md [web-motion].
-
-- [ ] [pixelfx-sheets] Avaliar o exportador de sprite sheets e o vocabulário de acting (wind-up, freeze on contact, recovery) do patch-gg/pixelfx para a pipeline de animações do isoroll (ref em refs/REFS.md).
-- [ ] [nvidia-motionbricks] Avaliar transferibilidade do NVIDIA MotionBricks para rig e animação de personagens na pipeline offline (ref em refs/REFS.md).
-- [ ] [qwen-turbo-comfy] Avaliar compatibilidade e consumo de VRAM do encoder GGUF do Qwen-Image-2.1-Turbo na lane utilitária do ComfyUI vs SDXL/NanoBanana (ref em refs/REFS.md).
-
-- **[animater] Assess Animater** — compatibility with Isoroll projection, elevation, occlusion and asset requirements; refs/REFS.md (backlog).
-- **[modder-patterns] Assess Universal Modder** — transferable discovery, asset production, live-game verification and field-note patterns against our workflow; refs/REFS.md (backlog). Respect geometry-to-sprite exports and the frozen pipeline.
-- **[object-brush] Compare the demonstrated object-brush controls** with the frozen painter grammar; identify compatible improvements for Lucas to choose; refs/REFS.md (backlog).
-- **[unimate] Assess UniMate** — availability, license, rig inputs, hardware, contact quality and baked-animation export requirements; refs/REFS.md (backlog). Check the geometry-based bake for eight directional views plus top.
-
-- **Assess CapCut and Drift separately for promotional/devlog edits and table-session capture** — scope these uses before testing; neither changes sprite generation. References in refs/REFS.md; shared comparison in ../../core/ROADMAP.md (INBOX 18 Sep / 14 Oct).
-- **Assess Beakman level-creation process** (INBOX 2026-07-23, ref in refs/REFS.md) — watch the
-  Barrow-and-Blade reel, decide what transfers. Small scoping pass, not a build.
-- **Assess PixelLab** (Lucas 2026-07-30; refs/REFS.md) — compare main/transition/lower tiles and Wang/dual-grid-15/3×3 exports with painter grammar and arm A′. Separately assess its pixel-art generation tools against the frozen geometry rule; generated rotating views cannot ship as scene cells, props or characters.
-- **Assess Sprite Sheet Creator** (Lucas, 31 Jul; refs/REFS.md) — compare layout and walk/attack/idle × eight-direction indexing with our manifest. Generated rotating views fail the frozen geometry rule; assess layout only.
-- **Assess Craft RPGs** (29 Sep; refs/REFS.md) — assess 5ft maps, party tokens and AI Game Master dialogues for module/content design. Proprietary hosted service; preserves our offline pipeline.
-- **Brightness QC post-batch** — opaque-mean < 10 → flag (PIL, cheap). Would have caught the 32 black
-  frames of 2026-05-27 immediately.
-- **`getdata` deprecated (Pillow 14)** — `sheet_grid.py:63`, `sheet_qc.py:34`, and the test suite.
+- [ ] [ludo-directional] Assess Ludo concept→3D→rig→sheet (rights, exports, code/repro) vs geometry bake across 8+1 views (verify top). Ref: [refs/REFS.md](refs/REFS.md).
+- [ ] [diorama] Assess Diorama palette/dither/ink & per-entity checks on one offline bake; keep 9-view export contract. Ref: [refs/REFS.md](refs/REFS.md); platform: ../isoroll-module/ROADMAP.md [isoroll-2].
+- [ ] [t3-video] Assess T3-Video hardware, licence & asset fit; keep geometry-to-sprite contract. Ref: refs/REFS.md.
+- [ ] [soundbox] Assess Soundbox offline SFX/ambience (compat, licence, export). Ref: refs/REFS.md.
+- [ ] [idol] Assess Gaussian-splat prop views vs frozen contract (hidden faces, scale, hardware, licence). Ref: refs/REFS.md.
+- [ ] [scenario-3d-os] Assess Scenario 3D OS & agent skills for offline 3D/iso sprite generation. Ref: refs/REFS.md.
+- [ ] [isoroll-environment-life] Compare one bounded env-life example vs geometry/sprite/playback constraints. Ref: refs/REFS.md.
+- [ ] [gpu-unlock] Assess compute-bound workload transfer to our GPU/pipeline (hardware, precision, whole-task). Ref: refs/REFS.md.
+- [ ] [anatomy] Assess Anatomy on one bounded iso/temporal example vs verified geometry & Foundry playback. Ref: refs/REFS.md.
+- [ ] [rated-tools] Assess Higgsfield media export/rights/repro for illustrations (no sprite/geometry contract). Ref: refs/REFS.md.
+- [ ] [web-motion] Assess web-motion preview/playback fit while keeping deterministic geometry. Ref: refs/REFS.md.
+- [ ] [pixelfx-sheets] Assess patch-gg/pixelfx sheet exporter & acting vocabulary (wind-up, freeze, recovery) for isoroll animations. Ref: refs/REFS.md.
+- [ ] [nvidia-motionbricks] Assess NVIDIA MotionBricks for offline character rig/animation. Ref: refs/REFS.md.
+- [ ] [qwen-turbo-comfy] Assess Qwen-Image-2.1-Turbo GGUF VRAM & ComfyUI compat vs SDXL/NB. Ref: refs/REFS.md.
+- **[animater]** Assess Animater compat with Isoroll projection, elevation & occlusion; refs/REFS.md.
+- **[modder-patterns]** Assess Universal Modder discovery/asset/live-verify patterns vs our workflow; refs/REFS.md.
+- **[object-brush]** Compare object-brush controls vs frozen painter grammar; refs/REFS.md.
+- **[unimate]** Assess UniMate (licence, rig, hardware, foot contact) for 8+1 geometry bake; refs/REFS.md.
+- **Assess CapCut & Drift** (promo/devlog vs session capture; neither alters sprite pipeline) — refs/REFS.md; ../../core/ROADMAP.md.
+- **Assess Beakman level-creation process** (Barrow-and-Blade reel) — small scoping pass; refs/REFS.md.
+- **Assess PixelLab & Sprite Sheet Creator** — compare Wang/dual-grid/sheet-layout vocabulary with painter grammar & arm A′ (generated views fail geometry rule); refs/REFS.md.
+- **Assess Craft RPGs** — 5ft maps, party tokens, AI GM dialogues (hosted; keeps offline pipeline); refs/REFS.md.
+- **Brightness QC post-batch** — opaque-mean < 10 → flag (PIL).
+- **`getdata` deprecated (Pillow 14)** — `sheet_grid.py:63`, `sheet_qc.py:34`, and tests.
 
 ## Chores (independent of scene creation)
 
@@ -160,6 +149,7 @@ Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory a
 - **Per-frame hand-drawn 2D (`Eternal Life of Goldman` workflow):** rejected 2026-11-28 (`DfIuElQAQcN`) — up to 1 year/area violates minute-scale content generation (kept as visual bar only).
 - **#5 Stylized Realism (`D.O.R.F.`, `Shadowglass`):** dropped 2026-11-29 (Lucas Lab v2.5 verdict) — normal-map dynamic lighting (`Pixel Art Lighter`) promoted to Transversal Layer across the 4 remaining styles.
 - **Multi-style NPR patched over Observatório's monolithic `MeshStandardMaterial` (`lab.html` v1–v3):** rejected 2026-11-29 (Lucas Lab v3 verdict: `#1` and `#2` both *Fraco*) — leaks PBR shadow gradients and reads as generic old cel-shading with high token burn; replaced by isolated per-style studies built from scratch against reference targets.
+- **Relaxing 8+1 views inside a 2D narrator style (2C):** rejected 2026-11-29 (Lucas + outside panel) — Route B uses offline geometry bake (`albedo+normal+depth`) by default (**2A**); changing D2 requires a separate core architecture decision.
 
 ## Verification
 
