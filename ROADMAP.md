@@ -12,7 +12,7 @@
 Lucas approved Observatório's spatial feel, rejected flat low-poly and continuous 60 fps, and locked the **translated** reading (Hades: portrait in UI, house-style actor on board). Options & Lab v2 verdict: [design/art-direction-memo.md](design/art-direction-memo.md). [src: agent 2026-11-28]
   - **[art-direction-v2] Isolated Style Studies (2 Routes × 1 Active Study at a Time) (`[art-direction]`):**
     - **Acceptance gate (every study):** (1) Lucas eyeball vs canon refs (PC + `390 px`); (2) `<= 16.7 ms` p95 on `390 px`; (3) all 8+1 views legible; (4) priced 2nd-asset cost (minutes for 2nd hero/monster/biome).
-    - **Active — Route A #2 (`Advanced Toon` v2 Engine PC PASS · `94 fps`, `p95 16.7 ms`, `34 draws` → Phase 2 Modeling):** Standalone zero-PBR `ShaderMaterial` (`outputs/isoroll-travessia/dist/study-toon.html`) approved by Lucas on PC (`orbitals` / `hades` / `frieren`, `2-band` hard cel, MSAA+FXAA, `hier=true`, shadowed local lights, `1.00 px` dark ink). Next: remove `zoomThin` (keep `1.00 px` constant in screen space), run Phase 2 cost-benefit character modeling/texturing (low-detail scenery) vs `orbitals-test.jpg`, `hades-test.png`, `frieren-test.jpg`, and measure physical `390 px` phone GPU `p95`. [src: agent 2026-11-29]
+    - **Active — Route A #2 (`Advanced Toon` Phase 2 GLB Phone PASS · `60 fps`, `p95 16.8 ms`, `20 draws` · Polish vs `#3` Decision Open):** Standalone zero-PBR `ShaderMaterial` + Blender GLB pipeline (`outputs/isoroll-travessia/dist/study-toon.html`, `<=13.4k` tris/hero, `1024²` textures, `12 fps` shadow throttling, constant `1.00 px` ink). Palettes, lighting mood & anime heads approved on PC + `390 px` phone; open defects: Z-fighting, rigid limb-split/A-pose (`SkinnedMesh`+Mixamo needed), hard local-light cutoff, flat floor needing toggleable normal maps, and directional grass breaking 8+1 rotation. Next: fix Phase 2 polish vs advance to `#3 Painterly`. [src: agent 2026-11-29]
     - **Narrator Visual Presets & Configurable Filters (`#1 Illustrative` PASS PC):** Locked `1.0 px` black ink, `2-band` flat ramp, *Sable* preferred (`outputs/isoroll-travessia/dist/study-illustrative.html`, `F` VFX redo queued); expose per-scene presets/filters (palette, 2-pass `edgeMask→dilate` ink width, ink tone, hatch) to narrators. Backport Transversal MSAA/FXAA + shadowed local lights after Study #2 v2 check.
     - **Queued Route A (`3D → 2D` 0-UV realtime):** `#3 Painterly` (*Brush Rush* + *Dédouze* `DgVYd36iAv0` + *Oil-Paint*), `#4A Pixel Art 3D` (*NOSTRA* / *t3ssel8r* / *Never's End* / *Garbage Country* `Df-3g5HlTBc`).
     - **Queued Route B (`2D → 3D-feel`, sequential after `#4A`):** `#4B Pixel Art 2D Enriched` + `#5 2D Painted/Illustrated Relit` — default **2A** (offline D4 bake → `albedo+normal+depth` 8+1 atlases + dynamic light); test **2B** micro-scale (*Land & Liege*, 10–18 px) for 8-dir legibility inside `#4B`; measure 3-atlas `390 px` perf.
@@ -32,29 +32,25 @@ The Foundry baseline exports cell sprites and a manifest from one layout. PLAYAB
 | # | Decision | Consequence |
 |---|---|---|
 | D1 | MVP ships knowingly-ugly pixels (arm A: repeated stones, joins don't flow) | PLAYABLE needs no in-browser renderer and no bake round-trip; look is judged in BAKEOFF, not before |
-| D2 | **Full 8+1 views in the MVP** (not 4+1) | cheap under a deterministic renderer: cardinal = one view-table entry (projection + backface-cull axis) + the module's existing custom-projection flags. The "new art regime" price was an NB-paints-sheets cost and does not apply |
-| D4 | Quality lane = **offline Python bake**; any browser renderer is preview-only | kills the "bad-quality-3D" risk: shipped pixels are always supersampled + AO + ink from the offline renderer |
-| D5 | Aesthetic target = **Feather-3D / Tiny Glade**, not literal Hades | Hades is hand-painted at artist cost. Style rule to hold: non-photometric shading (flat per-face ramp, no gradients/speculars) + linework always on |
-| D6 | Art cost is paid **once at texture scale** (~40 materials), never per tile | ~40 painted materials is AI-able or commissionable; 500 stitched tiles is not. Same logic for props: mesh once, render 9 views |
-| D7 | Perf deferred, with one guard | unique-pixel memory scales with map area × views (draw calls do NOT change between arms). Keep `px_per_voxel` and `chunk` as manifest fields so chunking + per-view lazy bake stay possible without a format break |
+| D2 | **Full 8+1 views in the MVP** (not 4+1) | cheap under deterministic renderer (cardinal = view-table entry + existing projection flags; no NB-sheet cost) |
+| D4 | Quality lane = **offline Python bake**; any browser renderer is preview-only | shipped pixels are always supersampled + AO + ink from offline renderer |
+| D5 | Aesthetic target = **Feather-3D / Tiny Glade**, not literal Hades | Hades is hand-painted at artist cost. Rule: non-photometric flat ramp + linework always on |
+| D6 | Art cost is paid **once at texture scale** (~40 materials), never per tile | ~40 materials is AI-able/commissionable; 500 tiles is not. Props: mesh once, render 9 views |
+| D7 | Perf deferred, with one guard | unique-pixel memory scales with map area × views (draws unchanged). Keep `px_per_voxel` and `chunk` in manifest |
 
 ### Decisions taken 2026-07-31 (Lucas, asked mid-PLAYABLE)
 
 | # | Decision | Consequence |
 |---|---|---|
-| D8 | **No painter in the MVP — scenes are authored as text DSL**, baked by CLI, imported into Foundry | The in-Foundry painter is not assumed to be the way scenes get built. `loop/painter-mvp-1` is **PARKED, not closed** (work preserved at `3987979`); P7a leaves the critical path. This *changes the PLAYABLE user action* — see the milestone below — and removes the largest remaining module task. Revisit the painter only after the play loop has been felt, when it is a convenience question rather than an architecture one |
-| D9 | Rotation = **instant in-place swap, all 9 views preloaded** | No rebuild pause on rotate: every family's sprites load up front, a rotate re-textures + repositions each tile in place, and walls/vision are re-derived per view. Cardinal views stay in the same rotation cycle as dimetric (not a separate mode). Prices D7's guard immediately — memory = map area × 3 sprite families — so `chunk`/`px_per_voxel` stop being theoretical the moment maps grow |
-| D10 | **Walls are THIN — 1 ft, on a cell EDGE, not a 5 ft cell-filling block** | After PARITY: change DSL, massing, kit geometry, tile placement and wall segments. At junctions render each wall's large face, never its thin end faces |
+| D8 | **No painter in the MVP — scenes are authored as text DSL**, baked by CLI, imported into Foundry | In-Foundry painter not in MVP path. `loop/painter-mvp-1` **PARKED** at `3987979`; P7a off critical path. Revisit after PLAYABLE |
+| D9 | Rotation = **instant in-place swap, all 9 views preloaded** | All 9 views load up front; rotate re-textures/repositions in place and re-derives walls/vision (cardinal in same cycle). Prices D7 memory immediately |
+| D10 | **Walls are THIN — 1 ft, on a cell EDGE, not a 5 ft cell-filling block** | After PARITY: update DSL, massing, kit, placement, segments; at junctions render large wall face, never thin ends |
 
 ## Workflow and parity
 
-Milestones are user actions. Every visual catch becomes a code invariant. Lucas judges PLAYABLE usability and BAKEOFF style; ask about design premises early, use tests for what tests can decide. Reuse feel-rig v16.2. Load /foundry before module code and iso-visual before visual work; verify behavior live and geometry numerically.
+Milestones are user actions; visual catches become code invariants. Lucas judges PLAYABLE usability and BAKEOFF style. Reuse feel-rig v16.2; load `/foundry` for module code, `iso-visual` for visuals.
 
-Python scene_assemble.assemble() is the ground truth: compare each module sprite's rect, position, identity and presence. One checkpoint at a time: smallest fixture (one cell → l-room → cabin), green oracle → side-by-side Python/Foundry board → Lucas approval. Never present a red board; each catch joins the parity tests.
-
-Frame contract: scale by `a * gridSize / pxPerVoxel`, `a = cos(rotation + skewY)`; anchor on `originPx` at the footprint's screen-top corner; map `Y = u, X = -v`. `cells: [l,d]` transposes: l is world height, d world width. Wall definitions are bounding boxes: derive centerline along dir, apply the same turn, and assert axis alignment plus sampled points on wall tiles. A shared derivation can hide a shared error; retain independent checks and the human style gate.
-
-Open divergence: the TypeScript massing.ts twin still strip-merges render-lane floors; its old Python goldens conceal it. Open height mismatch: kit wall_h=3 versus layout wall_h=2; align rendering or make the manifest's boundHeight describe the actual sprite.
+Python `scene_assemble.assemble()` is ground truth (compare rect, position, identity, presence) one checkpoint at a time (`one cell → l-room → cabin` → side-by-side board → Lucas approval). Frame contract: scale `a * gridSize / pxPerVoxel`, `a = cos(rotation + skewY)`; anchor `originPx` at screen-top corner; `Y = u, X = -v`; `cells: [l,d]` transposes. Wall bboxes derive centerline along `dir` and assert axis alignment + sampled points; keep independent checks. Open divergence: TS `massing.ts` still strip-merges render-lane floors; kit `wall_h=3` vs layout `wall_h=2`.
 
 | Checkpoint | Fixture | Pending behavior | Oracle |
 |---|---|---|---|
@@ -156,6 +152,8 @@ Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory a
 - **Single-pass ink dilation calling `edgeAt()` inside multi-ring kernel (`136` lookups/px at `3.0 px`):** rejected 2026-11-29 (Lucas feel test) — tanks GPU frame rate while JS-only CPU timers hid it; use 2-pass `edgeMask → dilate` for `>1 px` ink and real frame-to-frame `dt` telemetry.
 - **Thick outlines (`>1.5 px`) & zoom-out outline thinning in Advanced Toon:** rejected 2026-11-29 (Lucas v1/v2 verdict) — none of the 3 canon refs use thick lines, and zoom-out thinning makes lines vanish; keep thin `1.00 px` constant in screen space.
 - **Unoccluded local point lights (`max(0.32, dot(N,L))` without shadow map) & smooth 3D cel gradients (Gaussian SSS, linear vertex AO, cosine bounce):** rejected 2026-11-29 (Lucas v1 verdict) — bled light onto beam roofs and read as 3D; use `512²` real shadow-mapped local lights (`geoN·L > 0`) and hard `fwidth` bands.
+- **Hard abrupt cutoff on local point-light floor pools:** rejected 2026-11-29 (Lucas Phase 2 verdict) — reads unnatural across all presets; local point lights must disperse smoothly with distance.
+- **Directional 2D grass-blade floor textures on 8+1 views & rigid weight-split GLB limbs:** rejected 2026-11-29 (Lucas Phase 2 verdict) — directional grass flips upside-down on rotation (use isotropic ground + instanced tufts) and rigid-split limbs leave static artifacts/stiff walks (use real `SkinnedMesh` + Mixamo/CC0 rigs).
 
 ## Verification
 
