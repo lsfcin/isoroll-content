@@ -47,38 +47,11 @@
   5. **Stylized Realism:** Realistic materials/lighting + 2D/3D normal-map bridge (D.O.R.F., Nome, Siege & Sandfox).
   - **North Star — Easy Content Generation (Lucas, 2026-11-28):** Creating the 2nd hero, 2nd monster, or new map must stay fast and cheap (0-UV / shader-driven / modular / geometry-derived), never per-asset hand-painting or hand-drawn normal maps.
 
-## Lab v2 Eyeball Verdict & Bug List (Lucas, 2026-11-28)
+## Lab v2 → v3 → Isolated-Studies Pivot (Lucas, 2026-11-28/29)
 
-- **Telemetry (PC):** 191 fps (p95 10.1 ms), 1 draw (`A=baseline/flat` vs `B=gouache-hades/tex`). Physical phone GPU check still pending.
-- **Triplanar brick alignment bug:** World-space floor pattern aligns 100% with camera horizontal/vertical axes at some angles, producing unnatural vertical stripes — rotate floor triplanar axes off-grid from all 8 camera views.
-- **Pixel Art 3D regression:** Looked worse than Lab v1, and intensity slider had negligible effect (v1 worked at max zoom; v2 inverted `lowHeightForZoom`, hurting close-up legibility).
-- **Linha Clara:** Best of the 3 (interesting at **150% intensity**, not yet sufficient), and reads **cleaner with triplanar textures OFF** (flat planes).
-- **Cadence & VFX locked:** **12 fps character + 60 fps VFX** confirmed ideal; graphic VFX improved over v1 but still reads exaggerated/"goofy", so **VFX Simples 60 fps** remains superior for now.
-- **5-Axis Interview & 5-Style principle:** Answers (`Selective thin line`, `Pixel + dither`, `Equal hero/scene weight`, `Dark fantasy`, `Modular customizer`) are exploratory signals only — Lucas explicitly requires **enabling all 5 narrator styles** rather than locking one.
-- **Reference votes:** `sim` = `art-of-hades`, `oil-paint`, `t3ssel8r`, `brush-rush`, `feather-3d`, `vertex-paint`, `pixel-lighter`, `undershine`, `nostra-grass`, `diorama`, `ludo-directional`; `talvez` = `maxime-painterly`, `drunkyflog-360p`, `caio-lowpoly`, `three-halftone`, `guilty-gear-gdc`, `pixelfx`, `drawing-spin-up`; `nao` = `animated-drawings`.
-
-## Lab v2.5 & Wall v3 Verdict (Lucas, 2026-11-29)
-
-- **Telemetry (PC):** 400 fps (p95 9.8 ms), 23 draws (`A=baseline/flat/100%` vs `B=illustrative-sable/flat/100%`). Physical 390 px phone check pending Session 3.
-- **Lab v2.5 visual verdict:** `illustrative-sable` improved dramatically at **150% strength + 12 fps acting + graphic VFX** (both Sable and graphic VFX read much better), though noise/artifacts remain near tonal thresholds. Other lenses (`gouache-hades`, `pixel-3d`, `linha-clara`) are still weak.
-- **4-Style Library + Transversal Layer (taxonomy v4):**
-  1. **#1 Illustrative (Flagship):** *Sable*, *Moebius*, *Feather-3D*.
-  2. **#2 Advanced Toon:** *Orbitals*, *Frieren*, and **Hades** (reclassified here by resulting visual style rather than technique).
-  3. **#3 Painterly / Pictorial:** **`Brush Rush` (Snowboarding)** is the category winner, alongside *Oil-Paint*, *Deep Paint*, *MIO*, *Singularity*.
-  4. **#4 Pixel Art 3D:** **`NOSTRA` (`@runecraft_studios`)** + *t3ssel8r*, *Never's End*, *Diorama*, *Dim Rath*.
-  - **#5 Stylized Realism dropped:** *D.O.R.F.* and *Shadowglass* discarded (`nao`).
-  - **Transversal Layer (cross-style):** *Pixel Art Lighter* (editable normals / local light, moved out of Realism), *Undershine*, **`@thirteen_autumns`** (reactive water `DgQRwIzsqLe`, curtain `DgGKyX7M8c1`, sand `DfsWJh6t9ss`, torch trail `DfczAjuIxIv`), **`@runecraft_studios` / *NOSTRA*** (37k grass `DfwMdQ6hGlh`, winter `DfrC6gNBZSa`, water reflection `Dfl5VeghaTb`), *5-step hit juice* (`DecdQ9ltnjf`), *Vertex Paint*, and `12 fps acting + 60 fps VFX`.
-  - **Infeasible references kept as visual bar only:** *Eternal Life of Goldman* (`DfIuElQAQcN`).
-- **Session 3 scope (approved Option A, focused):** Replace 5-axis interview with **per-style evaluation panel**, update Wall v4, eliminate the 5 artifact sources in **#1 Illustrative**, and prototype **#2 Advanced Toon** (0-UV spherical/capsule proxy normals). Defer `#3 Painterly`, `#4 Pixel 3D`, and transversal feature code to Session 4 so Session 3 stays razor-focused.
-
-## Lab v3 Verdict & Isolated-Studies Pivot (Lucas, 2026-11-29)
-
-- **Telemetry (PC):** `235 fps (p95 8.1 ms) · zoom 1.08× · 1 draws` (`A=illustrative-sable/flat/100%/12fps-acting/graphic`).
-- **Lab v3 visual verdict:**
-  - `#1 Illustrativo` (**Fraco**): still has shadow gradients, noise/artifacts, and lines that lack clear hand-drawn quality.
-  - `#2 Toon Avançado` (**Fraco**): reads like generic old cel-shaded 3D, far from references (*Orbitals* / *Frieren* / *Hades*), with heavy black outlines.
-  - Note: Lucas still wants to test and enable all styles, but patching all styles inside one monolithic prototype burns tokens with tiny visual gain.
-- **Strategic pivot (Isolated Studies per Style):** Free each style from Observatório's monolithic `MeshStandardMaterial` + `onBeforeCompile` pipeline. Build **1 dedicated standalone study per style** from scratch (starting with `#1 Ilustrativo`, reproducing *Sable* / *Moebius* / *Feather-3D* directly against the visual references until it matches their quality bar), then `#2 Toon Avançado`, `#3 Painterly · Brush Rush`, `#4 Pixel Art 3D · NOSTRA`, and the Transversal layer (`Deb7phGMK-m`, `@thirteen_autumns`, `@runecraft_studios`). Integrate back into the main prototype only after each style clears Lucas's eyeball bar.
+- **Lab v2 (`191 fps`, `p95 10.1 ms`):** Locked **12 fps character + 60 fps VFX**; enabled all 5 narrator styles (not 1 locked); flagged triplanar axis grid alignment and `Pixel Art 3D` zoom inversion. Ref votes: `sim` = `art-of-hades`, `oil-paint`, `t3ssel8r`, `brush-rush`, `feather-3d`, `vertex-paint`, `pixel-lighter`, `undershine`, `nostra-grass`, `diorama`, `ludo-directional`; `nao` = `animated-drawings`.
+- **Lab v2.5 (`400 fps`, `p95 9.8 ms`):** `illustrative-sable` improved at `150%` strength; dropped **#5 Stylized Realism** (*D.O.R.F.*, *Shadowglass*), promoted *Pixel Art Lighter* + *Undershine* + `@thirteen_autumns` + `@runecraft_studios` (*NOSTRA*) + *5-step hit juice* to **Transversal Layer**, and reclassified *Hades* into **#2 Advanced Toon** (`Brush Rush` = #3 winner; *Goldman* = visual bar only).
+- **Lab v3 (`235 fps`, `p95 8.1 ms`) → Isolated Studies Pivot:** Both `#1` and `#2` scored *Fraco* over Observatório's monolithic `MeshStandardMaterial` (PBR gradient leaks + heavy black outlines). Pivoted to **1 standalone zero-PBR study per style** built from scratch against canon references, re-integrating only after clearing Lucas's eyeball bar.
 
 ## Session 4 Reorg — Two Production Routes & Acceptance Gate (Lucas, 2026-11-29)
 
@@ -104,3 +77,9 @@
   - **Phone PASS (`390 px`):** `60 fps · p95 16.8 ms · 20 draws` (`preset=frieren actor=glb stage=s1 finish=true bands=2 outline=tinted line=0.90px world=55% tint=78% aa=true hier=true lights=true vfx=hades`) with GLBs (`<=13.4k` tris), `1024²` textures, and `12 fps` shadow-map throttling.
   - **Approved:** Palettes & lighting mood across all 3 presets (*Orbitals*, *Hades*, *Frieren*), anime head modeling (`Seed-san` + radial normal edit), constant `1.00 px` screen-space outline (`zoomThin` removed), clear upgrade over v2 primitives.
   - **Defects & learnings to carry forward:** (1) Z-fighting/flicker on layered outfit/backpack (`DoubleSide` + occluded faces under tunic) → strip occluded inner faces, `FrontSide` on closed meshes; (2) rigid weight-split left static heel in `Torso`, boxy boots, and A-pose arms → use real `SkinnedMesh` (`#ifdef USE_SKINNING`) + Mixamo/CC0 walk/idle rig; (3) abrupt hard cutoff on local light pools → smooth distance dispersion; (4) flat floors (*Orbitals*, *Hades*) need toggleable normal maps + *Hades*-style baked comic ink shadows in textures; (5) directional 2D grass texture (*Frieren*) flips upside-down on 8+1 rotation → isotropic ground + instanced grass (`nostra-grass`); (6) *Orbitals* hair reads spherical/glossy → drop hair spec and lift shadow brightness on bright gear.
+- **Phase 2 Final Polish & Physical Phone Pass (2026-11-29 — Ready for Final Eyeball):**
+  - **Physical phone (`390 px`) PASS (Lucas):** `Study #2 Phase 2 Toon | preset=hades actor=glb stage=s1 normalMap=true lights=true | 60 fps · p95 16.8ms · 21 draws` (*"a priori a performance tá ok"*). PC dropped `120→83 fps`, queueing a **Shadow & GPU Perf Audit** in `ROADMAP.md`.
+  - **GLB & rigging fixes (`build_toon_assets.py`):** full parent-ancestry bone split (`_build_bone_part_map`) + `ArmL`/`ArmR` guard inside `strip_face_fn` (restores Frieren/Hades forearms & hands, removes loose orphaned vertices), Z-axis `32°` relaxed arms + `16°` forward elbow bend, `SOLIDIFY` manifold shells + `FrontSide` rendering, Frieren mantle shortened `40%` (`depth=0.15`) & widened (`r_top=0.125`, `r_bot=0.282`) above arms, flared skirt/chiton clipping assertions, sculpted *Orbitals* bun (`aSpecMask=0`) + lifted *Orbitals* shadows. Build cost: `Sentinel` `1,256 tris` (`0.10 s`), `Frieren` `11,371` (`0.53 s`), `Hades` `11,789` (`0.56 s`), `Orbitals` `12,340` (`0.80 s`).
+  - **Anti-flicker, 360° radial lights & RGBA normal+height cel relief:** synced `actorX/Z/Heading` with `12 fps` shadow updates + `BackSide` `depthMat` (kills walking self-shadow flicker); downward `150°` `ptCams` + 1-tap shadow lookup (true 360° radial pools, lower GPU cost); `512²` **RGBA** normal+height maps (`RGB=normal`, `A=height`) driving 1-step parallax bump + hard cel crevice/ridge relief across *Orbitals* (step-aligned UVs), *Hades* (anti-repetition slabs + `hades-stone-ink` pillars/beams/pedestals), and *Frieren* (tactile isotropic grass tufts).
+  - **Dropped after Lucas eyeball:** `InstancedMesh` 220/650 grass tufts, planar grass shader, and `refFinish` film-grain/backdrop toggle (Playwright 16/16 clean, `0 errors`, mobile `16–24 draws`).
+  - **Future modeling/perf backlog (`[src: Lucas 2026-11-29]`):** shadow/GPU perf audit, dynamic vertex-sway hair, periodic eye blinking + gaze shifts, and distance LOD.
