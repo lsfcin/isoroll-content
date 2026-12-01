@@ -35,7 +35,7 @@ sunCam.updateMatrixWorld();
 const pipeline = createToonPipeline(renderer);
 pipeline.setLightPositions(LIGHT_POSITIONS);
 
-let shadowDirty = true, actorMoved = false; // shadowDirty = scene events (static map); actorMoved only matters in legacy mode
+let shadowDirty = true; // scene events: the static shadow maps are redrawn; actors are redrawn every frame
 const markShadowDirty = () => { shadowDirty = true; };
 
 const surfaceMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: false });
@@ -76,8 +76,7 @@ applyQueryParams(new URLSearchParams(location.search), { state, sim, ui, actors,
 
 const syncSize = createSizeSync({ camera, renderer, pipeline, state, onResize: markShadowDirty });
 
-let prevMs = performance.now(), prevTStep = -1;
-let actorX = sim.x, actorZ = sim.z, actorHeading = sim.heading;
+let prevMs = performance.now();
 let prevJuice = { hitFlash: 0, hitstopActive: false, shakeX: 0, shakeY: 0, recoil: 0 };
 const camTarget = new THREE.Vector3(0, 0.78, 0);
 
@@ -103,11 +102,6 @@ function tick(nowMs) {
   const tStep = state.cadence12 ? Math.floor(sim.actorTime * 12) / 12 : sim.actorTime;
   const gStep = state.cadence12 ? Math.floor(sim.gait * 3.8) / 3.8 : sim.gait;
   const y = groundHeightAt(x, z);
-  if (tStep !== prevTStep || Math.abs(x - actorX) > 1e-4 || Math.abs(z - actorZ) > 1e-4 || Math.abs(heading - actorHeading) > 1e-4) {
-    actorMoved = true;
-    prevTStep = tStep;
-    actorX = x; actorZ = z; actorHeading = heading;
-  }
   const vfxP = sim.spellActive ? clamp(sim.spellAge / 0.85, 0, 1) : 0;
 
   prevJuice = vfx.update(sim.spellActive, vfxP, state.vfxMode, x, y, z, heading);
@@ -123,13 +117,13 @@ function tick(nowMs) {
     normalOn: state.normalMapOn,
     time: simTime,
     timePass: tele.timePass,
-    shadowDirty: state.shmode === 'split' ? shadowDirty : shadowDirty || actorMoved || FZ !== null,
+    shadowDirty,
     actorRoots: actors.getRoots(),
     groundAt: groundHeightAt,
     inkCrush: isHades ? 0.68 : 0.0,
     silBoost: isHades ? 1.0 : 0.0
   });
-  shadowDirty = actorMoved = false;
+  shadowDirty = false;
 
   tele.endFrame(nowMs, rawDeltaMs, !prevJuice.hitstopActive);
 }

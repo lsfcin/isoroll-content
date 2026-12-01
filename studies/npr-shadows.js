@@ -7,6 +7,7 @@ import { actorBounds, casterGeometryFor, disposeCasters } from './npr-shadow-pro
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
 const LAYER_ACTOR = 1;
+const EDGE_MODES = { hard: 0, aa: 1, soft: 2 }; // shedge URL param -> uShEdge
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5 };
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
 
@@ -91,7 +92,7 @@ export function createShadows(renderer) {
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
-    uShDyn: { value: 0 }, uPtDyn: { value: 0 }, uShSelf: { value: 1 }
+    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 }
   };
   const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel });
   const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel });
@@ -103,7 +104,6 @@ export function createShadows(renderer) {
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
   const mats = depthMaterials(THREE.BackSide);
   const box = new THREE.Box3();
-  let lastSplit = null;
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
 
   function renderStatic(scene, sunCam, opts, mat) {
@@ -145,19 +145,18 @@ export function createShadows(renderer) {
   return {
     uniforms: u, ptRTs, ptDynRTs, ptCams, draws: 0,
     resize: cssW => sun.resize(sunSize(cssW)),
-    // One frame of shadow work. opts.shadowDirty gates the static pass (legacy: everything, actors included).
+    // One frame of shadow work. opts.shadowDirty gates the static pass; actors are redrawn every frame.
     render(scene, sunCam, opts) {
-      const split = opts.shmode === 'split';
       const roots = opts.actorRoots ?? [];
       const calls0 = renderer.info.render.calls;
       for (const r of roots) r.traverse(o => o.layers.set(LAYER_ACTOR));
-      for (const cam of [sunCam, ...ptCams]) { cam.layers.set(0); if (!split) cam.layers.enable(LAYER_ACTOR); }
-      u.uShDyn.value = split ? 1 : 0;
-      u.uPtDyn.value = split && opts.localLightsOn ? 1 : 0;
+      for (const cam of [sunCam, ...ptCams]) cam.layers.set(0);
+      u.uPtDyn.value = opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
-      if (opts.shadowDirty !== false || split !== lastSplit) { lastSplit = split; renderStatic(scene, sunCam, opts, mats); }
+      u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
+      if (opts.shadowDirty !== false) renderStatic(scene, sunCam, opts, mats);
       sun.sync(sunCam);
-      if (split) renderDynamic(scene, sunCam, roots, mats, opts);
+      renderDynamic(scene, sunCam, roots, mats, opts);
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {

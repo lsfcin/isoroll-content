@@ -16,8 +16,8 @@ export function actorBounds(root, box) {
   return box;
 }
 
-// Actor caster variants (shcaster URL param / dock): grid cell in metres, 0 = the full mesh. First value = default.
-export const CASTER_CELLS = { full: 0, c2: 0.02, c4: 0.04 };
+// Actor caster variants (shcaster URL param / dock): grid cell in metres, 0 = the full mesh.
+export const CASTER_CELLS = { c4: 0.04, c8: 0.08, c16: 0.16, full: 0 };
 
 const cellKey = (p, i, inv) => `${Math.floor(p.getX(i) * inv)},${Math.floor(p.getY(i) * inv)},${Math.floor(p.getZ(i) * inv)}`;
 
