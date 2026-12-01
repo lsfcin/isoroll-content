@@ -1,7 +1,7 @@
 // Articulated 0-UV Traveler hero, 2nd-asset Stone Guardian proof, and 60fps graphic ink-rimmed spell VFX.
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';
 import { buildPartMesh } from './study-illus-scene.js';
-import { PALETTES } from './study-illus-shaders.js';
+import { PALETTES } from './study-illus-palettes.js';
 
 const TAU = Math.PI * 2;
 

@@ -1,7 +1,8 @@
 // Standalone engine + UI wiring for Isolated Study #1 (Illustrative: Sable / Moebius / Feather-3D).
 import * as THREE from './vendor/index.js';
 import { controls } from './controls.js';
-import { createIllustrativePipeline, PALETTES } from './study-illus-shaders.js';
+import { createIllustrativePipeline } from './study-illus-shaders.js';
+import { PALETTES } from './study-illus-palettes.js';
 import { buildIllustrativeScene, groundHeightAt, isWaterAt, isWalkableAt } from './study-illus-scene.js';
 import { createIllustrativeActors, createGraphicVfx } from './study-illus-actors.js';
 import { createTelemetry, parseFreeze, FROZEN_SPELL_AGE } from './npr-telemetry.js';

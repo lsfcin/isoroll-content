@@ -1,6 +1,6 @@
 // Clean 0-UV diorama builder for Isolated Study #1: stepped terrace, ruin arch, smooth trees, pier & water.
-import * as THREE from './vendor/three.module.min.js';
-import { PALETTES } from './study-illus-shaders.js';
+import * as THREE from './vendor/index.js';
+import { PALETTES } from './study-illus-palettes.js';
 
 const TAU = Math.PI * 2;
 
