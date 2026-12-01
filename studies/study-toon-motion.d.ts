@@ -1,0 +1,25 @@
+export function createSim(freeze: any): {
+    freeze: any;
+    holdFire: boolean;
+    x: number;
+    z: number;
+    heading: number;
+    wp: number;
+    targetX: null;
+    targetZ: null;
+    yaw: number;
+    targetYaw: number;
+    pitch: number;
+    simTime: any;
+    actorTime: any;
+    gait: number;
+    weight: number;
+    spellActive: boolean;
+    spellAge: number;
+    spellTimer: number;
+};
+export function startSpell(sim: any, startAge?: number): void;
+export function stepSim(sim: any, state: any, dt: any, readInput: any, hitstop: any, onSpell: any): void;
+export const BEARINGS: string[];
+export const PATROL: number[][];
+export function clamp(v: any, lo: any, hi: any): number;

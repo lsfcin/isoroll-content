@@ -1,0 +1,77 @@
+// Study #2 motion: patrol, input walking, spell timing and yaw/pitch smoothing (frozen-mode aware).
+import { isWaterAt, isWalkableAt } from './study-toon-scene.js';
+
+export const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
+export const PATROL = [[0.0, 0.85], [1.35, 0.25], [1.10, -1.65], [0.0, -1.85], [-1.10, -1.65], [-1.35, 1.05], [0.0, 1.65]];
+export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+// Mutable simulation state shared by the app, the UI and the query-param parser.
+export function createSim(freeze) {
+  return {
+    freeze, holdFire: false,
+    x: PATROL[0][0], z: PATROL[0][1], heading: Math.PI * 0.22, wp: 0, targetX: null, targetZ: null,
+    yaw: Math.PI / 4, targetYaw: Math.PI / 4, pitch: Math.atan(0.5),
+    simTime: freeze ?? 0, actorTime: freeze ?? 0, gait: 0, weight: 0,
+    spellActive: false, spellAge: 0, spellTimer: 2.6
+  };
+}
+
+export function startSpell(sim, startAge = 0) {
+  sim.spellActive = true;
+  sim.spellAge = startAge;
+}
+
+function walk(sim, state, dt, [sx, sy]) {
+  let vx = 0, vz = 0;
+  if (sx || sy) {
+    const cy = Math.cos(sim.yaw), siny = Math.sin(sim.yaw);
+    vx = (sx * cy + sy * siny) * 2.0;
+    vz = (-sx * siny + sy * cy) * 2.0;
+  } else {
+    if (state.autoPatrol && sim.targetX === null) {
+      sim.wp = (sim.wp + 1) % PATROL.length;
+      sim.targetX = PATROL[sim.wp][0]; sim.targetZ = PATROL[sim.wp][1];
+    }
+    if (sim.targetX !== null) {
+      const dx = sim.targetX - sim.x, dz = sim.targetZ - sim.z, dist = Math.hypot(dx, dz);
+      if (dist < 0.09) { sim.targetX = sim.targetZ = null; }
+      else { vx = dx / dist * 1.85; vz = dz / dist * 1.85; }
+    }
+  }
+  const speed = Math.hypot(vx, vz);
+  const nx = sim.x + vx * dt, nz = sim.z + vz * dt;
+  const ok = (a, b) => isWalkableAt(a, b, state.stageMode, state.preset);
+  if (speed > 0.02 && !(sim.spellActive && sim.spellAge < 0.30)) {
+    if (ok(nx, nz)) { sim.x = nx; sim.z = nz; }
+    else if (ok(nx, sim.z)) sim.x = nx;
+    else if (ok(sim.x, nz)) sim.z = nz;
+    sim.heading += angleDelta(sim.heading, Math.atan2(vx, vz)) * Math.min(1, 10 * dt);
+  }
+  const tw = clamp(speed * 1.6, 0, 1);
+  sim.weight += (tw - sim.weight) * (1 - Math.exp(-14 * dt));
+  sim.gait += (7.2 + speed * 1.1) * dt * sim.weight;
+}
+
+// Advances one frame. `readInput` is polled only while the sim runs; `onSpell` fires when patrol casts.
+export function stepSim(sim, state, dt, readInput, hitstop, onSpell) {
+  const frozen = sim.freeze !== null;
+  if (!frozen) sim.simTime += dt;
+  if (!hitstop && !frozen) {
+    sim.actorTime += dt;
+    walk(sim, state, dt, readInput());
+  }
+  if (state.autoPatrol) {
+    sim.spellTimer -= dt;
+    if (sim.spellTimer <= 0 && !sim.spellActive && !isWaterAt(sim.x, sim.z, state.stageMode)) {
+      onSpell(0); sim.spellTimer = 4.2;
+    }
+  }
+  if (sim.spellActive) {
+    if (!frozen) sim.spellAge += dt;
+    if (sim.spellAge >= 0.85 && (!sim.holdFire || state.autoPatrol)) sim.spellActive = false;
+    else if (sim.spellAge >= 0.85) sim.spellAge = 0.18;
+  }
+  sim.yaw += angleDelta(sim.yaw, sim.targetYaw) * (1 - Math.exp(-14 * dt));
+  sim.pitch += ((state.overhead ? 1.48 : Math.atan(0.5)) - sim.pitch) * (1 - Math.exp(-12 * dt));
+}

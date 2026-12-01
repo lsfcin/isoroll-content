@@ -7,8 +7,11 @@ verify-fast:
 	$(PY) -m compileall -q .
 	$(PY) -m pytest test/ -q
 
+verify-studies:
+	$(PY) -I studies/tools/verify_studies.py
+
 verify-full:
 	$(PY) -m compileall -q .
 	$(PY) -m pytest test/ -q
 
-.PHONY: verify-fast verify-full
+.PHONY: verify-fast verify-full verify-studies

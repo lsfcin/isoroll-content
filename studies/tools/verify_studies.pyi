@@ -1,12 +1,9 @@
 from _typeshed import Incomplete
 
+UPDATE: Incomplete
+BUDGET_FILE: Incomplete
 OUT: Incomplete
-ORIGIN: Incomplete
-BASE: Incomplete
-BASE_ILLUS: Incomplete
-SHOTS: Incomplete
-errors: Incomplete
-browser: Incomplete
-page: Incomplete
-page_errs: Incomplete
-tel: Incomplete
+ARGS: Incomplete
+
+def run_shot(browser, base, name, page_file, qs, viewport, extra): ...
+def main() -> None: ...

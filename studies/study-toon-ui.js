@@ -1,0 +1,160 @@
+// Study #2 DOM wiring: labels, preset switching, buttons, sliders and the verdict export.
+import { PALETTES } from './study-toon-shaders.js';
+import { isWalkableAt } from './study-toon-scene.js';
+import { BEARINGS, PATROL, clamp } from './study-toon-motion.js';
+
+const $ = s => document.querySelector(s);
+const all = s => [...document.querySelectorAll(s)];
+
+export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
+  const dock = $('#dock');
+  const refDialog = $('#refDialog');
+  const refOverlay = $('#refOverlay');
+  const groups = {
+    preset: all('[data-preset]'), actor: all('[data-actor]'), stage: all('[data-stage]'),
+    outline: all('[data-outline]'), bands: all('[data-bands]'), vfx: all('[data-vfx]')
+  };
+  const resetToStart = () => {
+    if (isWalkableAt(sim.x, sim.z, state.stageMode, state.preset)) return;
+    sim.x = PATROL[0][0]; sim.z = PATROL[0][1];
+    sim.targetX = sim.targetZ = null;
+  };
+
+  function updateLabels() {
+    const idx = ((Math.round(sim.targetYaw / (Math.PI / 4)) % 8) + 8) % 8;
+    $('#bearingPill').textContent = state.overhead ? 'TOP' : BEARINGS[idx];
+    $('#zoomPill').textContent = state.zoom.toFixed(2) + '×';
+    $('#autoBtn').textContent = state.autoPatrol ? 'Pausar rota' : 'Retomar rota';
+    $('#guardianBtn').classList.toggle('active-toggle', state.showGuardian);
+    $('#refCompareBtn').classList.toggle('active-toggle', refOverlay.classList.contains('open'));
+
+    $('#actorBadgeTitle').textContent = state.actorMode === 'glb'
+      ? `${PALETTES[state.preset].name.split('·')[0].trim()} (GLB) + Sentinela`
+      : 'Astra + Sentinela (Primitivas v2)';
+    $('#actorBadgeSub').textContent = `${state.stageMode.toUpperCase()} · ${state.normalMapOn ? 'Normal+Alpha ON' : 'Normal OFF'}`;
+
+    const active = { preset: state.preset, actor: state.actorMode, stage: state.stageMode, outline: state.outlineMode, vfx: state.vfxMode };
+    for (const [key, btns] of Object.entries(groups)) {
+      if (key === 'bands') btns.forEach(b => b.classList.toggle('active-toggle', Number(b.dataset.bands) === state.bands));
+      else btns.forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === active[key]));
+    }
+
+    $('#lineSlider').value = state.lineScale.toFixed(2);
+    $('#lineLbl').textContent = state.lineScale.toFixed(2) + ' px';
+    for (const [name, v] of [['worldOutline', state.worldOutline], ['tint', state.tintStrength], ['proxy', state.proxyStrength]]) {
+      const pct = String(Math.round(v * 100));
+      $(`#${name}Slider`).value = pct;
+      $(`#${name}Lbl`).textContent = pct + '%';
+    }
+
+    const setToggle = (id, on, label) => {
+      const el = $(id);
+      el.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
+      el.classList.toggle('active-toggle', on);
+    };
+    setToggle('#normalMapBtn', state.normalMapOn, 'Normal + Relevo (Alpha)');
+    setToggle('#aaBtn', state.aaOn, 'AA (MSAA+FXAA)');
+    setToggle('#hierBtn', state.hierarchyOn, 'Hierarquia');
+    setToggle('#lightsBtn', state.localLightsOn, 'Luzes Ocluídas');
+    setToggle('#proxyBtn', state.proxyOn, 'Proxy Normal');
+    setToggle('#rimBtn', state.rimOn, 'Rim Orto');
+    setToggle('#specBtn', state.specOn, 'Specular Hard');
+    setToggle('#termBtn', state.termOn, 'Terminador');
+    setToggle('#particlesBtn', state.particlesOn, 'Partículas');
+    $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
+    $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
+  }
+
+  function applyPreset(key, preserveTweaks = false) {
+    const p = PALETTES[key] || PALETTES.orbitals;
+    state.preset = p.id;
+    if (!preserveTweaks) {
+      state.bands = p.defaultBands;
+      state.worldOutline = p.defaultWorldOutline;
+      state.lineScale = p.defaultLineScale;
+      state.tintStrength = p.defaultTintStrength;
+      state.outlineMode = p.id === 'frieren' ? 'tinted' : 'dark';
+    }
+    pipeline.applyPalette(p.id);
+    diorama.setPalette(p.id);
+    actors.setHeroPreset(p.id);
+    particles.setPalette(p.id);
+    vfx.setPalette(p.id);
+    $('#refThumb').src = p.refImg;
+    $('#refDialogImg').src = p.refImg;
+    $('#refOvImg').src = p.refImg;
+    $('#refLabel').textContent = `${p.refImg.split('/').pop()} (clique p/ ampliar)`;
+    $('#refDialogTitle').textContent = `Referência Alvo · ${p.name}`;
+    $('#refOvTitle').textContent = p.name;
+    resetToStart();
+    markShadowDirty();
+    updateLabels();
+  }
+
+  // Button/slider wiring: `on(id, fn)` runs fn then refreshes labels.
+  const on = (id, fn, dirty = false) => { $(id).onclick = () => { fn(); if (dirty) markShadowDirty(); updateLabels(); }; };
+  const flip = key => () => { state[key] = !state[key]; };
+  const slider = (id, key, lo, hi, scale) => { $(id).oninput = e => { state[key] = clamp(Number(e.target.value) / scale, lo, hi); updateLabels(); }; };
+
+  groups.preset.forEach(b => { b.onclick = () => applyPreset(b.dataset.preset); });
+  groups.actor.forEach(b => {
+    b.onclick = () => {
+      state.actorMode = b.dataset.actor === 'v2' ? 'v2' : 'glb';
+      actors.setActorMode(state.actorMode);
+      markShadowDirty(); updateLabels();
+    };
+  });
+  groups.stage.forEach(b => {
+    b.onclick = () => {
+      state.stageMode = b.dataset.stage === 's0' ? 's0' : 's1';
+      diorama.setStageMode(state.stageMode);
+      resetToStart();
+      markShadowDirty(); updateLabels();
+    };
+  });
+  groups.outline.forEach(b => { b.onclick = () => { state.outlineMode = b.dataset.outline; updateLabels(); }; });
+  groups.bands.forEach(b => { b.onclick = () => { state.bands = Number(b.dataset.bands); updateLabels(); }; });
+  groups.vfx.forEach(b => { b.onclick = () => { state.vfxMode = b.dataset.vfx; updateLabels(); }; });
+
+  slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
+  slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
+  slider('#tintSlider', 'tintStrength', 0, 1, 100);
+  slider('#proxySlider', 'proxyStrength', 0, 1, 100);
+
+  on('#normalMapBtn', flip('normalMapOn'));
+  on('#aaBtn', flip('aaOn'));
+  on('#hierBtn', flip('hierarchyOn'));
+  on('#lightsBtn', flip('localLightsOn'), true);
+  on('#proxyBtn', flip('proxyOn'));
+  on('#rimBtn', flip('rimOn'));
+  on('#specBtn', flip('specOn'));
+  on('#termBtn', flip('termOn'));
+  on('#particlesBtn', () => { state.particlesOn = !state.particlesOn; particles.setVisible(state.particlesOn); });
+  on('#cadenceBtn', flip('cadence12'));
+  on('#guardianBtn', () => { state.showGuardian = !state.showGuardian; actors.setGuardianVisible(state.showGuardian); }, true);
+  on('#autoBtn', () => { state.autoPatrol = !state.autoPatrol; if (state.autoPatrol) sim.targetX = sim.targetZ = null; });
+  on('#refCompareBtn', () => refOverlay.classList.toggle('open'));
+  on('#refOvClose', () => refOverlay.classList.remove('open'));
+  $('#spellBtn').onclick = () => triggerSpell(0);
+  $('#dockToggle').onclick = () => dock.classList.toggle('open');
+  $('#dockClose').onclick = () => dock.classList.remove('open');
+  $('#refPreview').onclick = () => refDialog.showModal();
+  $('#refDialogClose').onclick = () => refDialog.close();
+  refDialog.onclick = e => { if (e.target === refDialog) refDialog.close(); };
+
+  $('#phoneBtn').onclick = () => {
+    const mobile = stageWrap.classList.toggle('phone-frame');
+    $('#phoneBtn').classList.toggle('active-toggle', mobile);
+    $('#phoneBtn').textContent = mobile ? 'Tela PC' : 'Celular 390px';
+  };
+  $('#exportBtn').onclick = async () => {
+    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aaOn} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} | ${$('#telemetry').textContent}`;
+    try { await navigator.clipboard.writeText(msg); $('#exportBtn').textContent = 'Copiado!'; setTimeout(() => { $('#exportBtn').textContent = 'Copiar veredito'; }, 1400); }
+    catch { prompt('Copiar telemetria:', msg); }
+  };
+  window.addEventListener('keydown', e => {
+    if (!e.repeat && e.code === 'KeyF') triggerSpell(0);
+  });
+
+  return { applyPreset, updateLabels, openDock: () => dock.classList.add('open') };
+}

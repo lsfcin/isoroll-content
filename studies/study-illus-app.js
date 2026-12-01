@@ -1,9 +1,11 @@
 // Standalone engine + UI wiring for Isolated Study #1 (Illustrative: Sable / Moebius / Feather-3D).
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';
 import { controls } from './controls.js';
 import { createIllustrativePipeline, PALETTES } from './study-illus-shaders.js';
 import { buildIllustrativeScene, groundHeightAt, isWaterAt, isWalkableAt } from './study-illus-scene.js';
 import { createIllustrativeActors, createGraphicVfx } from './study-illus-actors.js';
+import { createTelemetry, parseFreeze, FROZEN_SPELL_AGE } from './npr-telemetry.js';
+import { createSizeSync } from './npr-viewport.js';
 
 const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 const PATROL = [[0.0, 0.6], [1.9, 0.1], [1.3, -1.9], [0.0, -2.1], [-1.2, -1.8], [-1.9, 1.1], [0.0, 1.8]];
@@ -14,6 +16,9 @@ const canvas = document.querySelector('#stage');
 const stageWrap = document.querySelector('#stageWrap');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
+const qs = new URLSearchParams(location.search);
+const FZ = parseFreeze(location.search);
+const tele = createTelemetry({ renderer, el: document.querySelector('#telemetry'), freeze: FZ });
 
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.5, 60);
@@ -37,7 +42,7 @@ const state = {
   hatch: true,
   cadence12: true,
   showGuardian: true,
-  autoPatrol: true,
+  autoPatrol: FZ === null,
   overhead: false,
   zoom: 1.0
 };
@@ -45,11 +50,11 @@ const state = {
 let x = PATROL[0][0], z = PATROL[0][1], heading = Math.PI * 0.25, wp = 0;
 let targetX = null, targetZ = null;
 let yaw = Math.PI / 4, targetYaw = yaw, pitch = Math.atan(0.5);
-let simTime = 0, gait = 0, weight = 0, spellActive = false, spellAge = 0, spellTimer = 2.6;
+let simTime = FZ ?? 0, gait = 0, weight = 0, spellActive = false, spellAge = 0, spellTimer = 2.6;
 
 function triggerSpell() {
   spellActive = true;
-  spellAge = 0;
+  spellAge = FZ === null ? 0 : FROZEN_SPELL_AGE;
 }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
@@ -139,37 +144,23 @@ window.addEventListener('keydown', e => {
   if (!e.repeat && e.code === 'KeyF') triggerSpell();
 });
 
-let lastW = 0, lastH = 0, lastZoom = 0, lastOver = null;
-function syncSize(w, h) {
-  if (w === lastW && h === lastH && state.zoom === lastZoom && state.overhead === lastOver) return;
-  lastW = w; lastH = h; lastZoom = state.zoom; lastOver = state.overhead;
-  const dpr = Math.min(devicePixelRatio || 1, 1.5);
-  const minW = state.overhead ? 11.4 : 9.4;
-  const baseH = state.overhead ? 11.2 : 7.6;
-  const orthoH = Math.max(baseH, minW * h / Math.max(1, w)) / state.zoom;
-  const orthoW = orthoH * w / Math.max(1, h);
-  camera.left = -orthoW / 2; camera.right = orthoW / 2;
-  camera.top = orthoH / 2; camera.bottom = -orthoH / 2;
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(w, h, false);
-  pipeline.resize(w, h, dpr);
-}
+const syncSize = createSizeSync({ camera, renderer, pipeline, state });
 
 applyPalette('sable');
 updateLabels();
-if (window.innerWidth >= 900) dock.classList.add('open');
+if (FZ !== null && qs.get('fire') === '1') triggerSpell();
+if (window.innerWidth >= 900 && qs.get('dock') !== '0') dock.classList.add('open');
 
-const frameTimes = [];
-let prevMs = performance.now(), lastReport = prevMs, warmup = 6;
+let prevMs = performance.now();
 const camTarget = new THREE.Vector3(0, 0.75, 0);
 
 function tick(nowMs) {
   requestAnimationFrame(tick);
+  tele.beginFrame();
   const rawDeltaMs = nowMs - prevMs;
   const dt = clamp(rawDeltaMs / 1000, 0.001, 0.05);
   prevMs = nowMs;
-  simTime += dt;
+  if (FZ === null) simTime += dt;
 
   const [sx, sy] = input();
   let vx = 0, vz = 0;
@@ -206,7 +197,7 @@ function tick(nowMs) {
     if (spellTimer <= 0 && !spellActive && !isWaterAt(x, z)) { triggerSpell(); spellTimer = 4.2; }
   }
   if (spellActive) {
-    spellAge += dt;
+    if (FZ === null) spellAge += dt;
     if (spellAge >= 0.85) spellActive = false;
   }
 
@@ -230,7 +221,7 @@ function tick(nowMs) {
   diorama.update(tStep);
   vfx.update(spellActive, vfxP, x, y, z, heading);
 
-  const sceneDraws = pipeline.render(scene, camera, sunCam, {
+  pipeline.render(scene, camera, sunCam, {
     bands: state.bands,
     hatch: state.hatch,
     lineScale: state.lineScale,
@@ -238,19 +229,7 @@ function tick(nowMs) {
     time: simTime
   });
 
-  if (warmup > 0) {
-    warmup--;
-  } else {
-    frameTimes.push(rawDeltaMs);
-    if (frameTimes.length > 90) frameTimes.shift();
-  }
-  if (nowMs - lastReport > 250 && frameTimes.length > 0) {
-    lastReport = nowMs;
-    const sorted = [...frameTimes].sort((p, q) => p - q);
-    const p95 = sorted[Math.floor(sorted.length * 0.95)] || 0;
-    const avg = frameTimes.reduce((s, v) => s + v, 0) / Math.max(1, frameTimes.length);
-    $('#telemetry').textContent = `${Math.round(1000 / Math.max(1, avg))} fps · p95 ${p95.toFixed(1)}ms · ${sceneDraws} draws`;
-  }
+  tele.endFrame(nowMs, rawDeltaMs);
 }
 
 requestAnimationFrame(tick);

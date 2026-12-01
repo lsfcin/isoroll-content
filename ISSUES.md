@@ -13,9 +13,12 @@ Eight authored files were moved verbatim and committed once with `--no-verify` t
 ## Study #2 render pipeline defects (measured 2026-11-30)
 
 - Shadow 12 fps throttle is defeated while the actor moves (`study-toon-app.js` sets `shadowDirty` on any x/z/heading change): shadow passes run every frame, ~50% of draw calls (orbitals 73 vs 35 draws/frame).
-- Telemetry draw count is beauty-pass only (`renderer.info` autoReset): UI 16/24/20 vs real 63/107/63. Frame gate is rAF delta under vsync, so it cannot show headroom.
 - Actor alpha-cutout `discard` on every fragment while depth/edge passes ignore alpha; sRGB decoded with `pow(2.2)` after filtering; objId collisions in stage S0 (auto ids overrun 46–49); walkable/height functions re-describe slab geometry by hand (0.05–0.1 m drift); dead backdrop/grain uniforms and per-frame flag normals.
 [src: agent 2026-11-30]
+
+## Sawtooth shadow on grazing surfaces (Lucas, 2026-11-30)
+
+Jagged triangle-like shadow bands appear on surfaces near-parallel to the sun: the Sentinel's yellow belt, Frieren's dress sides, and the stair-stepped edge of the stone block's cast shadow (frieren s1, zoomed in). Likely causes: one 1536² sun map covering the whole ~15 m scene (texels 3–5 px at zoom), constant depth bias (`0.0022` + `0.025` normal offset) without slope scaling, and BackSide depth on thin SOLIDIFY shells. Planned fix with [studies-npr-core] D1: tight actor-only shadow frustum (or shadow proxies), slope-scaled bias, rotated-grid 4-tap PCF with a narrow smoothstep (hard but clean edge). Acceptance: a golden shot of this case shows no stair-steps. [src: agent 2026-11-30]
 
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 
