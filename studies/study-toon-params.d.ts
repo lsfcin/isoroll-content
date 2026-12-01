@@ -9,7 +9,6 @@ export function createToonState(): {
     tintStrength: number;
     bands: number;
     aa: string;
-    bandaa: string;
     rscale: string;
     rsup: string;
     hierarchyOn: boolean;
@@ -26,10 +25,11 @@ export function createToonState(): {
     autoPatrol: boolean;
     overhead: boolean;
     zoom: number;
-    shmode: string;
     selfsh: string;
     shcaster: string;
+    shedge: string;
     yawshift: 22.5;
+    yawtop: number;
 };
 export function applyQueryParams(qs: any, { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell }: {
     state: any;
@@ -42,7 +42,7 @@ export function applyQueryParams(qs: any, { state, sim, ui, actors, diorama, par
     triggerSpell: any;
 }): void;
 export namespace SHADOW_PARAMS {
-    let shmode: string[];
     let selfsh: string[];
     let shcaster: string[];
+    let shedge: string[];
 }

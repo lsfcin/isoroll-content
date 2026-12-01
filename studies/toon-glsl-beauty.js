@@ -1,7 +1,6 @@
 // GLSL for the Study #2 beauty pass, part 2: fragment main (albedo, normals, water, cel shading) joined into BEAUTY_FRAG.
 import { BEAUTY_FRAG_DECLS, BEAUTY_FRAG_POINT } from './toon-glsl-beauty-lib.js';
 import { SHADOW_FRAG } from './toon-glsl-shadows.js';
-import { BAND_AA_FRAG } from './npr-aa-glsl.js';
 import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
 
 const BEAUTY_FRAG_SURFACE = `  void main() {
@@ -76,7 +75,7 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float ndotl = dot(nShade, sun);
     float ndotlEff = mix(ndotl, max(ndotl, -0.05), uFaceLift * 0.45);
     float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
-    float fw = bandWidth(L);
+    float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
 
     vec3 shadowShade = mix(uShadowTint, uShadowTint * 0.42, uInkCrush);
     vec3 col;
@@ -145,4 +144,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + SHADOW_FRAG + BAND_AA_FRAG + BEAUTY_FRAG_POINT + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

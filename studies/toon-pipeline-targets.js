@@ -6,10 +6,6 @@ export function makeTargets(w, h, msaaSamples, iw = w, ih = h) {
   const beauty = new THREE.WebGLRenderTarget(w, h, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, samples: msaaSamples
   });
-  // preink: the beauty after FXAA, read by the composite instead of `beauty`
-  const beautyAA = new THREE.WebGLRenderTarget(w, h, {
-    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
-  });
   const depth = new THREE.DepthTexture(iw, ih);
   depth.type = THREE.UnsignedIntType;
   depth.minFilter = THREE.NearestFilter;
@@ -24,11 +20,11 @@ export function makeTargets(w, h, msaaSamples, iw = w, ih = h) {
   const comp = new THREE.WebGLRenderTarget(iw, ih, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
   });
-  return { beauty, beautyAA, edge, edgeMask, comp, depth, w, h, iw, ih, samples: msaaSamples };
+  return { beauty, edge, edgeMask, comp, depth, w, h, iw, ih, samples: msaaSamples };
 }
 
 export function disposeTargets(targets) {
-  targets.beauty.dispose(); targets.beautyAA.dispose(); targets.edge.dispose(); targets.edgeMask.dispose(); targets.comp.dispose();
+  targets.beauty.dispose(); targets.edge.dispose(); targets.edgeMask.dispose(); targets.comp.dispose();
 }
 
 export function rebuildTargets(rig, pw, ph, iw, ih, samples) {
@@ -41,17 +37,16 @@ export function rebuildTargets(rig, pw, ph, iw, ih, samples) {
   compUniforms.tBeauty.value = targets.beauty.texture;
   compUniforms.tMask.value = targets.edgeMask.texture;
   compUniforms.uTexel.value.set(1 / iw, 1 / ih);
-  const passes = [[rig.preUniforms, targets.beauty.texture, pw, ph], [rig.fxaaUniforms, targets.comp.texture, iw, ih], [rig.resolveUniforms, targets.comp.texture, iw, ih]];
-  for (const [u, tex, w, h] of passes) {
-    u.tComp.value = tex;
-    u.uTexel.value.set(1 / w, 1 / h);
+  for (const u of [rig.fxaaUniforms, rig.resolveUniforms]) {
+    u.tComp.value = targets.comp.texture;
+    u.uTexel.value.set(1 / iw, 1 / ih);
   }
 }
 
 export function resizeRig(rig, cssW, cssH, dpr) {
   rig.lastCssW = cssW; rig.lastCssH = cssH; rig.lastDpr = dpr;
   rig.shadows.resize(cssW);
-  const px = dpr * (rig.inkSs ?? rig.ss); // ink pixels per CSS pixel (ss15 and rscale scale it); ink width is 1 of these
+  const px = dpr * (rig.inkSs ?? rig.ss); // ink pixels per CSS pixel (ss15c and rscale scale it); ink width is 1 of these
   rig.px = px;
   rig.compUniforms.uDpr.value = px;
   rig.maskUniforms.uDpr.value = px;

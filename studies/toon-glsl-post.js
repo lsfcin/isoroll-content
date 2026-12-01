@@ -1,6 +1,4 @@
 // GLSL for the Study #2 composite pass (sky, outlines); the FXAA and resolve passes live in npr-aa-glsl.js.
-import { INK_AA_FRAG } from './npr-aa-glsl.js';
-
 export const COMP_FRAG = `
   precision highp float;
   uniform sampler2D tBeauty;
@@ -15,7 +13,6 @@ export const COMP_FRAG = `
   uniform float uWorldOutline;
   uniform float uDpr;
   varying vec2 vUv;
-${INK_AA_FRAG}
   vec3 toSRGB(vec3 c) {
     vec3 x = clamp(c, 0.0, 1.0);
     return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
@@ -65,7 +62,7 @@ ${INK_AA_FRAG}
       float lo = effScale < 1.0 ? mix(0.46, 0.20, effScale) : 0.18;
       float hi = effScale < 1.0 ? mix(0.80, 0.52, effScale) : 0.52;
       float alphaScale = effScale < 1.0 ? clamp(effScale * 1.05, 0.45, 1.0) : 1.0;
-      float ink = mix(smoothstep(lo, hi, bestE), inkCoverage(bestE, lo, hi), uInkCov) * alphaScale;
+      float ink = smoothstep(lo, hi, bestE) * alphaScale;
 
       vec3 inkCol = uInkColor;
       if (uOutlineMode < 0.5) {

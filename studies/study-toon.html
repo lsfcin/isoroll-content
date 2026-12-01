@@ -94,7 +94,7 @@
     </section>
 
     <section class="panel-group">
-      <span class="group-label">Contorno Fino Contínuo + AA</span>
+      <span class="group-label">Contorno Fino Contínuo</span>
       <div class="btn-row">
         <button data-outline="dark" class="mini active-toggle">2-Pass Escuro</button>
         <button data-outline="tinted" class="mini">2-Pass Tingido</button>
@@ -122,9 +122,10 @@
     </section>
 
     <section class="panel-group">
-      <span class="group-label">Câmera</span>
+      <span class="group-label">Câmera · giro 22.5°</span>
       <div class="btn-row">
-        <button id="yawBtn" class="mini active-toggle">Giro câmera 22.5°: ON</button>
+        <button id="yawBtn" class="mini active-toggle">Giro oblíquas: ON</button>
+        <button id="yawTopBtn" class="mini">Giro topo: OFF</button>
       </div>
     </section>
 
@@ -152,38 +153,29 @@
     <section class="panel-group">
       <span class="group-label">Sombras: Mapa, Auto-sombra, Proxy</span>
       <div class="btn-row">
-        <button data-shmode="split" class="mini active-toggle">Sombra: split</button>
-        <button data-shmode="legacy" class="mini">Sombra: legacy (braseiros no ator)</button>
-      </div>
-      <div class="btn-row">
         <button data-selfsh="1" class="mini active-toggle">Auto-sombra: sim</button>
         <button data-selfsh="0" class="mini">Auto-sombra: não (perf)</button>
       </div>
       <div class="btn-row">
-        <button data-shcaster="full" class="mini active-toggle">Caster: malha cheia</button>
-        <button data-shcaster="c2" class="mini">Caster: grade 2 cm</button>
-        <button data-shcaster="c4" class="mini">Caster: grade 4 cm</button>
+        <button data-shcaster="c4" class="mini active-toggle">Caster: 4 cm</button>
+        <button data-shcaster="c8" class="mini">Caster: 8 cm</button>
+        <button data-shcaster="c16" class="mini">Caster: 16 cm</button>
+        <button data-shcaster="full" class="mini">Caster: malha cheia</button>
+      </div>
+      <div class="btn-row">
+        <button data-shedge="hard" class="mini active-toggle">Borda sombra: dura</button>
+        <button data-shedge="aa" class="mini">Borda sombra: AA</button>
+        <button data-shedge="soft" class="mini">Borda sombra: suave</button>
       </div>
     </section>
 
     <section class="panel-group">
-      <span class="group-label">AA: legacy/off/msaa/fxaa/preink/analytic/ss15/ss15n/ss15c/ssink + resolução interna</span>
+      <span class="group-label">Anti-aliasing + resolução</span>
       <div class="btn-row">
-        <button data-aa="legacy" class="mini active-toggle">AA: legacy</button>
-        <button data-aa="off" class="mini">AA: off</button>
-        <button data-aa="msaa" class="mini">AA: msaa</button>
-        <button data-aa="fxaa" class="mini">AA: fxaa</button>
-      </div>
-      <div class="btn-row">
-        <button data-aa="preink" class="mini">AA: preink</button>
-        <button data-aa="analytic" class="mini">AA: analytic</button>
-        <button data-aa="ss15" class="mini">AA: ss15</button>
-        <button data-aa="ss15n" class="mini">AA: ss15n</button>
-      </div>
-      <div class="btn-row">
-        <button data-aa="ss15c" class="mini">AA: ss15c</button>
+        <button data-aa="ss15c" class="mini active-toggle">AA: ss15c</button>
         <button data-aa="ssink" class="mini">AA: ssink</button>
-        <button id="bandaaBtn" class="mini">Faixas AA (fwidth): OFF</button>
+        <button data-aa="fxaa" class="mini">AA: fxaa</button>
+        <button data-aa="off" class="mini">AA: off</button>
       </div>
       <div class="btn-row">
         <button data-rscale="1" class="mini active-toggle">Resolução: 1x</button>
@@ -208,7 +200,7 @@
     </section>
 
     <p class="hint">
-      <strong>Controles:</strong> WASD/setas ou clique no chão caminham; Q/E giram as 8 vistas (Giro câmera liga ou desliga 22.5° em todas); T alterna Topo; roda/pinça ajusta zoom; F dispara magia a 60 fps.
+      <strong>Controles:</strong> WASD/setas ou clique no chão caminham; Q/E giram as 8 vistas (Giro oblíquas e Giro topo ligam ou desligam 22.5° em cada tipo de vista); T alterna Topo; roda/pinça ajusta zoom; F dispara magia a 60 fps.
     </p>
   </aside>
 </main>

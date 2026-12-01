@@ -19,20 +19,27 @@ export function createSim(freeze) {
   };
 }
 
-// Camera yaw of view i (BEARINGS index) with the constant yaw shift (degrees) added to every bearing, the top view included.
+// Camera yaw of view i (BEARINGS index) with the constant yaw shift (degrees) of the oblique views added to every bearing.
 export const bearingYaw = (i, shiftDeg) => i * (Math.PI / 4) + shiftDeg * DEG;
 
-// The shift is a two-state toggle: 0 or 22.5 degrees (half a view). Any number nearer 0 is 0; anything else is 22.5.
+// Each shift is a two-state toggle: 0 or 22.5 degrees (half a view). Any number nearer 0 is 0; anything else is 22.5.
+// Two independent toggles: state.yawshift for the oblique views, state.yawtop for the top view; state.overhead picks the active one.
 export const YAW_SHIFT_ON = 22.5;
 export const yawShiftFor = deg => (Number.isFinite(deg) && deg < YAW_SHIFT_ON / 2 ? 0 : YAW_SHIFT_ON);
 
-// Moves the whole octagon of views: the target yaw follows the change (and the yaw too when `snap`), so walking axes track the camera.
-export function setYawShift(sim, state, deg, snap = false) {
-  const next = yawShiftFor(deg);
+// Moves the whole octagon of views to the active toggle's shift: the target yaw follows the change (and the yaw too when `snap`),
+// so walking axes track the camera. Runs every frame, so entering or leaving the top view eases to that view's own shift.
+export function syncYawShift(sim, state, snap = false) {
+  const next = state.overhead ? state.yawtop : state.yawshift;
   sim.targetYaw += (next - sim.shiftDeg) * DEG;
   if (snap) sim.yaw = sim.targetYaw;
   sim.shiftDeg = next;
-  state.yawshift = next;
+}
+
+// Sets one toggle (key = 'yawshift' | 'yawtop') and applies it when it is the active one.
+export function setYawShift(sim, state, key, deg, snap = false) {
+  state[key] = yawShiftFor(deg);
+  syncYawShift(sim, state, snap);
 }
 
 export function startSpell(sim, startAge = 0) {
@@ -90,6 +97,7 @@ export function stepSim(sim, state, dt, readInput, hitstop, onSpell) {
     if (sim.spellAge >= 0.85 && (!sim.holdFire || state.autoPatrol)) sim.spellActive = false;
     else if (sim.spellAge >= 0.85) sim.spellAge = 0.18;
   }
+  syncYawShift(sim, state);
   sim.yaw += angleDelta(sim.yaw, sim.targetYaw) * (1 - Math.exp(-14 * dt));
   sim.pitch += ((state.overhead ? 1.48 : Math.atan(0.5)) - sim.pitch) * (1 - Math.exp(-12 * dt));
 }

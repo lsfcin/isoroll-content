@@ -1,5 +1,5 @@
 // Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, then the AA passes of npr-aa.js.
-import { applyAa, renderBeautyAa, renderFinal } from './npr-aa.js';
+import { applyAa, renderFinal } from './npr-aa.js';
 
 const OUTLINE_CODE = { tinted: 0.0, hull: 1.0, dark: 2.0, off: 3.0 };
 
@@ -92,8 +92,6 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   const needEdgePass = modeCode === 0.0 || modeCode === 2.0 || (modeCode === 1.0 && opts.worldOutline > 0.015);
   if (needEdgePass) renderEdgePass(rig, scene, camera, timed);
 
-  timed('preink', () => renderBeautyAa(rig, aa)); // preink: FXAA on the beauty only, before ink is composited
-
   // Pass 5: Composite + sub-pixel continuous outline -> compRT
   timed('comp', () => {
     renderer.setRenderTarget(rig.targets.comp);
@@ -101,7 +99,7 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
     renderer.render(rig.compScene, rig.orthoCam);
   });
 
-  // Pass 6: FXAA, plain copy or ss15 resolve -> screen
+  // Pass 6: FXAA, plain copy or ss15c resolve -> screen
   timed('final', () => renderFinal(rig, aa));
   return sceneDraws;
 }

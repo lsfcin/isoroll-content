@@ -1,7 +1,7 @@
 # Benchmark Study #2: per-pass GPU ms for a matrix of page states
 """Benchmark Study #2: per-pass GPU ms for a matrix of page states, each loaded fresh (prof=1, frozen scene).
 
-  bench_studies.py --label baseline [--qs "aa=ss15&bands=3"] [--states hades-s1,mobile] [--seconds 4] [--launch "--arg ..."]
+  bench_studies.py --label baseline [--qs "aa=ss15c&bands=3"] [--states hades-s1,mobile] [--seconds 4] [--launch "--arg ..."]
 
 --flat-out lifts the 60 fps cap so the GPU runs at full clocks (under vsync it idles down and ms inflate).
 Writes _shots/bench-<label>.json and .md and prints the table. Default launch reaches the real GPU
@@ -9,6 +9,7 @@ Writes _shots/bench-<label>.json and .md and prints the table. Default launch re
 """
 import argparse
 import json
+import re
 import shlex
 import sys
 from pathlib import Path
@@ -23,9 +24,10 @@ FLAT_OUT = ' --disable-gpu-vsync --disable-frame-rate-limit'  # GPU stays at ful
 VIEWPORT = {'width': 1440, 'height': 900}
 DPR = 1.5
 STAGES = [('hades', 's1'), ('hades', 's0'), ('frieren', 's1'), ('orbitals', 's1')]
-AAS = ['legacy', 'analytic', 'ss15']
+AA_SOURCE = Path(__file__).resolve().parent.parent / 'npr-aa.js'
+AAS = re.findall(r"'([^']+)'", re.search(r'AA_MODES = \[([^\]]*)\]', AA_SOURCE.read_text()).group(1))  # the page's own list
 DEVICES = [('desktop', ''), ('mobile', 'mobile=1')]
-PASSES = ['shadows', 'beauty', 'edge', 'mask', 'preink', 'comp', 'final']
+PASSES = ['shadows', 'beauty', 'edge', 'mask', 'comp', 'final']
 GPU_JS = """() => {
   const gl = document.createElement('canvas').getContext('webgl2');
   const e = gl.getExtension('WEBGL_debug_renderer_info');
@@ -97,9 +99,9 @@ def main():
     results = {}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=shlex.split(args.launch + (FLAT_OUT if args.flat_out else '')))
-        probe = browser.new_page()
-        renderer = probe.evaluate(GPU_JS)
-        probe.close()
+        gpu_page = browser.new_page()
+        renderer = gpu_page.evaluate(GPU_JS)
+        gpu_page.close()
         for name, query in states:
             results[name] = run_state(browser, base, query, args)
             print(f'{name}: gpu {fmt(results[name]["gpuMs"])} ms', flush=True)

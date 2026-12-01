@@ -1,4 +1,4 @@
-// Pure NPR ShaderMaterial v2 pipeline for Isolated Study #2: zero gradients, real shadowed local lights, MSAA/FXAA variants, continuous thin hierarchical outlines.
+// Pure NPR ShaderMaterial v2 pipeline for Isolated Study #2: zero gradients, real shadowed local lights, the AA modes of npr-aa.js, continuous thin hierarchical outlines.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { makeTargets, resizeRig, disposeTargets } from './toon-pipeline-targets.js';

@@ -7,7 +7,6 @@ import { AA_PARAMS } from './npr-aa.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-const SPLIT_ONLY = ['selfsh', 'shcaster'];
 
 export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
   const dock = $('#dock');
@@ -24,8 +23,9 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   };
 
   function updateLabels() {
-    const idx = ((Math.round((sim.targetYaw - state.yawshift * Math.PI / 180) / (Math.PI / 4)) % 8) + 8) % 8;
-    $('#bearingPill').textContent = (state.overhead ? 'TOP' : BEARINGS[idx]) + (state.yawshift ? ` +${state.yawshift}°` : '');
+    const idx = ((Math.round((sim.targetYaw - sim.shiftDeg * Math.PI / 180) / (Math.PI / 4)) % 8) + 8) % 8;
+    const shift = state.overhead ? state.yawtop : state.yawshift;
+    $('#bearingPill').textContent = (state.overhead ? 'TOP' : BEARINGS[idx]) + (shift ? ` +${shift}°` : '');
     $('#zoomPill').textContent = state.zoom.toFixed(2) + '×';
     $('#autoBtn').textContent = state.autoPatrol ? 'Pausar rota' : 'Retomar rota';
     $('#guardianBtn').classList.toggle('active-toggle', state.showGuardian);
@@ -56,7 +56,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
       el.classList.toggle('active-toggle', on);
     };
     setToggle('#normalMapBtn', state.normalMapOn, 'Normal + Relevo (Alpha)');
-    setToggle('#bandaaBtn', state.bandaa === '1', 'Faixas AA (fwidth)');
     for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
     setToggle('#hierBtn', state.hierarchyOn, 'Hierarquia');
     setToggle('#lightsBtn', state.localLightsOn, 'Luzes Ocluídas');
@@ -65,17 +64,13 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     setToggle('#specBtn', state.specOn, 'Specular Hard');
     setToggle('#termBtn', state.termOn, 'Terminador');
     setToggle('#particlesBtn', state.particlesOn, 'Partículas');
-    setToggle('#yawBtn', state.yawshift !== 0, 'Giro câmera 22.5°');
+    setToggle('#yawBtn', state.yawshift !== 0, 'Giro oblíquas');
+    setToggle('#yawTopBtn', state.yawtop !== 0, 'Giro topo');
     $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
     $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
 
-    // Shadow variant buttons: active = current value; split-only groups are greyed out in legacy mode.
-    for (const key of Object.keys(SHADOW_PARAMS)) {
-      for (const b of all(`[data-${key}]`)) {
-        b.classList.toggle('active-toggle', b.dataset[key] === state[key]);
-        b.disabled = SPLIT_ONLY.includes(key) && state.shmode !== 'split';
-      }
-    }
+    // Shadow variant buttons: active = current value.
+    for (const key of Object.keys(SHADOW_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
   }
 
   function applyPreset(key, preserveTweaks = false) {
@@ -139,7 +134,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   slider('#proxySlider', 'proxyStrength', 0, 1, 100);
 
   on('#normalMapBtn', flip('normalMapOn'));
-  on('#bandaaBtn', () => { state.bandaa = state.bandaa === '1' ? '0' : '1'; });
   for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });
   on('#hierBtn', flip('hierarchyOn'));
   on('#lightsBtn', flip('localLightsOn'), true);
@@ -149,7 +143,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   on('#termBtn', flip('termOn'));
   on('#particlesBtn', () => { state.particlesOn = !state.particlesOn; particles.setVisible(state.particlesOn); });
   on('#cadenceBtn', flip('cadence12'));
-  on('#yawBtn', () => setYawShift(sim, state, state.yawshift ? 0 : YAW_SHIFT_ON));
+  on('#yawBtn', () => setYawShift(sim, state, 'yawshift', state.yawshift ? 0 : YAW_SHIFT_ON));
+  on('#yawTopBtn', () => setYawShift(sim, state, 'yawtop', state.yawtop ? 0 : YAW_SHIFT_ON));
   on('#guardianBtn', () => { state.showGuardian = !state.showGuardian; actors.setGuardianVisible(state.showGuardian); }, true);
   on('#autoBtn', () => { state.autoPatrol = !state.autoPatrol; if (state.autoPatrol) sim.targetX = sim.targetZ = null; });
   on('#refCompareBtn', () => refOverlay.classList.toggle('open'));
@@ -167,7 +162,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#phoneBtn').textContent = mobile ? 'Tela PC' : 'Celular 390px';
   };
   $('#exportBtn').onclick = async () => {
-    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aa} bandaa=${state.bandaa} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${Object.keys(SHADOW_PARAMS).map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;
+    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aa} yaw=${state.yawshift}/${state.yawtop} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${Object.keys(SHADOW_PARAMS).map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;
     try { await navigator.clipboard.writeText(msg); $('#exportBtn').textContent = 'Copiado!'; setTimeout(() => { $('#exportBtn').textContent = 'Copiar veredito'; }, 1400); }
     catch { prompt('Copiar telemetria:', msg); }
   };

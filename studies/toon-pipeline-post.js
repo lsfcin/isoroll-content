@@ -41,8 +41,7 @@ export function createPostPasses(targets, shared) {
     uOutlineMode: { value: 2.0 },
     uTintStrength: shared.uTintStrength,
     uWorldOutline: { value: PALETTES.orbitals.defaultWorldOutline },
-    uDpr: { value: 1.0 },
-    uInkCov: { value: 0.0 }
+    uDpr: { value: 1.0 }
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
 

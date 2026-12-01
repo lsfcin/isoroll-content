@@ -5,6 +5,7 @@ FLAT_OUT: str
 VIEWPORT: Incomplete
 DPR: float
 STAGES: Incomplete
+AA_SOURCE: Incomplete
 AAS: Incomplete
 DEVICES: Incomplete
 PASSES: Incomplete

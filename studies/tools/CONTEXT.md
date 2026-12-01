@@ -7,7 +7,7 @@
 
 | File | Interface | API | Description |
 |------|-----------|-----|-------------|
-| [`bench_studies.py`](bench_studies.py) | — | `matrix`, `run_state`, `run_once`, `fmt`, `table` | Benchmark Study #2: per-pass GPU ms for a matrix of page states |
+| [`bench_studies.py`](bench_studies.py) | [`bench_studies.pyi`](bench_studies.pyi) | `matrix`, `run_state`, `run_once`, `fmt`, `table` | Benchmark Study #2: per-pass GPU ms for a matrix of page states |
 | [`build_toon_assets.py`](build_toon_assets.py) | [`build_toon_assets.pyi`](build_toon_assets.pyi) | `make_atlas_material`, `remap_uvs_to_quads`, `assign_swatch_uv`, `set_single_material`, `decimate_obj` | Build 4 reference-matched stylized GLB characters in Blender 5.0.1 (<15k tris, Data-Transferred face normals, articulated parts). |
 | [`gen_orbitals_deck.py`](gen_orbitals_deck.py) | [`gen_orbitals_deck.pyi`](gen_orbitals_deck.pyi) | — | ← add first-line comment |
 | [`generate_char_atlases.py`](generate_char_atlases.py) | [`generate_char_atlases.pyi`](generate_char_atlases.pyi) | `tint_image`, `paint_body`, `paint_eyes`, `paint_hair`, `paint_wear` | Generate 1024x1024 RGBA character atlases from Seed-san UVs + reference palettes. |

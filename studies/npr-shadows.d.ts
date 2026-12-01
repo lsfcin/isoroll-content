@@ -24,13 +24,13 @@ export function createShadows(renderer: any): {
         tPtDyn1: {
             value: null;
         };
-        uShDyn: {
-            value: number;
-        };
         uPtDyn: {
             value: number;
         };
         uShSelf: {
+            value: number;
+        };
+        uShEdge: {
             value: number;
         };
     };
