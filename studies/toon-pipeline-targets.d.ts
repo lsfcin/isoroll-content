@@ -1,6 +1,5 @@
 export function makeTargets(w: any, h: any, msaaSamples: any, iw?: any, ih?: any): {
     beauty: THREE.WebGLRenderTarget;
-    beautyAA: THREE.WebGLRenderTarget;
     edge: THREE.WebGLRenderTarget;
     edgeMask: THREE.WebGLRenderTarget;
     comp: THREE.WebGLRenderTarget;

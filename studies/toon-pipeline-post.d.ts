@@ -63,9 +63,6 @@ export function createPostPasses(targets: any, shared: any): {
         uDpr: {
             value: number;
         };
-        uInkCov: {
-            value: number;
-        };
     };
     compScene: THREE.Scene;
     compMat: THREE.ShaderMaterial;
