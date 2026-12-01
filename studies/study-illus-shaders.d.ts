@@ -5,4 +5,4 @@ export function createIllustrativePipeline(renderer: any): {
     render: (scene: any, camera: any, sunCam: any, opts: any) => number;
     dispose: () => void;
 };
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';

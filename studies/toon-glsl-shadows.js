@@ -15,9 +15,13 @@ export const PCSS_CHAIN = `  uniform float uShSize; // light size in m (shsize):
 
   float unpackDepth16(vec2 rg) { return rg.r + rg.g / 255.0; }
 
-  float depthLit(sampler2D map, vec2 uv, float z, float bias) {
-    return step(z - bias, unpackDepth16(texture2D(map, uv).rg));
+  // One map read: (1 = lit, the packed depth read).
+  vec2 depthTap(sampler2D map, vec2 uv, float z, float bias) {
+    float d = unpackDepth16(texture2D(map, uv).rg);
+    return vec2(step(z - bias, d), d);
   }
+
+  float depthLit(sampler2D map, vec2 uv, float z, float bias) { return depthTap(map, uv, z, bias).x; }
 
   float depthMetres(vec4 ms, float d) { return ms.y > 0.0 ? ms.x / (ms.y - d) : ms.x * d; }
 
@@ -56,14 +60,18 @@ export const PCSS_CHAIN = `  uniform float uShSize; // light size in m (shsize):
     return smoothstep(0.0, 1.0, lit / float(taps));
   }
 
-  // 1 = lit. No blocker in the search: lit. The radius never drops under one shadow texel (anti-aliased contact).
-  float pcssLit(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, int searchTaps, int filterTaps) {
+  // (1 = lit, blocker depth in m or -1 when none). No blocker in the search: lit. The radius never drops under one shadow texel (anti-aliased contact).
+  vec2 pcssLitBlocker(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, int searchTaps, int filterTaps) {
     float receiverM = depthMetres(ms, z);
     float perMetre = uvPerMetre(ms, receiverM);
     float blockerM = blockerMetres(map, ms, uv, z, bias, SH_MAX_M * perMetre, searchTaps);
-    if (blockerM < 0.0) return 1.0;
+    if (blockerM < 0.0) return vec2(1.0, -1.0);
     float radiusUv = max(penumbraMetres(ms, receiverM, blockerM) * perMetre, texel.x);
-    return pcfLit(map, uv, z, bias, radiusUv, filterTaps);
+    return vec2(pcfLit(map, uv, z, bias, radiusUv, filterTaps), blockerM);
+  }
+
+  float pcssLit(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, int searchTaps, int filterTaps) {
+    return pcssLitBlocker(map, ms, uv, z, texel, bias, searchTaps, filterTaps).x;
   }
 
 `;
@@ -80,6 +88,11 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform float uSunBias; // depth bias per map, in normalised depth (set in JS from world metres and the map's depth range)
   uniform vec2 uDynBias; // actor sun map: (scenery receiver, actor receiver)
   uniform vec2 uPtDynBias; // brazier actor maps, metres: (scenery, actor)
+  uniform float uShFade; // 1 = brazier shadows fade with the blocker-receiver gap (shfade)
+  uniform float uShFloor; // faintest brazier shadow opacity (shfloor)
+  uniform float uShFadeK; // opacity lost per e-fold of the gap (shfadek)
+  const float SH_FADE_G0 = 0.25; // gap in m where the log fade starts to bite
+  const float SH_FADE_EPS = 0.03; // contact gap in m (on top of the depth bias) that stays fully dark
 
 ${PCSS_CHAIN}
   // Hard sun edge: 5-tap cross at 1.15 texel, narrow smoothstep.
@@ -95,44 +108,74 @@ ${PCSS_CHAIN}
 
   // Anti-aliased edge: hardware-style bilinear weights over the 2x2 texels around uv (the maps are nearest-filtered packed depth),
   // then a smoothstep about one screen pixel wide around the 0.5 contour: smooth stair-steps, still a crisp toon edge.
-  float aaLit(sampler2D map, vec2 uv, float z, vec2 texel, float bias) {
+  // Blocker bookkeeping over taps: acc = (sum of the occluded taps' packed depth, their count); the mean is turned into metres once.
+  void blockerAdd(vec2 tap, inout vec2 acc) { acc += (1.0 - tap.x) * vec2(tap.y, 1.0); }
+
+  float blockerMean(vec4 ms, vec2 acc) { return acc.y > 0.0 ? depthMetres(ms, acc.x / acc.y) : -1.0; }
+
+  // Returns (lit, mean blocker depth in m or -1) like pcssLitBlocker; the taps are the ones that make lit.
+  vec2 aaLit(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias) {
     vec2 f = uv / texel - 0.5;
     vec2 w = f - floor(f);
     vec2 base = (floor(f) + 0.5) * texel;
-    float a = depthLit(map, base, z, bias);
-    float b = depthLit(map, base + vec2(texel.x, 0.0), z, bias);
-    float c = depthLit(map, base + vec2(0.0, texel.y), z, bias);
-    float d = depthLit(map, base + texel, z, bias);
-    float lit = mix(mix(a, b, w.x), mix(c, d, w.x), w.y);
+    vec2 a = depthTap(map, base, z, bias);
+    vec2 b = depthTap(map, base + vec2(texel.x, 0.0), z, bias);
+    vec2 c = depthTap(map, base + vec2(0.0, texel.y), z, bias);
+    vec2 d = depthTap(map, base + texel, z, bias);
+    float lit = mix(mix(a.x, b.x, w.x), mix(c.x, d.x, w.x), w.y);
     float width = clamp(fwidth(lit) * 0.5, 0.03, 0.5);
-    return smoothstep(0.5 - width, 0.5 + width, lit);
+    vec2 acc = vec2(0.0);
+    blockerAdd(a, acc); blockerAdd(b, acc); blockerAdd(c, acc); blockerAdd(d, acc);
+    return vec2(smoothstep(0.5 - width, 0.5 + width, lit), blockerMean(ms, acc));
   }
 
   // Soft edge: ${SOFT_TAPS} taps over ${SOFT_RADIUS} texels, linear falloff.
-  float softLit(sampler2D map, vec2 uv, float z, vec2 texel, float bias) {
+  vec2 softLit(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias) {
     const vec2 OFFSETS[${SOFT_TAPS}] = vec2[${SOFT_TAPS}](
     ${softOffsets});
     float lit = 0.0;
-    for (int i = 0; i < ${SOFT_TAPS}; i++) lit += depthLit(map, uv + OFFSETS[i] * texel, z, bias);
-    return smoothstep(0.0, 1.0, lit / ${SOFT_TAPS}.0);
+    vec2 acc = vec2(0.0);
+    for (int i = 0; i < ${SOFT_TAPS}; i++) {
+      vec2 tap = depthTap(map, uv + OFFSETS[i] * texel, z, bias);
+      lit += tap.x;
+      blockerAdd(tap, acc);
+    }
+    return vec2(smoothstep(0.0, 1.0, lit / ${SOFT_TAPS}.0), blockerMean(ms, acc));
   }
 
   // 1 = lit at depth z around uv, filtered by uShEdge. hardCross picks the hard variant: the sun's 5-tap cross or the brazier's single tap.
   // ch: 4 search taps (one on the centre) + 6 filter taps; pcss: 16 + 16. ms describes the map (PCSS_CHAIN).
-  float shadowEdge(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, bool hardCross) {
-    if (uShEdge > 3.5) return pcssLit(map, ms, uv, z, texel, bias, 16, 16);
-    if (uShEdge > 2.5) return pcssLit(map, ms, uv, z, texel, bias, 4, 6);
-    if (uShEdge > 1.5) return softLit(map, uv, z, texel, bias);
-    if (uShEdge > 0.5) return aaLit(map, uv, z, texel, bias);
-    return hardCross ? crossLit(map, uv, z, texel, bias) : depthLit(map, uv, z, bias);
+  // The same taps also give the blocker depth in m (-1: none, or not measured by the sun's cross), for the brazier fade: no extra reads.
+  vec2 shadowEdgeBlocker(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, bool hardCross) {
+    if (uShEdge > 3.5) return pcssLitBlocker(map, ms, uv, z, texel, bias, 16, 16);
+    if (uShEdge > 2.5) return pcssLitBlocker(map, ms, uv, z, texel, bias, 4, 6);
+    if (uShEdge > 1.5) return softLit(map, ms, uv, z, texel, bias);
+    if (uShEdge > 0.5) return aaLit(map, ms, uv, z, texel, bias);
+    if (hardCross) return vec2(crossLit(map, uv, z, texel, bias), -1.0);
+    vec2 tap = depthTap(map, uv, z, bias);
+    return vec2(tap.x, tap.x < 0.5 ? depthMetres(ms, tap.y) : -1.0);
   }
 
-  // Brazier map: 0 = shadow (also outside the map).
+  float shadowEdge(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, bool hardCross) {
+    return shadowEdgeBlocker(map, ms, uv, z, texel, bias, hardCross).x;
+  }
+
+  // Brazier visibility (1 = lit): a shadow loses opacity with the log of the gap between blocker and receiver along the light, down to uShFloor.
+  // The gap starts after the depth bias (converted to m) and a contact epsilon, so a contact shadow stays full.
+  float brazierVisibility(vec2 litBlocker, float z, float bias) {
+    if (uShFade < 0.5 || litBlocker.x >= 1.0 || litBlocker.y < 0.0) return litBlocker.x;
+    float receiverM = depthMetres(uPtMap, z);
+    float gap = max(0.0, receiverM - litBlocker.y - bias * receiverM * receiverM / uPtMap.x - SH_FADE_EPS);
+    float opacity = max(uShFloor, 1.0 - uShFadeK * log(1.0 + gap / SH_FADE_G0));
+    return 1.0 - opacity * (1.0 - litBlocker.x);
+  }
+
+  // Brazier map: 1 = lit, 0 = shadow (also outside the map), between: a faded or filtered shadow.
   float sampleBinaryShadow(sampler2D map, vec2 texel, vec4 clip, float bias) {
     if (clip.w <= 0.001) return 0.0;
     vec3 proj = clip.xyz / clip.w * 0.5 + 0.5;
     if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.995) return 0.0;
-    return shadowEdge(map, uPtMap, proj.xy, proj.z, texel, bias, false);
+    return brazierVisibility(shadowEdgeBlocker(map, uPtMap, proj.xy, proj.z, texel, bias, false), proj.z, bias);
   }
 
   // Bias in metres as the normalised depth of a brazier map (perspective: depth is not linear, w is the distance from the light).

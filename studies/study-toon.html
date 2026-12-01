@@ -168,6 +168,20 @@
         <input id="shsizeSlider" type="range" min="10" max="200" step="5" value="80">
         <em id="shsizeLbl">0.80 m</em>
       </label>
+      <div class="btn-row">
+        <button data-shfade="0" class="mini active-toggle">Sombra de braseiro: constante</button>
+        <button data-shfade="1" class="mini">Sombra de braseiro: some com a distância</button>
+      </div>
+      <label id="shfloorRow" class="slider-row" style="display:none">
+        <span>Opacidade mínima</span>
+        <input id="shfloorSlider" type="range" min="0" max="100" step="5" value="20">
+        <em id="shfloorLbl">0.20</em>
+      </label>
+      <label id="shfadekRow" class="slider-row" style="display:none">
+        <span>Taxa do desvanecer</span>
+        <input id="shfadekSlider" type="range" min="0" max="100" step="5" value="35">
+        <em id="shfadekLbl">0.35</em>
+      </label>
     </section>
 
     <section class="panel-group">

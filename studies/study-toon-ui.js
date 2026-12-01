@@ -2,7 +2,7 @@
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
-import { SHADOW_PARAMS, SHSIZE } from './study-toon-params.js';
+import { SHADOW_PARAMS, SHSIZE, SHFADE } from './study-toon-params.js';
 import { AA_PARAMS } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
 
@@ -75,6 +75,11 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#shsizeRow').style.display = state.shedge === 'ch' || state.shedge === 'pcss' ? '' : 'none'; // light size only matters there
     $('#shsizeSlider').value = String(Math.round(state.shsize * 100));
     $('#shsizeLbl').textContent = state.shsize.toFixed(2) + ' m';
+    for (const key of ['shfloor', 'shfadek']) {
+      $(`#${key}Row`).style.display = state.shfade === '1' ? '' : 'none'; // the fade sliders only matter with the fade on
+      $(`#${key}Slider`).value = String(Math.round(state[key] * 100));
+      $(`#${key}Lbl`).textContent = state[key].toFixed(2);
+    }
   }
 
   function applyPreset(key, preserveTweaks = false) {
@@ -139,6 +144,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   slider('#tintSlider', 'tintStrength', 0, 1, 100);
   slider('#proxySlider', 'proxyStrength', 0, 1, 100);
   slider('#shsizeSlider', 'shsize', SHSIZE.min, SHSIZE.max, 100, true); // the ground bake depends on it
+  slider('#shfloorSlider', 'shfloor', SHFADE.min, SHFADE.max, 100);
+  slider('#shfadekSlider', 'shfadek', SHFADE.min, SHFADE.max, 100);
 
   on('#normalMapBtn', flip('normalMapOn'));
   for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });
