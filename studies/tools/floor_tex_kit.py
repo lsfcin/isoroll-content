@@ -28,6 +28,13 @@ def height_to_normal_rgba(height: np.ndarray, strength: float) -> Image.Image:
     return Image.fromarray(np.clip(rgba * 255.0, 0, 255).astype(np.uint8), mode='RGBA')
 
 
+def gaussian(a: np.ndarray, sigma: float) -> np.ndarray:
+    """Periodic isotropic Gaussian blur of a (W, W) array via FFT."""
+    f = np.fft.fftfreq(W)
+    g = np.exp(-2.0 * (np.pi * sigma) ** 2 * (f[:, None] ** 2 + f[None, :] ** 2))
+    return np.real(np.fft.ifft2(np.fft.fft2(a) * g))
+
+
 def periodic_grid() -> tuple[np.ndarray, np.ndarray]:
     """Pixel phases (u, v) in [0, 2*pi) along x and y, for periodic grain/undulation."""
     yy, xx = np.mgrid[0:W, 0:W]
@@ -67,10 +74,12 @@ class Canvas:
                 if -rad <= x <= W + rad and -rad <= y <= W + rad:
                     draw.ellipse([x - rad, y - rad, x + rad, y + rad], fill=fill)
 
-    def save(self, name: str, strength: float, grain: np.ndarray | None = None) -> None:
-        """Write `<name>.png` (albedo) and `<name>-nm.png` (normal+height); `grain` is added to the height."""
+    def save(self, name: str, strength: float, grain: np.ndarray | None = None, blur: float = 0.0) -> None:
+        """Write `<name>.png` (albedo) and `<name>-nm.png` (normal+height); `grain` is added to the height, `blur` (sigma, px) softens it."""
         h = np.asarray(self.h_img, dtype=np.float32) / 255.0
         if grain is not None:
             h = np.clip(h + grain.astype(np.float32), 0.0, 1.0)
+        if blur:
+            h = gaussian(h, blur).astype(np.float32)
         self.img.save(os.path.join(OUT_DIR, f'{name}.png'))
         height_to_normal_rgba(h, strength).save(os.path.join(OUT_DIR, f'{name}-nm.png'))

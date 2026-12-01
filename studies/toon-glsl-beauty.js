@@ -94,9 +94,7 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
     float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
     vec3 shadowShade = mix(uShadowTint, uShadowTint * 0.42, uInkCrush);
-    vec4 celShadowed = celBands(L, baseAlb, shadowShade); // rgb = colour, a = lit
-    // gSunShade < 1 (sunfade): the sun map's shadow shows only that share; the rest is the same surface read without it
-    vec4 cel = mix(celBands(ndotlEff, baseAlb, shadowShade), celShadowed, gSunShade); // both bands always run (fwidth needs uniform flow); exact at 1
+    vec4 cel = celBands(L, baseAlb, shadowShade); // rgb = colour, a = lit
     vec3 col = cel.rgb;
     float lit = cel.a;
 

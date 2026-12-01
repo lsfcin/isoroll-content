@@ -1,4 +1,4 @@
-export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell, setFloorVariant }: {
+export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }: {
     state: any;
     sim: any;
     pipeline: any;
@@ -9,7 +9,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     stageWrap: any;
     markShadowDirty: any;
     triggerSpell: any;
-    setFloorVariant: any;
 }): {
     applyPreset: (key: any, preserveTweaks?: boolean) => void;
     updateLabels: () => void;

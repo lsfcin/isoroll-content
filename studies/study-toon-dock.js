@@ -25,13 +25,6 @@ function sliderRow(row) {
   return label;
 }
 
-// A button of a `reload` row has no live apply: it reloads the page with the new value in the URL.
-function reloadWith(key, value) {
-  const url = new URL(location.href);
-  url.searchParams.set(key, value);
-  location.assign(url);
-}
-
 // Fills each `[data-rows=group]` container with its rows. `onChange` runs after every edit (the UI refresh, which calls sync).
 export function createDockRows({ state, shared, markShadowDirty, onChange }) {
   for (const row of DOCK_ROWS) $(`[data-rows="${row.group}"]`).append(row.options ? buttonRow(row) : sliderRow(row));
@@ -42,7 +35,6 @@ export function createDockRows({ state, shared, markShadowDirty, onChange }) {
     if (row.options) {
       buttons(row.key).forEach(b => {
         b.onclick = () => {
-          if (row.reload) return reloadWith(row.key, b.dataset.value);
           state[row.key] = b.dataset.value;
           edited(row);
         };

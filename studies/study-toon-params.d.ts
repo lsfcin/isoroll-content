@@ -51,7 +51,3 @@ export const SLIDERS: ({
     when: any;
     unit: string;
 })[];
-export namespace FLOOR_PARAMS {
-    let floorbake: string[];
-    let grassnm: string[];
-}

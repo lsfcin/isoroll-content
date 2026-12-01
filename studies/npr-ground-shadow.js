@@ -6,7 +6,7 @@ import { GROUND_HALF, GROUND_CAM, GROUND_VERT, GROUND_FRAG } from './toon-glsl-g
 export const GROUND_SIZE = 1024;
 const MIN_GAP_MS = 250; // a burst of redraws (zoom easing, texture loads) rebakes once, this long after the last bake
 
-// heightRT: a nearest-filtered target that takes the packed depth seen from above; u: the shadow uniforms (tShadow, uLightVP, uSunTexel, uSunMap, uSunBias, uShSize, uSunFade, tGround).
+// heightRT: a nearest-filtered target that takes the packed depth seen from above; u: the shadow uniforms (tShadow, uLightVP, uSunTexel, uSunMap, uSunBias, uShSize, tGround).
 export function createGroundShadow(renderer, u, heightRT) {
   const bakeRT = new THREE.WebGLRenderTarget(GROUND_SIZE, GROUND_SIZE, {
     type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
@@ -20,7 +20,7 @@ export function createGroundShadow(renderer, u, heightRT) {
   const bakeMat = new THREE.ShaderMaterial({
     uniforms: {
       tHeight: { value: heightRT.texture }, tShadow: u.tShadow, uLightVP: u.uLightVP, uSunTexel: u.uSunTexel,
-      uSunMap: u.uSunMap, uSunBias: u.uSunBias, uShSize: u.uShSize, uSunFade: u.uSunFade
+      uSunMap: u.uSunMap, uSunBias: u.uSunBias, uShSize: u.uShSize
     },
     vertexShader: GROUND_VERT, fragmentShader: GROUND_FRAG, depthTest: false, depthWrite: false, toneMapped: false
   });
@@ -29,7 +29,7 @@ export function createGroundShadow(renderer, u, heightRT) {
   const quadScene = new THREE.Scene();
   quadScene.add(quad);
   let pending = true, baked = false, lastMs = -Infinity, bakedKey = '';
-  const bakeKey = () => `${u.uShSize.value}|${u.uSunFade.value.toArray()}`; // what the bake depends on besides the static maps: rebake when it changes
+  const bakeKey = () => u.uShSize.value; // what the bake depends on besides the static maps: rebake when it changes
 
   function bake(drawTop) {
     drawTop(topCam, heightRT);

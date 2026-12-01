@@ -176,7 +176,7 @@ def build_hades_stone_ink() -> None:
 
 
 def build_frieren_floor_iso() -> None:
-    """100% isotropic meadow floor with expressive tuft height/normal relief (RGB=normal, A=height)."""
+    """100% isotropic meadow floor with soft mound height/normal relief (RGB=normal, A=height)."""
     rng = random.Random(2026)
     cv = Canvas((120, 174, 104), 88)
 
@@ -220,7 +220,8 @@ def build_frieren_floor_iso() -> None:
 
     u, v = periodic_grid()
     und = (np.sin(u * 3.0) * np.cos(v * 3.0) + np.sin(u * 5.0 + 1.1) * np.cos(v * 5.0 - 0.7)) * 0.06
-    cv.save('frieren-grass-iso', strength=9.0, grain=und)
+    # Grass normal = soft (Lucas 2026-12-01): blurred height, broad mounds; the stone floors above keep hard normals.
+    cv.save('frieren-grass-iso', strength=9.0, grain=und, blur=4.0)
 
 
 def verify_textures() -> None:
@@ -232,7 +233,8 @@ def verify_textures() -> None:
         assert alb.shape == (W, W, 3) and nm.shape == (W, W, 4), f'{nm_name} must be RGBA: {nm.shape}'
         std_nm = float(nm[:, :, :2].std())
         std_h = float(nm[:, :, 3].std())
-        assert std_nm > 0.08 and std_h > 0.08, f'{nm_name} relief too weak: nm={std_nm:.4f}, h={std_h:.4f}'
+        min_nm = 0.05 if name == 'frieren-grass-iso' else 0.08  # the soft grass normal tilts less by design
+        assert std_nm > min_nm and std_h > 0.08, f'{nm_name} relief too weak: nm={std_nm:.4f}, h={std_h:.4f}'
         print(f'OK {alb_name} + {nm_name} (RGBA): nm_xy_std={std_nm:.4f} h_std={std_h:.4f}')
 
 

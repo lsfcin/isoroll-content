@@ -4,7 +4,7 @@ import * as THREE from './vendor/index.js';
 export const LAYER_ACTOR = 1; // actors live on this layer so shadow cameras can include or skip them
 const _bb = new THREE.Box3();
 
-export const isCaster = o => o.isMesh && !o.userData.isHull && !o.userData.noShadow;
+const isCaster = o => o.isMesh && !o.userData.isHull && !o.userData.noShadow;
 
 // World bounds of the visible casting meshes under root, accumulated into box.
 export function actorBounds(root, box) {

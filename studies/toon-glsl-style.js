@@ -1,11 +1,8 @@
-// GLSL for the Study #2 look options: soft light (lightsoft, bandsoft) and the shadow-band style (shstyle = flat | dots | brush, dotpitch).
-// Declares their uniforms; read by the sun-map lookup, the brazier light and the cel bands. Every option off = today's flat, hard-edged look.
-export const STYLE_FRAG = `  uniform float uLightSoft; // lightsoft: 1 = soft terminator (cel bands and brazier facing cut cross over uBandSoft) and a smooth brazier pool
-  uniform float uBandSoft; // bandsoft: half-width of that crossing, in N.L units
-  uniform float uShStyle; // shstyle: 0 flat, 1 dots (halftone), 2 brush (stroke-noise threshold)
+// GLSL for the Study #2 shadow-band style (shstyle = flat | dots | brush, dotpitch) and the cel band edges.
+// Declares their uniforms; read by the sun-map lookup and the cel bands. flat = today's hard-edged look.
+export const STYLE_FRAG = `  uniform float uShStyle; // shstyle: 0 flat, 1 dots (halftone), 2 brush (stroke-noise threshold)
   uniform float uStylePitch; // dotpitch: halftone cell in m
 
-  const float SUN_SOFT_MIN = 0.04; // narrowest soft terminator: the real sun's 0.27 deg would read as the hard step it replaces
   const float BRUSH_LIGHT = 0.35; // brush: the band threshold wobbles by up to +-this/2 of N.L
   const float BRUSH_SHADOW_M = 0.035; // brush: the sun-map lookup wobbles by up to +-this many metres
 
@@ -44,11 +41,8 @@ export const STYLE_FRAG = `  uniform float uLightSoft; // lightsoft: 1 = soft te
 
   float bandStep(float L, float edge, float fw) { return smoothstep(edge - fw, edge + fw, L); }
 
-  // Half-width of a band edge at light L: the screen-pixel anti-aliasing, or with lightsoft the soft terminator (never under SUN_SOFT_MIN).
-  float bandWidth(float L) {
-    float aa = clamp(fwidth(L) * 1.15, 0.008, 0.032);
-    return uLightSoft > 0.5 ? max(uBandSoft, SUN_SOFT_MIN) : aa;
-  }
+  // Half-width of a band edge at light L: the screen-pixel anti-aliasing.
+  float bandWidth(float L) { return clamp(fwidth(L) * 1.15, 0.008, 0.032); }
 
   // The lit share across the shadow/lit band edge at light L, drawn in the shadow style. flat: the step. dots: halftone whose dot size
   // is the shade amount (solid at the shadow's L = -0.32, gone past the edge). brush: the step with its threshold moved by one stroke.

@@ -120,37 +120,22 @@ export const BEAUTY_FRAG_DECLS = `
 
 `;
 
-export const BEAUTY_FRAG_POINT = `  const float PT_SHOULDER_PIVOT = 0.5; // the shoulder k*(1+p)/(1+k) leaves an intensity of p unchanged (a typical pool), bends the brighter ones
-
-  // Brazier pool at distance dist (< uPtRad): the original smooth ramp, or with lightsoft inverse-square-like 1/(1+(d/r)^2) (r = half the reach)
-  // under a smooth window that reaches 0 at uPtRad.
-  float pointPool(float dist) {
-    if (uLightSoft > 0.5) {
-      float x = dist / (0.5 * uPtRad), w = clamp(1.0 - pow(dist / uPtRad, 4.0), 0.0, 1.0);
-      return w * w / (1.0 + x * x);
-    }
-    float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0);
-    float smoothAtt = att * att * (3.0 - 2.0 * att);
-    return smoothAtt * 0.78 + pow(att, 3.0) * 0.32;
-  }
-
-  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
+export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
     float dist = length(delta);
     if (dist >= uPtRad) return vec3(0.0);
     vec3 Ldir = delta / max(dist, 0.0001);
-    // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces (lightsoft: crossed over uBandSoft instead of cut)
-    float facing = dot(geoN, Ldir);
-    float face = uLightSoft > 0.5 ? smoothstep(0.02, 0.02 + uBandSoft, facing) : (facing > 0.02 ? 1.0 : 0.0);
-    if (face <= 0.0) return vec3(0.0);
+    // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
+    if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
     float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, 0.0040);
     if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
     if (ptSh <= 0.01) return vec3(0.0);
 
+    float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0);
+    float smoothAtt = att * att * (3.0 - 2.0 * att);
+    float pool = smoothAtt * 0.78 + pow(att, 3.0) * 0.32;
     float ndl = smoothstep(0.0, 0.38, dot(shadeN, Ldir));
-    float k = pointPool(dist) * ptSh * ndl * face * uPtLightStrength;
-    if (uLightSoft > 0.5) k = k * (1.0 + PT_SHOULDER_PIVOT) / (1.0 + k); // shoulder: bright pools bend instead of clipping (one curve, only with the soft ramp)
-    return ptCol * k * (0.45 + 0.55 * baseAlb);
+    return ptCol * pool * ptSh * ndl * uPtLightStrength * (0.45 + 0.55 * baseAlb);
   }
 
 `;

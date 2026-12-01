@@ -45,8 +45,8 @@ export function createSharedUniforms(shadows) {
     uHullWorldWidth: { value: 0.020 },
     uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
     uTime: { value: 0.0 },
-    // look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js): all off = today's look
-    uLightSoft: { value: 0.0 }, uBandSoft: { value: 0.12 }, uShNoise: { value: 0.0 }, uShRad: { value: 2.5 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }
+    // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
+    uShRad: { value: 16 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }
   };
 }
 

@@ -1,4 +1,6 @@
 // GLSL for the Study #1 beauty pass: banded sun lighting (hard or soft terminator), sun shadow (hard 5-tap or soft Vogel PCF), pen hatching, water.
+import { SHADOW_TAPS, SOFT_SHADOW } from './npr-shadow-taps-glsl.js';
+
 export const BEAUTY_VERT = `
   attribute vec3 color;
   attribute float aAo;
@@ -45,12 +47,9 @@ export const BEAUTY_FRAG = `
   varying float vAo;
   varying vec4 vLightClip;
 
-  const int SH_TAPS = 12;
-
-  float unpackDepth16(vec2 rg) { return rg.r + rg.g / 255.0; }
-
-  // 1 = lit at one shadow-map tap; the bias is in the map's normalised depth.
-  float litAt(vec2 uv, float z) { return step(z - 0.0036, unpackDepth16(texture2D(tShadow, uv).rg)); }
+${SHADOW_TAPS}${SOFT_SHADOW}
+  // 1 = lit at one shadow-map tap.
+  float litAt(vec2 uv, float z) { return depthLit(tShadow, uv, z, 0.0036); }
 
   // Shadow-map coordinates; z > 1 flags a point outside the map (always lit).
   vec3 shadowCoord(vec4 clip) {
@@ -68,19 +67,8 @@ export const BEAUTY_FRAG = `
     return smoothstep(0.32, 0.68, lit / 5.0);
   }
 
-  // Vogel disk tap i of n, rotated by rot.
-  vec2 vogel(int i, float n, float rot) {
-    float a = float(i) * 2.399963 + rot;
-    return vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / n);
-  }
-
-  // Soft edge: SH_TAPS Vogel taps over uShadowRadius shadow texels, the disk turned per pixel by interleaved gradient noise.
-  float sampleSoftShadow(vec3 proj) {
-    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    float lit = 0.0;
-    for (int i = 0; i < SH_TAPS; i++) lit += litAt(proj.xy + vogel(i, float(SH_TAPS), ign * 6.2831853) * uShadowRadius * uShadowTexel, proj.z);
-    return smoothstep(0.0, 1.0, lit / float(SH_TAPS));
-  }
+  // Soft edge: the shared soft shadow over uShadowRadius shadow texels.
+  float sampleSoftShadow(vec3 proj) { return softShadowLit(tShadow, proj.xy, proj.z, uShadowTexel, 0.0036, uShadowRadius); }
 
   float sampleShadow(vec4 clip) {
     vec3 proj = shadowCoord(clip);

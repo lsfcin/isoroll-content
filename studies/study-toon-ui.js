@@ -2,17 +2,15 @@
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
-import { TOGGLES, FLOOR_PARAMS } from './study-toon-params.js';
+import { TOGGLES } from './study-toon-params.js';
 import { createDockRows } from './study-toon-dock.js';
 import { AA_PARAMS } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
-import { floorVariantFromParams } from './study-toon-materials.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
 
-export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell, setFloorVariant }) {
-  let floorNow = floorVariantFromParams(new URLSearchParams(location.search)); // Frieren floor variant on show (the materials resolved the same URL)
+export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
   const dock = $('#dock');
   const refDialog = $('#refDialog');
   const refOverlay = $('#refOverlay');
@@ -75,8 +73,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
 
     dockRows.sync();
-    $('#floorGroup').style.display = state.preset === 'frieren' ? '' : 'none'; // the floor options only exist in the Frieren materials
-    for (const key of Object.keys(FLOOR_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === floorNow[key]));
   }
 
   function applyPreset(key, preserveTweaks = false) {
@@ -131,11 +127,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   groups.outline.forEach(b => { b.onclick = () => { state.outlineMode = b.dataset.outline; updateLabels(); }; });
   groups.bands.forEach(b => { b.onclick = () => { state.bands = Number(b.dataset.bands); updateLabels(); }; });
   groups.vfx.forEach(b => { b.onclick = () => { state.vfxMode = b.dataset.vfx; updateLabels(); }; });
-
-  // The floor swaps its textures live (no reload); the static shadow maps are redrawn by the materials.
-  for (const key of Object.keys(FLOOR_PARAMS)) {
-    all(`[data-${key}]`).forEach(b => { b.onclick = () => { floorNow = setFloorVariant({ [key]: b.dataset[key] }); updateLabels(); }; });
-  }
 
   slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);

@@ -3,16 +3,11 @@ import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { actorBounds, withDepthSwap, LAYER_ACTOR } from './npr-shadow-proxies.js';
-import { parseActorShadow } from './npr-actor-shadow.js';
 import { createGroundShadow, GROUND_SIZE } from './npr-ground-shadow.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
-const EDGE_MODES = { hard: 0, aa: 1, soft: 2, ch: 3, pcss: 4 }; // shedge URL param -> uShEdge
-export const SH_FLOOR_DEFAULT = 0.2; // shfloor: faintest brazier shadow opacity once faded (never 0: a shadow never vanishes)
-export const SH_REACH_DEFAULT = 2.2; // shreach: gap in m where a brazier shadow reaches its floor (the old 0.35 rate: 1 m was 0.44 opacity, now 0.43)
-export const SUN_FLOOR_DEFAULT = 0.2; // sunfloor: faintest sun shadow opacity once faded
-export const SUN_REACH_DEFAULT = 2.0; // sunreach: gap in m where a sun shadow reaches its floor; a 1.8 m actor's head shadow lands near it (the gap is along the light)
+const EDGE_MODES = { hard: 0, soft: 1, ch: 2 }; // shedge URL param -> uShEdge
 export const SH_SIZE_DEFAULT = 0.8; // light size in m (shsize), picked by eye: a boot stays crisp, a head shadow is 2-3x softer than soft
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
 // Depth bias in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
@@ -43,7 +38,7 @@ function drawTo(renderer, rt, scene, cam) {
 }
 
 // A square sun shadow map plus the uniform slots (texture, view-projection, texel, geometry) the beauty shader reads.
-// geo = (depth range in m, 0, uv per metre, 0): how PCSS_CHAIN turns depth and distance into metres for an orthographic map.
+// geo = (depth range in m, 0, uv per metre, 0): how CH_CHAIN turns depth and distance into metres for an orthographic map.
 function createMap(size, slots) {
   const map = {
     size, rt: makeRT(size),
@@ -84,7 +79,7 @@ function fitDynamicCamera(cam, sunCam, box, size) {
 // A world-unit depth bias as the normalised depth of an orthographic map (its depth is linear between near and far).
 const orthoBias = (cam, metres) => metres / (cam.far - cam.near);
 
-// ms for a perspective map (PCSS_CHAIN): metres = x / (y - depth), a metre spans 1 / (w * distance) of uv; x is also the normalised depth per metre x / distance^2.
+// ms for a perspective map (CH_CHAIN): metres = x / (y - depth), a metre spans 1 / (w * distance) of uv; x is also the normalised depth per metre x / distance^2.
 function setBrazierMapGeometry(ms, cam) {
   const span = cam.far - cam.near;
   ms.set(cam.far * cam.near / span, cam.far / span, 0, 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
@@ -99,7 +94,6 @@ export function createShadows(renderer) {
     uShSize: { value: SH_SIZE_DEFAULT }, tGround: { value: null }, uGroundOn: { value: 0 },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
     uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
-    uShFade: { value: new THREE.Vector3(0, SH_FLOOR_DEFAULT, SH_REACH_DEFAULT) }, uSunFade: { value: new THREE.Vector3(0, SUN_FLOOR_DEFAULT, SUN_REACH_DEFAULT) }, // shadow fades (on, floor, reach): braziers, sun
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) } // metres, brazier actor maps (scenery, actor)
   };
@@ -117,8 +111,6 @@ export function createShadows(renderer) {
   const ground = createGroundShadow(renderer, u, makeRT(GROUND_SIZE));
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
-  const projectedActors = parseActorShadow(location.search).proj; // actsh=proj: the actors' ground shadows are drawn flat by npr-actor-shadow.js, the actor maps stay all lit
-  let actorMapsLit = false;
 
   function renderStatic(scene, sunCam, opts, mat) {
     withDepthSwap([scene], mat, () => {
@@ -144,15 +136,7 @@ export function createShadows(renderer) {
     }
   }
 
-  // actsh=proj: no actor depth pass at all; the three actor maps are cleared to "all lit" once, so the shader reads no actor shadow.
-  function clearActorMapsOnce() {
-    if (actorMapsLit) return;
-    for (const rt of [dyn.rt, ...ptDynRTs]) clearTo(renderer, rt);
-    actorMapsLit = true;
-  }
-
   function renderDynamic(scene, sunCam, roots, mat, opts) {
-    if (projectedActors) return clearActorMapsOnce();
     box.makeEmpty();
     roots.forEach(r => actorBounds(r, box));
     fitDynamicCamera(dynCam, sunCam, box.isEmpty() ? ORIGIN_BOX : box, dyn.size);
@@ -180,8 +164,6 @@ export function createShadows(renderer) {
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
       u.uShSize.value = opts.shsize ?? SH_SIZE_DEFAULT;
-      u.uShFade.value.set(opts.shfade === '1' ? 1 : 0, opts.shfloor ?? SH_FLOOR_DEFAULT, opts.shreach ?? SH_REACH_DEFAULT);
-      u.uSunFade.value.set(opts.sunfade === '1' ? 1 : 0, opts.sunfloor ?? SUN_FLOOR_DEFAULT, opts.sunreach ?? SUN_REACH_DEFAULT);
       if (opts.shadowDirty !== false) renderStatic(scene, sunCam, opts, mats);
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.sun);

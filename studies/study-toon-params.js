@@ -4,37 +4,23 @@ import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, startSpell } from './study-toon-motion.js';
 import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
-import { SH_SIZE_DEFAULT, SH_FLOOR_DEFAULT, SH_REACH_DEFAULT, SUN_FLOOR_DEFAULT, SUN_REACH_DEFAULT } from './npr-shadows.js';
+import { SH_SIZE_DEFAULT } from './npr-shadows.js';
 
 // Dock rows of the shadow and look groups, in order (study-toon-dock.js builds them; the URL shares the keys). A row with `options` is a button row,
 // [value, button label] pairs, first = default; one with `min` is a slider (state value = input / 100, shown while `when(state)`, label as `unit`).
 // `dirty`: a change redraws the static shadow maps. `uniform`: pushed live to that shared uniform (button: the option's index, slider: the value).
-// `reload`: no live apply, so a click reloads the page with the new URL.
 const dockButtons = (key, options, extra = {}) => ({ key, group: 'shadow', options, ...extra });
 const dockSlider = (key, label, min, max, def, when, extra = {}) => ({ key, group: 'shadow', label, min, max, def, when, unit: '', ...extra });
 export const DOCK_ROWS = [
   dockButtons('selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
-  dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['aa', 'Borda sombra: AA'], ['soft', 'Borda sombra: suave'], ['ch', 'Borda sombra: contato (ch)'], ['pcss', 'Borda sombra: PCSS (ref.)']], { dirty: true }),
-  dockSlider('shsize', 'Tamanho da luz', 0.1, 2.0, SH_SIZE_DEFAULT, s => s.shedge === 'ch' || s.shedge === 'pcss', { unit: ' m', dirty: true }), // the ground bake depends on it
-  dockSlider('shrad', 'Raio da borda suave (texels)', 0.5, 24, 2.5, s => s.shedge === 'soft', { uniform: 'uShRad' }), // shedge=soft: Lucas liked 16 texels with shnoise in Study #1
-  dockButtons('shnoise', [['0', 'Ruído nos taps: off'], ['1', 'Ruído nos taps: on']]), // shnoise=1: tap disks turned per pixel by noise (soft: 12 -> 6 taps)
-  dockButtons('shfade', [['0', 'Sombra de braseiro: constante'], ['1', 'Sombra de braseiro: some com a distância']], { dirty: true }), // shfade=1 / sunfade=1: shadows fade with the blocker-receiver gap
-  dockSlider('shfloor', 'Braseiro: opacidade mínima', 0, 1, SH_FLOOR_DEFAULT, s => s.shfade === '1'),
-  dockSlider('shreach', 'Braseiro: alcance (m)', 0.5, 4, SH_REACH_DEFAULT, s => s.shfade === '1', { unit: ' m' }),
-  dockButtons('sunfade', [['0', 'Sombra do sol: constante'], ['1', 'Sombra do sol: some com a distância']], { dirty: true }),
-  dockSlider('sunfloor', 'Sol: opacidade mínima', 0, 1, SUN_FLOOR_DEFAULT, s => s.sunfade === '1'),
-  dockSlider('sunreach', 'Sol: alcance (m)', 0.5, 4, SUN_REACH_DEFAULT, s => s.sunfade === '1', { unit: ' m' }),
-  dockButtons('actsh', [['map', 'Sombra dos atores: mapa'], ['proj', 'Sombra dos atores: projetada']], { reload: true }), // reload until the actor shadows apply live
-  dockButtons('ctshadow', [['0', 'Sombra de contato: off'], ['1', 'Sombra de contato: on']], { reload: true }),
-  dockButtons('lightsoft', [['0', 'Luz: dura'], ['1', 'Luz: suave']], { group: 'look', uniform: 'uLightSoft' }), // lightsoft=1: soft terminator + smooth brazier pool and shoulder
-  dockSlider('bandsoft', 'Largura do terminador', 0.04, 0.2, 0.12, s => s.lightsoft === '1', { group: 'look', uniform: 'uBandSoft' }),
+  dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['soft', 'Borda sombra: suave (estudo 1)'], ['ch', 'Borda sombra: contato (ch)']], { dirty: true }),
+  dockSlider('shsize', 'Tamanho da luz', 0.1, 2.0, SH_SIZE_DEFAULT, s => s.shedge === 'ch', { unit: ' m', dirty: true }), // the ground bake depends on it
+  dockSlider('shrad', 'Raio da borda suave (texels)', 1, 24, 16, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Study #1's recipe: 16 texels, up to 24
   dockButtons('shstyle', [['flat', 'Estilo da sombra: chapada'], ['dots', 'Estilo da sombra: pontos'], ['brush', 'Estilo da sombra: pincel']], { group: 'look', uniform: 'uShStyle' }),
   dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);
 export const SLIDERS = DOCK_ROWS.filter(r => r.min !== undefined);
-// Frieren floor options (first value = default), read by study-toon-materials.js at load and swapped live by its setFloorVariant (dock buttons).
-export const FLOOR_PARAMS = { floorbake: ['0', 'r2', 'r3', 'r4'], grassnm: ['now', 'soft', 'flat'] };
 
 export function createToonState() {
   const p = PALETTES.orbitals;

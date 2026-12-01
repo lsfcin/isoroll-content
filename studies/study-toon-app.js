@@ -56,7 +56,7 @@ const triggerSpell = (startAge = 0) => { startSpell(sim, startAge); markShadowDi
 
 const pickGround = createGroundPicker(canvas, camera, groundHeightAt);
 
-const ui = createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell, setFloorVariant: stageMats.setFloorVariant });
+const ui = createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell });
 
 const input = controls({
   canvas,
