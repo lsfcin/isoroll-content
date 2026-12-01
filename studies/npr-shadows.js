@@ -2,7 +2,7 @@
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
-import { actorBounds } from './npr-shadow-proxies.js';
+import { actorBounds, casterGeometryFor, disposeCasters } from './npr-shadow-proxies.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
@@ -10,6 +10,7 @@ const LAYER_ACTOR = 1;
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5 };
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
 
+const NO_CUTOUT = {}; // stands in for a mesh with no alpha cut-out map
 const ORIGIN_BOX = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); // stands in for the actors' bounds when there are none
 
 const makeRT = size => new THREE.WebGLRenderTarget(size, size, {
@@ -75,8 +76,8 @@ function withDepthSwap(swapRoots, mats, geoFor, draw) {
     if (!o.isMesh || !o.visible) return;
     if (o.userData.noShadow || o.userData.isHull) { hidden.push(o); o.visible = false; return; }
     swapped.push([o, o.material, o.geometry]);
-    o.material = mats.forMesh(o);
     const g = geoFor?.(o);
+    o.material = mats.forMesh(g ? NO_CUTOUT : o); // a coarse caster has no uv: it casts through the plain depth material
     if (g) o.geometry = g;
   });
   draw();
@@ -129,15 +130,15 @@ export function createShadows(renderer) {
     }
   }
 
-  function renderDynamic(scene, sunCam, roots, mat, pointsOn) {
+  function renderDynamic(scene, sunCam, roots, mat, opts) {
     box.makeEmpty();
     roots.forEach(r => actorBounds(r, box));
     fitDynamicCamera(dynCam, sunCam, box.isEmpty() ? ORIGIN_BOX : box, dyn.size);
     dyn.sync(dynCam);
     dynCam.layers.set(LAYER_ACTOR);
-    withDepthSwap(roots, mat, null, () => {
+    withDepthSwap(roots, mat, casterGeometryFor(opts.shcaster), () => {
       drawTo(renderer, dyn.rt, scene, dynCam);
-      if (pointsOn) drawActorsToPoints(scene, box);
+      if (opts.localLightsOn) drawActorsToPoints(scene, box);
     });
   }
 
@@ -156,13 +157,14 @@ export function createShadows(renderer) {
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       if (opts.shadowDirty !== false || split !== lastSplit) { lastSplit = split; renderStatic(scene, sunCam, opts, mats); }
       sun.sync(sunCam);
-      if (split) renderDynamic(scene, sunCam, roots, mats, opts.localLightsOn);
+      if (split) renderDynamic(scene, sunCam, roots, mats, opts);
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {
       sun.rt.dispose(); dyn.rt.dispose();
       for (const rt of [...ptRTs, ...ptDynRTs]) rt.dispose();
       mats.dispose();
+      disposeCasters();
     }
   };
 }

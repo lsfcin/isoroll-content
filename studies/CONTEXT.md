@@ -14,8 +14,8 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 
 - `study-toon*.{html,css,js,d.ts}` (app + `-materials`, `-motion`, `-params`, `-ui`), `study-toon-assets/` (4 GLBs, `textures/`, `CREDITS.txt`): Study #2. `yawshift=0|22.5` (default 22.5; dock toggle "Giro câmera") adds a constant angle to every camera bearing, TOP included.
 - `study-illus*.{css,js,d.ts}`, `study-illustrative.html`: Study #1.
-- `npr-shadows.js` (+ `npr-shadow-proxies.js`, `toon-glsl-shadows.js`): Study #2 shadows; URL params and dock buttons, first = default: `shmode=split|legacy` (legacy = the only mode where actors cast brazier shadows), `selfsh=1|0` (0 = performance option).
-- `npr-aa.js` (+ `npr-aa-glsl.js`): Study #2 anti-aliasing; URL params and dock buttons, first = default: `aa=legacy|off|msaa|fxaa|preink|analytic|ss15` (`aa=1|0` = legacy|off; ss15 falls back to msaa under 650 css px), `bandaa=0|1` (fwidth cel bands, on in `analytic`).
+- `npr-shadows.js` (+ `npr-shadow-proxies.js`, `toon-glsl-shadows.js`): Study #2 shadows; URL params and dock buttons, first = default: `shmode=split|legacy`, `selfsh=1|0` (0 = performance option), `shcaster=full|c2|c4` (split only: actors cast from the full mesh or a vertex-clustered one on a 2/4 cm grid, coarsened once per mesh).
+- `npr-aa.js` (+ `npr-aa-glsl.js`): Study #2 anti-aliasing; URL params and dock buttons, first = default: `aa=legacy|off|msaa|fxaa|preink|analytic|ss15|ss15n|ss15c|ssink` (`aa=1|0` = legacy|off; the ss modes fall back to msaa under 650 css px; ss15n = ss15 without MSAA, ss15c = no MSAA and dpr x scale <= 2, ssink = beauty 1x + MSAA, edge/mask/ink 1.5x), `bandaa=0|1` (fwidth cel bands, on in `analytic`), `rscale=1|0.75|0.5` (internal resolution, multiplies the aa scale; the last pass upscales and skips FXAA; ink stays 1 internal pixel) and `rsup=linear|nearest` (upscale filter).
 - `npr-telemetry.js`: telemetry + freeze mode. `golden/`: verifier goldens and `budget.json` (tracked).
 - `controls.js`, `vendor/` (three.js, GLTFLoader, fonts + licenses): shared by both. Copies of the Observatório's own.
 - `tools/`: `build_toon_assets.py` (Blender, GLBs), `generate_char_atlases.py`, `generate_floor_textures.py`, `gen_orbitals_deck.py` (textures), `verify_studies.py` + `verify_shots.py` (Playwright).
@@ -39,7 +39,7 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 
 | Subdirectory | Description |
 |--------------|-------------|
-| [`_shots/`](_shots/CONTEXT.md) | — |
+| [`_shots/`](_shots/CONTEXT.md) | Local-only (gitignored) verifier and bench captures: screenshots, crops, bench JSON and markdown tables. |
 | [`tools/`](tools/CONTEXT.md) | Asset builders (Blender GLBs, atlases, floor textures) and the Playwright verify and bench scripts for the studies pages. |
 | [`vendor/`](vendor/CONTEXT.md) | — |
 
@@ -48,9 +48,9 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 | [`controls.js`](controls.js) | [`controls.d.ts`](controls.d.ts) | `controls` | Camera and movement controls share screen-space axes between mouse, keys and touch. |
 | [`golden/budget.json`](golden/budget.json) | — | — | Draw-call budget per verifier shot (name to draws), written by verify_studies.py --update; a shot that draws more fails. |
 | [`jsconfig.json`](jsconfig.json) | — | — | Editor settings for the studies pages: tells tsc these are ES2020 browser modules, so the generated .d.ts stubs are correct. |
-| [`npr-aa-glsl.js`](npr-aa-glsl.js) | [`npr-aa-glsl.d.ts`](npr-aa-glsl.d.ts) | `fxaaFrag`, `RESOLVE_FRAG`, `INK_AA_FRAG`, `BAND_AA_FRAG` | GLSL for the Study #2 anti-aliasing variants: FXAA (opaque or with alpha), ss15 resolve, ink coverage and cel band width. |
+| [`npr-aa-glsl.js`](npr-aa-glsl.js) | [`npr-aa-glsl.d.ts`](npr-aa-glsl.d.ts) | `fxaaFrag`, `RESOLVE_FRAG`, `INK_AA_FRAG`, `BAND_AA_FRAG` | GLSL for the Study #2 anti-aliasing variants: FXAA (opaque or with alpha), the resolve/upscale pass, ink coverage and cel band width. |
 | [`npr-aa.js`](npr-aa.js) | [`npr-aa.d.ts`](npr-aa.d.ts) | `resolveAa`, `createAaPasses`, `applyAa`, `renderBeautyAa`, `renderFinal` | Study #2 anti-aliasing variants: mode table, URL parsing, the preink/FXAA/resolve passes and the render-target scale. |
-| [`npr-shadow-proxies.js`](npr-shadow-proxies.js) | [`npr-shadow-proxies.d.ts`](npr-shadow-proxies.d.ts) | `actorBounds` | Visible world bounds of the actors, which fit the dynamic sun shadow map |
+| [`npr-shadow-proxies.js`](npr-shadow-proxies.js) | [`npr-shadow-proxies.d.ts`](npr-shadow-proxies.d.ts) | `actorBounds`, `coarsen`, `casterGeometryFor`, `disposeCasters`, `CASTER_CELLS` | Actor shadow casters: the visible world bounds that fit the dynamic sun map, and the coarse (vertex-clustered) caster geometry variants |
 | [`npr-shadows.js`](npr-shadows.js) | [`npr-shadows.d.ts`](npr-shadows.d.ts) | `createShadows`, `PT_SHADOW_SIZE`, `PT_LIGHT_RADIUS`, `clearTo`, `drawTo` | Study shadow system: static scenery sun and brazier maps, per-frame actor sun and brazier maps, and the depth passes |
 | [`npr-telemetry.js`](npr-telemetry.js) | [`npr-telemetry.d.ts`](npr-telemetry.d.ts) | `parseFreeze`, `createGpuTimer`, `parseProf`, `createTelemetry`, `FROZEN_SPELL_AGE` | Honest per-frame telemetry (draws, triangles, GPU time) and deterministic freeze mode shared by both studies. |
 | [`npr-viewport.js`](npr-viewport.js) | [`npr-viewport.d.ts`](npr-viewport.d.ts) | `createGroundPicker`, `createSizeSync` | Orthographic camera framing, render-target resize and click-to-ground picking shared by both studies. |
