@@ -2,7 +2,8 @@
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
-import { SHADOW_PARAMS, FLOOR_PARAMS, SHSIZE, SHFADE } from './study-toon-params.js';
+import { TOGGLES, FLOOR_PARAMS } from './study-toon-params.js';
+import { createDockRows } from './study-toon-dock.js';
 import { AA_PARAMS } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
 import { floorVariantFromParams } from './study-toon-materials.js';
@@ -15,6 +16,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   const dock = $('#dock');
   const refDialog = $('#refDialog');
   const refOverlay = $('#refOverlay');
+  const dockRows = createDockRows({ state, shared: pipeline.getSharedUniforms(), markShadowDirty, onChange: () => updateLabels() });
   const groups = {
     preset: all('[data-preset]'), actor: all('[data-actor]'), stage: all('[data-stage]'),
     outline: all('[data-outline]'), bands: all('[data-bands]'), vfx: all('[data-vfx]')
@@ -72,18 +74,9 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
     $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
 
-    // Shadow variant buttons: active = current value.
-    for (const key of Object.keys(SHADOW_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
-    $('#shsizeRow').style.display = state.shedge === 'ch' || state.shedge === 'pcss' ? '' : 'none'; // light size only matters there
-    $('#shsizeSlider').value = String(Math.round(state.shsize * 100));
-    $('#shsizeLbl').textContent = state.shsize.toFixed(2) + ' m';
+    dockRows.sync();
     $('#floorGroup').style.display = state.preset === 'frieren' ? '' : 'none'; // the floor options only exist in the Frieren materials
     for (const key of Object.keys(FLOOR_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === floorNow[key]));
-    for (const key of ['shfloor', 'shfadek', 'sunfloor', 'sunfadek']) {
-      $(`#${key}Row`).style.display = state[key.startsWith('sun') ? 'sunfade' : 'shfade'] === '1' ? '' : 'none'; // the fade sliders only matter with the fade on
-      $(`#${key}Slider`).value = String(Math.round(state[key] * 100));
-      $(`#${key}Lbl`).textContent = state[key].toFixed(2);
-    }
   }
 
   function applyPreset(key, preserveTweaks = false) {
@@ -139,10 +132,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   groups.bands.forEach(b => { b.onclick = () => { state.bands = Number(b.dataset.bands); updateLabels(); }; });
   groups.vfx.forEach(b => { b.onclick = () => { state.vfxMode = b.dataset.vfx; updateLabels(); }; });
 
-  for (const key of Object.keys(SHADOW_PARAMS)) {
-    all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; markShadowDirty(); updateLabels(); }; });
-  }
-
   // The floor swaps its textures live (no reload); the static shadow maps are redrawn by the materials.
   for (const key of Object.keys(FLOOR_PARAMS)) {
     all(`[data-${key}]`).forEach(b => { b.onclick = () => { floorNow = setFloorVariant({ [key]: b.dataset[key] }); updateLabels(); }; });
@@ -152,11 +141,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
   slider('#tintSlider', 'tintStrength', 0, 1, 100);
   slider('#proxySlider', 'proxyStrength', 0, 1, 100);
-  slider('#shsizeSlider', 'shsize', SHSIZE.min, SHSIZE.max, 100, true); // the ground bake depends on it
-  slider('#shfloorSlider', 'shfloor', SHFADE.min, SHFADE.max, 100);
-  slider('#shfadekSlider', 'shfadek', SHFADE.min, SHFADE.max, 100);
-  slider('#sunfloorSlider', 'sunfloor', SHFADE.min, SHFADE.max, 100);
-  slider('#sunfadekSlider', 'sunfadek', SHFADE.min, SHFADE.max, 100);
 
   on('#normalMapBtn', flip('normalMapOn'));
   for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });
@@ -189,7 +173,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     updateLabels();
   };
   $('#exportBtn').onclick = async () => {
-    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aa} yaw=${state.yawshift}/${state.yawtop} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${Object.keys(SHADOW_PARAMS).map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;
+    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aa} yaw=${state.yawshift}/${state.yawtop} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${TOGGLES.map(t => state[t.key]).join('/')} | ${$('#telemetry').textContent}`;
     try { await navigator.clipboard.writeText(msg); $('#exportBtn').textContent = 'Copiado!'; setTimeout(() => { $('#exportBtn').textContent = 'Copiar veredito'; }, 1400); }
     catch { prompt('Copiar telemetria:', msg); }
   };

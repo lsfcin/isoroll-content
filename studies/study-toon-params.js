@@ -6,12 +6,35 @@ import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
 import { SH_SIZE_DEFAULT, SH_FLOOR_DEFAULT, SH_FADE_K_DEFAULT, SUN_FLOOR_DEFAULT, SUN_FADE_K_DEFAULT } from './npr-shadows.js';
 
-// Shadow variants kept as options (first value = default); the dock buttons and the URL share these.
-export const SHADOW_PARAMS = { selfsh: ['1', '0'], shedge: ['hard', 'aa', 'soft', 'ch', 'pcss'], shfade: ['0', '1'], sunfade: ['0', '1'] }; // shfade=1 / sunfade=1: brazier / sun shadows fade with the blocker-receiver gap
+// Dock rows of the shadow and look groups, in order (study-toon-dock.js builds them; the URL shares the keys). A row with `options` is a button row,
+// [value, button label] pairs, first = default; one with `min` is a slider (state value = input / 100, shown while `when(state)`, label as `unit`).
+// `dirty`: a change redraws the static shadow maps. `uniform`: pushed live to that shared uniform (button: the option's index, slider: the value).
+// `reload`: no live apply, so a click reloads the page with the new URL.
+const dockButtons = (key, options, extra = {}) => ({ key, group: 'shadow', options, ...extra });
+const dockSlider = (key, label, min, max, def, when, extra = {}) => ({ key, group: 'shadow', label, min, max, def, when, unit: '', ...extra });
+export const DOCK_ROWS = [
+  dockButtons('selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
+  dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['aa', 'Borda sombra: AA'], ['soft', 'Borda sombra: suave'], ['ch', 'Borda sombra: contato (ch)'], ['pcss', 'Borda sombra: PCSS (ref.)']], { dirty: true }),
+  dockSlider('shsize', 'Tamanho da luz', 0.1, 2.0, SH_SIZE_DEFAULT, s => s.shedge === 'ch' || s.shedge === 'pcss', { unit: ' m', dirty: true }), // the ground bake depends on it
+  dockSlider('shrad', 'Raio da borda suave (texels)', 0.5, 24, 2.5, s => s.shedge === 'soft', { uniform: 'uShRad' }), // shedge=soft: Lucas liked 16 texels with shnoise in Study #1
+  dockButtons('shnoise', [['0', 'Ruído nos taps: off'], ['1', 'Ruído nos taps: on']]), // shnoise=1: tap disks turned per pixel by noise (soft: 12 -> 6 taps)
+  dockButtons('shfade', [['0', 'Sombra de braseiro: constante'], ['1', 'Sombra de braseiro: some com a distância']], { dirty: true }), // shfade=1 / sunfade=1: shadows fade with the blocker-receiver gap
+  dockSlider('shfloor', 'Braseiro: opacidade mínima', 0, 1, SH_FLOOR_DEFAULT, s => s.shfade === '1'),
+  dockSlider('shfadek', 'Braseiro: taxa do desvanecer', 0, 1, SH_FADE_K_DEFAULT, s => s.shfade === '1'),
+  dockButtons('sunfade', [['0', 'Sombra do sol: constante'], ['1', 'Sombra do sol: some com a distância']], { dirty: true }),
+  dockSlider('sunfloor', 'Sol: opacidade mínima', 0, 1, SUN_FLOOR_DEFAULT, s => s.sunfade === '1'),
+  dockSlider('sunfadek', 'Sol: taxa do desvanecer', 0, 1, SUN_FADE_K_DEFAULT, s => s.sunfade === '1'),
+  dockButtons('actsh', [['map', 'Sombra dos atores: mapa'], ['proj', 'Sombra dos atores: projetada']], { reload: true }), // reload until the actor shadows apply live
+  dockButtons('ctshadow', [['0', 'Sombra de contato: off'], ['1', 'Sombra de contato: on']], { reload: true }),
+  dockButtons('lightsoft', [['0', 'Luz: dura'], ['1', 'Luz: suave']], { group: 'look', uniform: 'uLightSoft' }), // lightsoft=1: soft terminator + smooth brazier pool and shoulder
+  dockSlider('bandsoft', 'Largura do terminador', 0.04, 0.2, 0.12, s => s.lightsoft === '1', { group: 'look', uniform: 'uBandSoft' }),
+  dockButtons('shstyle', [['flat', 'Estilo da sombra: chapada'], ['dots', 'Estilo da sombra: pontos'], ['brush', 'Estilo da sombra: pincel']], { group: 'look', uniform: 'uShStyle' }),
+  dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
+];
+export const TOGGLES = DOCK_ROWS.filter(r => r.options);
+export const SLIDERS = DOCK_ROWS.filter(r => r.min !== undefined);
 // Frieren floor options (first value = default), read by study-toon-materials.js at load and swapped live by its setFloorVariant (dock buttons).
 export const FLOOR_PARAMS = { floorbake: ['0', 'r2', 'r3', 'r4'], grassnm: ['now', 'soft', 'flat'] };
-export const SHFADE = { min: 0, max: 1 }; // shfloor, sunfloor (faintest opacity) and shfadek, sunfadek (fade rate), all 0-1; defaults in npr-shadows.js
-export const SHSIZE = { min: 0.1, max: 2.0 }; // shsize: light size in m for shedge=ch|pcss (default: SH_SIZE_DEFAULT of npr-shadows.js)
 
 export function createToonState() {
   const p = PALETTES.orbitals;
@@ -21,7 +44,8 @@ export function createToonState() {
     aa: 'ss15c', rscale: '1', rsup: 'linear', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
-    selfsh: '1', shedge: 'hard', shfade: '0', shsize: SH_SIZE_DEFAULT, shfloor: SH_FLOOR_DEFAULT, shfadek: SH_FADE_K_DEFAULT, sunfade: '0', sunfloor: SUN_FLOOR_DEFAULT, sunfadek: SUN_FADE_K_DEFAULT, yawshift: YAW_SHIFT_ON, yawtop: 0
+    ...Object.fromEntries(TOGGLES.map(t => [t.key, t.options[0][0]])), ...Object.fromEntries(SLIDERS.map(r => [r.key, r.def])),
+    yawshift: YAW_SHIFT_ON, yawtop: 0
   };
 }
 
@@ -45,9 +69,8 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   }
   if (has('term')) state.termOn = qs.get('term') === '1';
   if (has('particles')) { state.particlesOn = qs.get('particles') === '1'; particles.setVisible(state.particlesOn); }
-  for (const [key, values] of Object.entries(SHADOW_PARAMS)) if (values.includes(qs.get(key))) state[key] = qs.get(key);
-  if (has('shsize')) state.shsize = clamp(Number(qs.get('shsize')), SHSIZE.min, SHSIZE.max);
-  for (const key of ['shfloor', 'shfadek', 'sunfloor', 'sunfadek']) if (has(key)) state[key] = clamp(Number(qs.get(key)), SHFADE.min, SHFADE.max);
+  for (const t of TOGGLES) if (t.options.some(o => o[0] === qs.get(t.key))) state[t.key] = qs.get(t.key);
+  for (const r of SLIDERS) if (has(r.key)) state[r.key] = clamp(Number(qs.get(r.key)), r.min, r.max);
   state.aa = parseAa(qs.get('aa')) ?? state.aa;
   for (const key of ['rscale', 'rsup']) if (AA_PARAMS[key].includes(qs.get(key))) state[key] = qs.get(key);
   if (qs.get('vfx')) state.vfxMode = qs.get('vfx');

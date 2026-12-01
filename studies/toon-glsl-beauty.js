@@ -1,6 +1,7 @@
 // GLSL for the Study #2 beauty pass, part 2: fragment main (albedo, normals, water, cel shading) joined into BEAUTY_FRAG.
 import { BEAUTY_FRAG_DECLS, BEAUTY_FRAG_POINT } from './toon-glsl-beauty-lib.js';
 import { SHADOW_FRAG } from './toon-glsl-shadows.js';
+import { STYLE_FRAG } from './toon-glsl-style.js';
 import { GROUND_LOOKUP } from './toon-glsl-ground.js';
 import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
 
@@ -72,16 +73,17 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
 
 `;
 
-// Cel bands of the beauty pass: the colour and lit amount of a surface whose light reads L (2 or 3 bands, uBands).
+// Cel bands of the beauty pass: the colour and lit amount of a surface whose light reads L (2 or 3 bands, uBands). The colour cuts at the shadow
+// band edge in the shadow style (shadeCut, toon-glsl-style.js); the lit amount (alpha) stays the plain step, which later effects are gated by.
 const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShade) {
-    float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
+    float fw = bandWidth(L);
     if (uBands < 2.5) {
-      float lit = smoothstep(0.05 - fw, 0.05 + fw, L);
-      return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, lit), lit);
+      float lit = bandStep(L, 0.05, fw);
+      return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, shadeCut(L, 0.05, fw)), lit);
     }
-    float b0 = smoothstep(-0.08 - fw, -0.08 + fw, L);
-    float b1 = smoothstep(0.38 - fw, 0.38 + fw, L);
-    return vec4(mix(baseAlb * shadowShade, mix(baseAlb * uMidTint, baseAlb * uLitTint, b1), b0), b0);
+    float b0 = bandStep(L, -0.08, fw);
+    float b1 = bandStep(L, 0.38, fw);
+    return vec4(mix(baseAlb * shadowShade, mix(baseAlb * uMidTint, baseAlb * uLitTint, b1), shadeCut(L, -0.08, fw)), b0);
   }
 
 `;
@@ -152,4 +154,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + STYLE_FRAG + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

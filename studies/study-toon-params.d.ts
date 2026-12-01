@@ -32,8 +32,8 @@ export function createToonState(): {
     shfloor: 0.2;
     shfadek: 0.35;
     sunfade: string;
-    sunfloor: 0.25;
-    sunfadek: 0.25;
+    sunfloor: 0.4;
+    sunfadek: 0.2;
     yawshift: 22.5;
     yawtop: number;
 };

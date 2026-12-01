@@ -1,9 +1,5 @@
 // GLSL for the Study #2 shadow sampling: sun maps, brazier maps and one shared edge filter (hard | aa | soft | ch | pcss).
-const SOFT_TAPS = 12, SOFT_RADIUS = 2.5; // soft edge: Vogel disk of 12 taps over 2.5 shadow texels
-const softOffsets = Array.from({ length: SOFT_TAPS }, (_, i) => {
-  const r = SOFT_RADIUS * Math.sqrt((i + 0.5) / SOFT_TAPS), a = i * 2.399963;
-  return `vec2(${(r * Math.cos(a)).toFixed(4)}, ${(r * Math.sin(a)).toFixed(4)})`;
-}).join(',\n    ');
+const SOFT_TAPS = 12, SOFT_TAPS_NOISE = 6; // soft edge: Vogel disk of 12 taps (6 when shnoise turns the disk per pixel) over uShRad shadow texels
 
 // Contact-hardening chain, shared by the beauty pass and the ground bake: blocker search -> penumbra radius -> variable-radius PCF.
 // A map is described by ms: orthographic (ms.y = 0) ms.x = depth range in m, ms.z = uv per metre; perspective (brazier) metres = ms.x / (ms.y - depth),
@@ -27,9 +23,16 @@ export const PCSS_CHAIN = `  uniform float uShSize; // light size in m (shsize):
 
   float uvPerMetre(vec4 ms, float depthM) { return ms.y > 0.0 ? 1.0 / (ms.w * depthM) : ms.z; }
 
+  // shnoise: the whole tap disk is turned per pixel by interleaved gradient noise (a fixed pattern, so a frozen frame is stable);
+  // the bands it trades for noise are what the 1 px ink and the AA resolve hide. The ground bake never sets uShNoise: it stays 0 there.
+  uniform float uShNoise;
+  float shRotation() {
+    return uShNoise > 0.5 ? 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) : 0.0;
+  }
+
   // Vogel disk tap i of n (phase 0: tap 0 is the centre; 0.5: even rings).
   vec2 vogel(int i, int n, float phase) {
-    float a = float(i) * 2.399963;
+    float a = float(i) * 2.399963 + shRotation();
     return vec2(cos(a), sin(a)) * sqrt((float(i) + phase) / float(n));
   }
 
@@ -93,6 +96,7 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform vec2 uSunTexel;
   uniform vec2 uDynTexel;
   uniform float uShSelf;
+  uniform float uShRad; // shrad: radius of the soft edge's tap disk, in shadow texels (default 2.5)
   uniform float uShEdge; // 0 hard, 1 aa, 2 soft, 3 ch (contact-hardening lite), 4 pcss (full)
   uniform vec4 uSunMap; // static sun map, as PCSS_CHAIN describes a map
   uniform vec4 uDynMap; // actor sun map
@@ -141,18 +145,18 @@ ${PCSS_CHAIN}
     return vec2(smoothstep(0.5 - width, 0.5 + width, lit), blockerMean(ms, acc));
   }
 
-  // Soft edge: ${SOFT_TAPS} taps over ${SOFT_RADIUS} texels, linear falloff.
+  // Soft edge: ${SOFT_TAPS} taps (${SOFT_TAPS_NOISE} with shnoise) over uShRad texels, linear falloff.
   vec2 softLit(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias) {
-    const vec2 OFFSETS[${SOFT_TAPS}] = vec2[${SOFT_TAPS}](
-    ${softOffsets});
+    int n = uShNoise > 0.5 ? ${SOFT_TAPS_NOISE} : ${SOFT_TAPS};
     float lit = 0.0;
     vec2 acc = vec2(0.0);
     for (int i = 0; i < ${SOFT_TAPS}; i++) {
-      vec2 tap = depthTap(map, uv + OFFSETS[i] * texel, z, bias);
+      if (i >= n) break;
+      vec2 tap = depthTap(map, uv + vogel(i, n, 0.5) * uShRad * texel, z, bias);
       lit += tap.x;
       blockerAdd(tap, acc);
     }
-    return vec2(smoothstep(0.0, 1.0, lit / ${SOFT_TAPS}.0), blockerMean(ms, acc));
+    return vec2(smoothstep(0.0, 1.0, lit / float(n)), blockerMean(ms, acc));
   }
 
   // 1 = lit at depth z around uv, filtered by uShEdge. hardCross picks the hard variant: the sun's 5-tap cross or the brazier's single tap.
@@ -193,7 +197,7 @@ ${PCSS_CHAIN}
   vec2 sampleSunMap(sampler2D map, vec4 ms, vec4 clip, vec2 texel, float bias) {
     vec3 proj = clip.xyz / max(clip.w, 0.0001) * 0.5 + 0.5;
     if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.99) return vec2(1.0);
-    vec2 litBlocker = shadowEdgeBlocker(map, ms, proj.xy, proj.z, texel, bias, true);
+    vec2 litBlocker = shadowEdgeBlocker(map, ms, proj.xy + brushShadowOffset(uvPerMetre(ms, 0.0)), proj.z, texel, bias, true);
     return vec2(litBlocker.x, uSunFade.x > 0.5 ? fadeOpacity(ms, litBlocker.y, proj.z, bias, uSunFade.y, uSunFade.z) : 1.0);
   }
 

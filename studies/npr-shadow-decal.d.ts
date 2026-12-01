@@ -14,6 +14,10 @@ export function createFloorClip(): {
 };
 export function tagFloorLevels(roots: any, groundAt: any): void;
 export function decalParams(blend: any, bit: any): {
+    stencilFunc: number;
+    stencilFuncMask: any;
+    stencilRef: any;
+    stencilWriteMask: any;
     side: number;
     depthWrite: boolean;
     toneMapped: boolean;
@@ -28,10 +32,6 @@ export function decalParams(blend: any, bit: any): {
     polygonOffsetFactor: number;
     polygonOffsetUnits: number;
     stencilWrite: boolean;
-    stencilFunc: number;
-    stencilRef: any;
-    stencilFuncMask: any;
-    stencilWriteMask: any;
     stencilZPass: number;
 };
 export function ensureStencil(target: any): void;
