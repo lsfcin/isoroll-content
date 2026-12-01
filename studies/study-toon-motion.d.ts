@@ -17,6 +17,7 @@ export function createSim(freeze: any): {
     spellActive: boolean;
     spellAge: number;
     spellTimer: number;
+    shiftDeg: number;
 };
 export function setYawShift(sim: any, state: any, deg: any, snap?: boolean): void;
 export function startSpell(sim: any, startAge?: number): void;
@@ -25,3 +26,5 @@ export const BEARINGS: string[];
 export const PATROL: number[][];
 export function clamp(v: any, lo: any, hi: any): number;
 export function bearingYaw(i: any, shiftDeg: any): number;
+export const YAW_SHIFT_ON: 22.5;
+export function yawShiftFor(deg: any): 0 | 22.5;

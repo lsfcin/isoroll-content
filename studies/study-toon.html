@@ -123,12 +123,9 @@
 
     <section class="panel-group">
       <span class="group-label">Câmera</span>
-      <label class="slider-row">
-        <span>Giro câmera (°)</span>
-        <input id="yawSlider" type="range" min="0" max="45" step="0.5" value="0" list="yawTicks" title="Encaixa em 22.5° (meia vista)">
-        <em id="yawLbl">0°</em>
-      </label>
-      <datalist id="yawTicks"><option value="0"></option><option value="22.5"></option><option value="45"></option></datalist>
+      <div class="btn-row">
+        <button id="yawBtn" class="mini active-toggle">Giro câmera 22.5°: ON</button>
+      </div>
     </section>
 
     <section class="panel-group">
@@ -162,10 +159,6 @@
         <button data-selfsh="1" class="mini active-toggle">Auto-sombra: sim</button>
         <button data-selfsh="0" class="mini">Auto-sombra: não (perf)</button>
       </div>
-      <div class="btn-row">
-        <button data-shproxy="full" class="mini active-toggle">Proxy: full</button>
-        <button data-shproxy="blob" class="mini">Proxy: blob (perf)</button>
-      </div>
     </section>
 
     <section class="panel-group">
@@ -196,7 +189,7 @@
     </section>
 
     <p class="hint">
-      <strong>Controles:</strong> WASD/setas ou clique no chão caminham; Q/E giram as 8 vistas (Giro câmera soma um ângulo a todas; encaixa em 22.5°); T alterna Topo; roda/pinça ajusta zoom; F dispara magia a 60 fps.
+      <strong>Controles:</strong> WASD/setas ou clique no chão caminham; Q/E giram as 8 vistas (Giro câmera liga ou desliga 22.5° em todas); T alterna Topo; roda/pinça ajusta zoom; F dispara magia a 60 fps.
     </p>
   </aside>
 </main>

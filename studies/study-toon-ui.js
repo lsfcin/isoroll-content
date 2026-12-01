@@ -1,12 +1,12 @@
 // Study #2 DOM wiring: labels, preset switching, buttons, sliders and the verdict export.
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
-import { BEARINGS, PATROL, clamp, setYawShift } from './study-toon-motion.js';
+import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
 import { SHADOW_PARAMS } from './study-toon-params.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-const SPLIT_ONLY = ['selfsh', 'shproxy'];
+const SPLIT_ONLY = ['selfsh'];
 
 export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
   const dock = $('#dock');
@@ -43,8 +43,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
 
     $('#lineSlider').value = state.lineScale.toFixed(2);
     $('#lineLbl').textContent = state.lineScale.toFixed(2) + ' px';
-    $('#yawSlider').value = state.yawshift;
-    $('#yawLbl').textContent = state.yawshift + '°';
     for (const [name, v] of [['worldOutline', state.worldOutline], ['tint', state.tintStrength], ['proxy', state.proxyStrength]]) {
       const pct = String(Math.round(v * 100));
       $(`#${name}Slider`).value = pct;
@@ -66,6 +64,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     setToggle('#specBtn', state.specOn, 'Specular Hard');
     setToggle('#termBtn', state.termOn, 'Terminador');
     setToggle('#particlesBtn', state.particlesOn, 'Partículas');
+    setToggle('#yawBtn', state.yawshift !== 0, 'Giro câmera 22.5°');
     $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
     $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
 
@@ -133,11 +132,6 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; markShadowDirty(); updateLabels(); }; });
   }
 
-  $('#yawSlider').oninput = e => { // snaps to 22.5 (the octagon rotated half a view)
-    const v = Number(e.target.value);
-    setYawShift(sim, state, Math.abs(v - 22.5) < 1 ? 22.5 : v);
-    updateLabels();
-  };
   slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
   slider('#tintSlider', 'tintStrength', 0, 1, 100);
@@ -154,6 +148,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   on('#termBtn', flip('termOn'));
   on('#particlesBtn', () => { state.particlesOn = !state.particlesOn; particles.setVisible(state.particlesOn); });
   on('#cadenceBtn', flip('cadence12'));
+  on('#yawBtn', () => setYawShift(sim, state, state.yawshift ? 0 : YAW_SHIFT_ON));
   on('#guardianBtn', () => { state.showGuardian = !state.showGuardian; actors.setGuardianVisible(state.showGuardian); }, true);
   on('#autoBtn', () => { state.autoPatrol = !state.autoPatrol; if (state.autoPatrol) sim.targetX = sim.targetZ = null; });
   on('#refCompareBtn', () => refOverlay.classList.toggle('open'));

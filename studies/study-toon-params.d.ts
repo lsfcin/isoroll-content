@@ -26,8 +26,7 @@ export function createToonState(): {
     zoom: number;
     shmode: string;
     selfsh: string;
-    shproxy: string;
-    yawshift: number;
+    yawshift: 22.5;
 };
 export function applyQueryParams(qs: any, { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell }: {
     state: any;
@@ -42,5 +41,4 @@ export function applyQueryParams(qs: any, { state, sim, ui, actors, diorama, par
 export namespace SHADOW_PARAMS {
     let shmode: string[];
     let selfsh: string[];
-    let shproxy: string[];
 }

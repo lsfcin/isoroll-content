@@ -1,11 +1,11 @@
 // Study #2 initial state and URL query parsing (preset, stage, toggles, view, mobile, fire, dock).
 import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
-import { BEARINGS, bearingYaw, clamp, setYawShift, startSpell } from './study-toon-motion.js';
+import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, setYawShift, startSpell } from './study-toon-motion.js';
 import { parseAa } from './npr-aa.js';
 
 // Shadow variants kept as options (first value = default); the dock buttons and the URL share these.
-export const SHADOW_PARAMS = { shmode: ['split', 'legacy'], selfsh: ['1', '0'], shproxy: ['full', 'blob'] };
+export const SHADOW_PARAMS = { shmode: ['split', 'legacy'], selfsh: ['1', '0'] };
 
 export function createToonState() {
   const p = PALETTES.orbitals;
@@ -15,7 +15,7 @@ export function createToonState() {
     aa: 'legacy', bandaa: '0', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
-    shmode: 'split', selfsh: '1', shproxy: 'full', yawshift: 0
+    shmode: 'split', selfsh: '1', yawshift: YAW_SHIFT_ON
   };
 }
 
@@ -47,7 +47,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   if (qs.get('guardian') === '0') { state.showGuardian = false; actors.setGuardianVisible(false); }
   if (qs.get('patrol') === '0' || frozen) state.autoPatrol = false;
   if (qs.get('zoom')) state.zoom = clamp(Number(qs.get('zoom')), 0.55, 2.0);
-  if (has('yawshift')) setYawShift(sim, state, Number(qs.get('yawshift')), true);
+  setYawShift(sim, state, Number(qs.get('yawshift') ?? state.yawshift), true); // always: the sim starts unshifted
   if (qs.get('view')) {
     const v = qs.get('view').toUpperCase();
     if (v === 'TOP') { state.overhead = true; sim.pitch = 1.48; }

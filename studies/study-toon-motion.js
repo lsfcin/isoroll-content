@@ -14,18 +14,24 @@ export function createSim(freeze) {
     x: PATROL[0][0], z: PATROL[0][1], heading: Math.PI * 0.22, wp: 0, targetX: null, targetZ: null,
     yaw: Math.PI / 4, targetYaw: Math.PI / 4, pitch: Math.atan(0.5),
     simTime: freeze ?? 0, actorTime: freeze ?? 0, gait: 0, weight: 0,
-    spellActive: false, spellAge: 0, spellTimer: 2.6
+    spellActive: false, spellAge: 0, spellTimer: 2.6,
+    shiftDeg: 0
   };
 }
 
 // Camera yaw of view i (BEARINGS index) with the constant yaw shift (degrees) added to every bearing, the top view included.
 export const bearingYaw = (i, shiftDeg) => i * (Math.PI / 4) + shiftDeg * DEG;
 
+// The shift is a two-state toggle: 0 or 22.5 degrees (half a view). Any number nearer 0 is 0; anything else is 22.5.
+export const YAW_SHIFT_ON = 22.5;
+export const yawShiftFor = deg => (Number.isFinite(deg) && deg < YAW_SHIFT_ON / 2 ? 0 : YAW_SHIFT_ON);
+
 // Moves the whole octagon of views: the target yaw follows the change (and the yaw too when `snap`), so walking axes track the camera.
 export function setYawShift(sim, state, deg, snap = false) {
-  const next = clamp(Number.isFinite(deg) ? deg : 0, 0, 45);
-  sim.targetYaw += (next - state.yawshift) * DEG;
+  const next = yawShiftFor(deg);
+  sim.targetYaw += (next - sim.shiftDeg) * DEG;
   if (snap) sim.yaw = sim.targetYaw;
+  sim.shiftDeg = next;
   state.yawshift = next;
 }
 
