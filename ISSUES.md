@@ -18,10 +18,6 @@ Hades s1 desktop, `aa=ss15c`: ~18 ms GPU on the Intel UHD (budget 16.7), ~0.6 ms
 
 The HUD's p95 is the frame-to-frame interval (GPU + CPU + vsync), not CPU time. Headless benches were running on the same Intel iGPU while he looked, which alone inflates it. Settle it with an interleaved A/B by minimum between `7945905` (session start) and the session's last commit, no other GPU load. [src: agent 2026-12-01]
 
-## S1 stages log "Texture marked for update but no image data found"
-
-Every `stage=s1` load logs 4–8 three.js warnings, in every AA and shadow variant. Their source has not been traced yet. The verifier does not fail on warnings. [src: agent 2026-12-01]
-
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 
 Ten `isoroll/*` shortlinks in `refs/REFS.md` (and `../isoroll-module/refs/REFS.md`) resolve to HTTP 404 on `lucassf.pages.dev`. Their targets live in `code/wos/core/tools/links/links.txt` and are missing from root `core/tools/links/links.txt` (or unpublished via `cfpages build --push`). Reproduce with `curl -sI https://lucassf.pages.dev/isoroll/oil-paint`. [src: agent 2026-11-28]

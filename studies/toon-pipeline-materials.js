@@ -78,11 +78,11 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
     const normTex = opts.normalMap || null;
     if (tex) {
       tex.colorSpace = THREE.SRGBColorSpace; // the GPU decodes to linear before filtering; the shader reads linear
-      tex.needsUpdate = true;
+      if (tex.image) tex.needsUpdate = true; // still loading: the TextureLoader flags the upload itself on load
     }
     if (normTex) {
       normTex.colorSpace = THREE.NoColorSpace;
-      normTex.needsUpdate = true;
+      if (normTex.image) normTex.needsUpdate = true;
     }
     const cutout = Boolean(opts.alphaCutout && tex); // only meshes with an alpha map compile the discard
     const mat = new THREE.ShaderMaterial({
