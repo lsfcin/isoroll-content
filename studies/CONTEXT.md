@@ -12,7 +12,7 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 
 ## Files
 
-- `study-toon*.{html,css,js,d.ts}` (app + `-materials`, `-motion`, `-params`, `-ui`), `study-toon-assets/` (4 GLBs, `textures/`, `CREDITS.txt`): Study #2.
+- `study-toon*.{html,css,js,d.ts}` (app + `-materials`, `-motion`, `-params`, `-ui`), `study-toon-assets/` (4 GLBs, `textures/`, `CREDITS.txt`): Study #2. `yawshift=0..45` (degrees, dock slider "Giro câmera", snaps to 22.5) adds a constant angle to every camera bearing, TOP included.
 - `study-illus*.{css,js,d.ts}`, `study-illustrative.html`: Study #1.
 - `npr-shadows.js` (+ `npr-shadow-proxies.js`, `toon-glsl-shadows.js`): Study #2 shadows; URL params and dock buttons, first = default: `shmode=split|legacy` (legacy = the only mode where actors cast brazier shadows), `selfsh=1|0`, `shproxy=full|blob` (blob, selfsh=0 = performance options).
 - `npr-aa.js` (+ `npr-aa-glsl.js`): Study #2 anti-aliasing; URL params and dock buttons, first = default: `aa=legacy|off|msaa|fxaa|preink|analytic|ss15` (`aa=1|0` = legacy|off; ss15 falls back to msaa under 650 css px), `bandaa=0|1` (fwidth cel bands, on in `analytic`).
@@ -60,7 +60,7 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 | [`study-toon-app.js`](study-toon-app.js) | [`study-toon-app.d.ts`](study-toon-app.d.ts) | `tick` | Standalone engine + UI wiring for Isolated Study #2 Phase 2 (GLB actors, UV textures, S0/S1 stages, 12fps shadow throttling). |
 | [`study-toon-assets/CREDITS.txt`](study-toon-assets/CREDITS.txt) | — | — | ← add first-line comment |
 | [`study-toon-materials.js`](study-toon-materials.js) | [`study-toon-materials.d.ts`](study-toon-materials.d.ts) | `createStageMats` | Study #2 stage surface materials: repeating floor/stone textures with their normal maps. |
-| [`study-toon-motion.js`](study-toon-motion.js) | [`study-toon-motion.d.ts`](study-toon-motion.d.ts) | `createSim`, `startSpell`, `stepSim`, `BEARINGS`, `PATROL` | Study #2 motion: patrol, input walking, spell timing and yaw/pitch smoothing (frozen-mode aware). |
+| [`study-toon-motion.js`](study-toon-motion.js) | [`study-toon-motion.d.ts`](study-toon-motion.d.ts) | `createSim`, `setYawShift`, `startSpell`, `stepSim`, `BEARINGS` | Study #2 motion: patrol, input walking, spell timing and yaw/pitch smoothing (frozen-mode aware). |
 | [`study-toon-params.js`](study-toon-params.js) | [`study-toon-params.d.ts`](study-toon-params.d.ts) | `createToonState`, `applyQueryParams`, `SHADOW_PARAMS` | Study #2 initial state and URL query parsing (preset, stage, toggles, view, mobile, fire, dock). |
 | [`study-toon-scene.js`](study-toon-scene.js) | [`study-toon-scene.d.ts`](study-toon-scene.d.ts) | `buildToonScene` | Study #2 stage facade: builds the S0 sanctuary or an S1 reference stage per preset, plus the pennant flag and brazier crystals. |
 | [`study-toon-shaders.js`](study-toon-shaders.js) | [`study-toon-shaders.d.ts`](study-toon-shaders.d.ts) | `createToonPipeline` | Pure NPR ShaderMaterial v2 pipeline for Isolated Study #2: zero gradients, real shadowed local lights, MSAA/FXAA variants, continuous thin hierarchical outlines. |

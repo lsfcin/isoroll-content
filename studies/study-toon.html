@@ -122,6 +122,16 @@
     </section>
 
     <section class="panel-group">
+      <span class="group-label">Câmera</span>
+      <label class="slider-row">
+        <span>Giro câmera (°)</span>
+        <input id="yawSlider" type="range" min="0" max="45" step="0.5" value="0" list="yawTicks" title="Encaixa em 22.5° (meia vista)">
+        <em id="yawLbl">0°</em>
+      </label>
+      <datalist id="yawTicks"><option value="0"></option><option value="22.5"></option><option value="45"></option></datalist>
+    </section>
+
+    <section class="panel-group">
       <span class="group-label">Sombreamento Hard + Luz Real</span>
       <div class="btn-row">
         <button data-bands="2" class="mini active-toggle">2 Faixas (Hard)</button>
@@ -186,7 +196,7 @@
     </section>
 
     <p class="hint">
-      <strong>Controles:</strong> WASD/setas ou clique no chão caminham; Q/E giram as 8 vistas; T alterna Topo; roda/pinça ajusta zoom; F dispara magia a 60 fps.
+      <strong>Controles:</strong> WASD/setas ou clique no chão caminham; Q/E giram as 8 vistas (Giro câmera soma um ângulo a todas; encaixa em 22.5°); T alterna Topo; roda/pinça ajusta zoom; F dispara magia a 60 fps.
     </p>
   </aside>
 </main>

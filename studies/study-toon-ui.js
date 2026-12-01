@@ -1,7 +1,7 @@
 // Study #2 DOM wiring: labels, preset switching, buttons, sliders and the verdict export.
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
-import { BEARINGS, PATROL, clamp } from './study-toon-motion.js';
+import { BEARINGS, PATROL, clamp, setYawShift } from './study-toon-motion.js';
 import { SHADOW_PARAMS } from './study-toon-params.js';
 
 const $ = s => document.querySelector(s);
@@ -23,8 +23,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   };
 
   function updateLabels() {
-    const idx = ((Math.round(sim.targetYaw / (Math.PI / 4)) % 8) + 8) % 8;
-    $('#bearingPill').textContent = state.overhead ? 'TOP' : BEARINGS[idx];
+    const idx = ((Math.round((sim.targetYaw - state.yawshift * Math.PI / 180) / (Math.PI / 4)) % 8) + 8) % 8;
+    $('#bearingPill').textContent = (state.overhead ? 'TOP' : BEARINGS[idx]) + (state.yawshift ? ` +${state.yawshift}°` : '');
     $('#zoomPill').textContent = state.zoom.toFixed(2) + '×';
     $('#autoBtn').textContent = state.autoPatrol ? 'Pausar rota' : 'Retomar rota';
     $('#guardianBtn').classList.toggle('active-toggle', state.showGuardian);
@@ -43,6 +43,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
 
     $('#lineSlider').value = state.lineScale.toFixed(2);
     $('#lineLbl').textContent = state.lineScale.toFixed(2) + ' px';
+    $('#yawSlider').value = state.yawshift;
+    $('#yawLbl').textContent = state.yawshift + '°';
     for (const [name, v] of [['worldOutline', state.worldOutline], ['tint', state.tintStrength], ['proxy', state.proxyStrength]]) {
       const pct = String(Math.round(v * 100));
       $(`#${name}Slider`).value = pct;
@@ -131,6 +133,11 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; markShadowDirty(); updateLabels(); }; });
   }
 
+  $('#yawSlider').oninput = e => { // snaps to 22.5 (the octagon rotated half a view)
+    const v = Number(e.target.value);
+    setYawShift(sim, state, Math.abs(v - 22.5) < 1 ? 22.5 : v);
+    updateLabels();
+  };
   slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
   slider('#tintSlider', 'tintStrength', 0, 1, 100);

@@ -4,6 +4,7 @@ import { isWaterAt, isWalkableAt } from './toon-terrain.js';
 export const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 export const PATROL = [[0.0, 0.85], [1.35, 0.25], [1.10, -1.65], [0.0, -1.85], [-1.10, -1.65], [-1.35, 1.05], [0.0, 1.65]];
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const DEG = Math.PI / 180;
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 // Mutable simulation state shared by the app, the UI and the query-param parser.
@@ -15,6 +16,17 @@ export function createSim(freeze) {
     simTime: freeze ?? 0, actorTime: freeze ?? 0, gait: 0, weight: 0,
     spellActive: false, spellAge: 0, spellTimer: 2.6
   };
+}
+
+// Camera yaw of view i (BEARINGS index) with the constant yaw shift (degrees) added to every bearing, the top view included.
+export const bearingYaw = (i, shiftDeg) => i * (Math.PI / 4) + shiftDeg * DEG;
+
+// Moves the whole octagon of views: the target yaw follows the change (and the yaw too when `snap`), so walking axes track the camera.
+export function setYawShift(sim, state, deg, snap = false) {
+  const next = clamp(Number.isFinite(deg) ? deg : 0, 0, 45);
+  sim.targetYaw += (next - state.yawshift) * DEG;
+  if (snap) sim.yaw = sim.targetYaw;
+  state.yawshift = next;
 }
 
 export function startSpell(sim, startAge = 0) {
