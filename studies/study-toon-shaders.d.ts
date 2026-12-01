@@ -4,7 +4,6 @@ export function createToonPipeline(renderer: any): {
     resize: (cssW: any, cssH: any, dpr: any) => void;
     applyPalette: (key: any) => void;
     setLightPositions: (positions: any) => void;
-    setBackdropTexture: (tex: any) => void;
     getSharedUniforms: () => any;
     getShadowDraws: () => number;
     render: (scene: any, camera: any, sunCam: any, opts: any) => any;

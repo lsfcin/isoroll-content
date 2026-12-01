@@ -2,7 +2,7 @@ export function createPass(quadGeo: any, uniforms: any, fragmentShader: any): {
     scene: THREE.Scene;
     mat: THREE.ShaderMaterial;
 };
-export function createPostPasses(targets: any, dummyTex: any, shared: any): {
+export function createPostPasses(targets: any, shared: any): {
     quadGeo: THREE.PlaneGeometry;
     orthoCam: THREE.OrthographicCamera;
     maskUniforms: {
@@ -39,18 +39,6 @@ export function createPostPasses(targets: any, dummyTex: any, shared: any): {
         };
         tMask: {
             value: any;
-        };
-        tBackdrop: {
-            value: any;
-        };
-        uHasBackdrop: {
-            value: number;
-        };
-        uGrainOn: {
-            value: number;
-        };
-        uTime: {
-            value: number;
         };
         uTexel: {
             value: THREE.Vector2;
