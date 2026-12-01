@@ -1,0 +1,22 @@
+Study #2 Phase 2 — Asset Sources & Licenses
+==========================================
+
+1. Anime Base Character Mesh:
+   - Asset: Seed-san (`Seed-san.vrm`)
+   - Author / Copyright: VirtualCast, Inc. (via VRM Consortium official samples)
+   - Source URL: https://raw.githubusercontent.com/vrm-c/vrm-specification/master/samples/Seed-san/vrm/Seed-san.vrm
+   - License: VRM Public License 1.0 (https://vrm.dev/en/licenses/1.0/index)
+   - Modifications (built in Blender 5.0.1 via tools/build_toon_assets.py):
+     * Stripped mechanical cyber-arm & backpack clutter; decimated cleanly <= 13.5k tris per character.
+     * Applied radial normal edit on face skin for clean 2-band anime cel shading.
+     * Articulated split into rigid joint-pivoted sub-meshes (Torso, Head, ArmL, ArmR, LegL, LegR, Cape, Gear).
+     * Customized into char-orbitals.glb, char-frieren.glb, and char-hades.glb with custom 1024x1024 UV atlases and modular gear/hair/armor.
+
+2. 2nd-Asset Proof (Runic Sentinel):
+   - Asset: char-sentinel.glb + char-sentinel.png
+   - Author: Generated procedurally for Isoroll Study #2 Phase 2 (1,256 tris, 0.08s Blender build).
+   - License: Workspace internal / CC0.
+
+3. Stage & Backdrop Textures (1024x1024):
+   - orbitals-deck.png: Procedural PIL retro-anime deck plates.
+   - hades-floor.png, hades-stone-ink.png, frieren-grass-iso.png: Procedural PIL textures (tools/generate_floor_textures.py).

@@ -117,6 +117,7 @@ isoroll-content/
 | [`output/`](output/CONTEXT.md) | — |
 | [`refs/`](refs/CONTEXT.md) | Captured references for isoroll-content — tier-1 links in [REFS.md](refs/REFS.md); promote to `<slug>.yaml` for deep study (schema: `academy/papers/*/refs/CONTEXT.md`). |
 | [`src/`](src/CONTEXT.md) | Source code for the isoroll-content pipeline — CLI and art-generation scripts. Generated/tracked assets live in `../assets/` and `../benchmarks/`, not here. |
+| [`studies/`](studies/CONTEXT.md) | — |
 | [`test/`](test/CONTEXT.md) | — |
 
 | File | Description |
