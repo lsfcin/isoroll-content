@@ -18,7 +18,7 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
   camera.getWorldDirection(shared.uViewDir.value).negate().normalize();
 
   const orthoSpan = Math.max(1.0, camera.top - camera.bottom);
-  const pxH = Math.max(1.0, rig.targets.h / Math.max(1.0, rig.lastDpr * rig.ss));
+  const pxH = Math.max(1.0, rig.targets.ih / Math.max(1.0, rig.px));
   shared.uHullWorldWidth.value = opts.lineScale * 1.10 * (orthoSpan / pxH);
 
   maskUniforms.uOutlineMode.value = modeCode;

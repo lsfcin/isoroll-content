@@ -2,20 +2,20 @@
 import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, setYawShift, startSpell } from './study-toon-motion.js';
-import { parseAa } from './npr-aa.js';
+import { AA_PARAMS, parseAa } from './npr-aa.js';
 
 // Shadow variants kept as options (first value = default); the dock buttons and the URL share these.
-export const SHADOW_PARAMS = { shmode: ['split', 'legacy'], selfsh: ['1', '0'] };
+export const SHADOW_PARAMS = { shmode: ['split', 'legacy'], selfsh: ['1', '0'], shcaster: ['full', 'c2', 'c4'] };
 
 export function createToonState() {
   const p = PALETTES.orbitals;
   return {
     preset: 'orbitals', actorMode: 'glb', stageMode: 's1', normalMapOn: true, outlineMode: 'dark',
     lineScale: p.defaultLineScale, worldOutline: p.defaultWorldOutline, tintStrength: p.defaultTintStrength, bands: p.defaultBands,
-    aa: 'legacy', bandaa: '0', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
+    aa: 'legacy', bandaa: '0', rscale: '1', rsup: 'linear', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
-    shmode: 'split', selfsh: '1', yawshift: YAW_SHIFT_ON
+    shmode: 'split', selfsh: '1', shcaster: 'full', yawshift: YAW_SHIFT_ON
   };
 }
 
@@ -42,6 +42,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   for (const [key, values] of Object.entries(SHADOW_PARAMS)) if (values.includes(qs.get(key))) state[key] = qs.get(key);
   state.aa = parseAa(qs.get('aa')) ?? state.aa; // aa=1|0 still mean legacy|off
   if (qs.get('bandaa') === '1') state.bandaa = '1';
+  for (const key of ['rscale', 'rsup']) if (AA_PARAMS[key].includes(qs.get(key))) state[key] = qs.get(key);
   if (qs.get('vfx')) state.vfxMode = qs.get('vfx');
   if (qs.get('cadence') === '60') state.cadence12 = false;
   if (qs.get('guardian') === '0') { state.showGuardian = false; actors.setGuardianVisible(false); }

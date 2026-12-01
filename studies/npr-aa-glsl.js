@@ -1,4 +1,4 @@
-// GLSL for the Study #2 anti-aliasing variants: FXAA (opaque or with alpha), ss15 resolve, ink coverage and cel band width.
+// GLSL for the Study #2 anti-aliasing variants: FXAA (opaque or with alpha), the resolve/upscale pass, ink coverage and cel band width.
 
 // FXAA over `tComp`. withAlpha: runs on the linear beauty before ink (alpha is coverage; edges detected on a sqrt-gamma luma).
 export const fxaaFrag = withAlpha => `
@@ -44,14 +44,19 @@ export const fxaaFrag = withAlpha => `
   }
 `;
 
-// ss15: the composite lives at 1.5x; four bilinear taps a quarter canvas pixel off centre average it down.
+// Last pass when the composite is not canvas-sized. Bigger (ss15): four bilinear taps a quarter canvas pixel off centre average it down.
+// Smaller (rscale): one bilinear tap, or with uNearest the exact texel (chunky pixels).
 export const RESOLVE_FRAG = `
   precision highp float;
   uniform sampler2D tComp;
-  uniform vec2 uTexel; // texel of the 1.5x composite
+  uniform vec2 uTexel; // texel of the composite
+  uniform float uScale; // composite pixels per canvas pixel
+  uniform float uNearest;
   varying vec2 vUv;
   void main() {
-    vec2 o = uTexel * 0.375;
+    if (uNearest > 0.5) { gl_FragColor = vec4(texelFetch(tComp, ivec2(vUv / uTexel), 0).rgb, 1.0); return; }
+    if (uScale <= 1.0) { gl_FragColor = vec4(texture2D(tComp, vUv).rgb, 1.0); return; } // upscale: one bilinear tap
+    vec2 o = uTexel * 0.25 * uScale;
     vec3 c = texture2D(tComp, vUv + vec2(-o.x, -o.y)).rgb + texture2D(tComp, vUv + vec2(o.x, -o.y)).rgb
            + texture2D(tComp, vUv + vec2(-o.x, o.y)).rgb + texture2D(tComp, vUv + vec2(o.x, o.y)).rgb;
     gl_FragColor = vec4(c * 0.25, 1.0);

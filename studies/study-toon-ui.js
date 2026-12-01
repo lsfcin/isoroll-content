@@ -3,10 +3,11 @@ import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
 import { SHADOW_PARAMS } from './study-toon-params.js';
+import { AA_PARAMS } from './npr-aa.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
-const SPLIT_ONLY = ['selfsh'];
+const SPLIT_ONLY = ['selfsh', 'shcaster'];
 
 export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
   const dock = $('#dock');
@@ -56,7 +57,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     };
     setToggle('#normalMapBtn', state.normalMapOn, 'Normal + Relevo (Alpha)');
     setToggle('#bandaaBtn', state.bandaa === '1', 'Faixas AA (fwidth)');
-    all('[data-aa]').forEach(b => b.classList.toggle('active-toggle', b.dataset.aa === state.aa));
+    for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
     setToggle('#hierBtn', state.hierarchyOn, 'Hierarquia');
     setToggle('#lightsBtn', state.localLightsOn, 'Luzes Ocluídas');
     setToggle('#proxyBtn', state.proxyOn, 'Proxy Normal');
@@ -139,7 +140,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
 
   on('#normalMapBtn', flip('normalMapOn'));
   on('#bandaaBtn', () => { state.bandaa = state.bandaa === '1' ? '0' : '1'; });
-  all('[data-aa]').forEach(b => { b.onclick = () => { state.aa = b.dataset.aa; updateLabels(); }; });
+  for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });
   on('#hierBtn', flip('hierarchyOn'));
   on('#lightsBtn', flip('localLightsOn'), true);
   on('#proxyBtn', flip('proxyOn'));

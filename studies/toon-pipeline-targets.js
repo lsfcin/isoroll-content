@@ -1,7 +1,8 @@
 // Study #2 render targets: the beauty/edge/mask/comp stack, and their rebuild on resize or MSAA change.
 import * as THREE from './vendor/index.js';
 
-export function makeTargets(w, h, msaaSamples) {
+// w x h: beauty (MSAA); iw x ih: edge, mask and composite (ink resolution; the same unless ssink)
+export function makeTargets(w, h, msaaSamples, iw = w, ih = h) {
   const beauty = new THREE.WebGLRenderTarget(w, h, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, samples: msaaSamples
   });
@@ -9,52 +10,55 @@ export function makeTargets(w, h, msaaSamples) {
   const beautyAA = new THREE.WebGLRenderTarget(w, h, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
   });
-  const depth = new THREE.DepthTexture(w, h);
+  const depth = new THREE.DepthTexture(iw, ih);
   depth.type = THREE.UnsignedIntType;
   depth.minFilter = THREE.NearestFilter;
   depth.magFilter = THREE.NearestFilter;
-  const edge = new THREE.WebGLRenderTarget(w, h, {
+  const edge = new THREE.WebGLRenderTarget(iw, ih, {
     minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, depthTexture: depth
   });
   // LinearFilter on edgeMask enables continuous sub-pixel float dilation without coarse jumps
-  const edgeMask = new THREE.WebGLRenderTarget(w, h, {
+  const edgeMask = new THREE.WebGLRenderTarget(iw, ih, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
   });
-  const comp = new THREE.WebGLRenderTarget(w, h, {
+  const comp = new THREE.WebGLRenderTarget(iw, ih, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
   });
-  return { beauty, beautyAA, edge, edgeMask, comp, depth, w, h, samples: msaaSamples };
+  return { beauty, beautyAA, edge, edgeMask, comp, depth, w, h, iw, ih, samples: msaaSamples };
 }
 
 export function disposeTargets(targets) {
   targets.beauty.dispose(); targets.beautyAA.dispose(); targets.edge.dispose(); targets.edgeMask.dispose(); targets.comp.dispose();
 }
 
-export function rebuildTargets(rig, pw, ph, samples) {
+export function rebuildTargets(rig, pw, ph, iw, ih, samples) {
   disposeTargets(rig.targets);
-  rig.targets = makeTargets(pw, ph, samples);
+  rig.targets = makeTargets(pw, ph, samples, iw, ih);
   const { targets, maskUniforms, compUniforms } = rig;
   maskUniforms.tEdge.value = targets.edge.texture;
   maskUniforms.tDepth.value = targets.depth;
-  maskUniforms.uTexel.value.set(1 / pw, 1 / ph);
+  maskUniforms.uTexel.value.set(1 / iw, 1 / ih);
   compUniforms.tBeauty.value = targets.beauty.texture;
   compUniforms.tMask.value = targets.edgeMask.texture;
-  compUniforms.uTexel.value.set(1 / pw, 1 / ph);
-  for (const [u, tex] of [[rig.preUniforms, targets.beauty.texture], [rig.fxaaUniforms, targets.comp.texture], [rig.resolveUniforms, targets.comp.texture]]) {
+  compUniforms.uTexel.value.set(1 / iw, 1 / ih);
+  const passes = [[rig.preUniforms, targets.beauty.texture, pw, ph], [rig.fxaaUniforms, targets.comp.texture, iw, ih], [rig.resolveUniforms, targets.comp.texture, iw, ih]];
+  for (const [u, tex, w, h] of passes) {
     u.tComp.value = tex;
-    u.uTexel.value.set(1 / pw, 1 / ph);
+    u.uTexel.value.set(1 / w, 1 / h);
   }
 }
 
 export function resizeRig(rig, cssW, cssH, dpr) {
   rig.lastCssW = cssW; rig.lastCssH = cssH; rig.lastDpr = dpr;
   rig.shadows.resize(cssW);
-  const px = dpr * rig.ss; // device pixels per CSS pixel of the targets (ss15 renders them at 1.5x)
+  const px = dpr * (rig.inkSs ?? rig.ss); // ink pixels per CSS pixel (ss15 and rscale scale it); ink width is 1 of these
+  rig.px = px;
   rig.compUniforms.uDpr.value = px;
   rig.maskUniforms.uDpr.value = px;
-  const pw = Math.max(1, Math.round(cssW * px));
-  const ph = Math.max(1, Math.round(cssH * px));
-  if (rig.targets.w !== pw || rig.targets.h !== ph || rig.targets.samples !== rig.currentSamples) {
-    rebuildTargets(rig, pw, ph, rig.currentSamples);
+  const size = k => [Math.max(1, Math.round(cssW * dpr * k)), Math.max(1, Math.round(cssH * dpr * k))];
+  const [pw, ph] = size(rig.ss), [iw, ih] = size(rig.inkSs ?? rig.ss);
+  const t = rig.targets;
+  if (t.w !== pw || t.h !== ph || t.iw !== iw || t.ih !== ih || t.samples !== rig.currentSamples) {
+    rebuildTargets(rig, pw, ph, iw, ih, rig.currentSamples);
   }
 }
