@@ -10,9 +10,13 @@ Its character builder chooses a coded model by player index. Its lightweight ren
 
 Still over: `study-illus-shaders.js` (490), `tools/build_toon_assets.py` (871), `tools/generate_floor_textures.py` (336); a commit that stages one is refused. Study #2 toon went under the cap 2026-11-30 (`a1e1e45`); `[studies-npr-core]` (5) cuts the rest. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]
 
-## Study #2 AA blurs ink and texture (measured 2026-11-30)
+## Study #2 costs 2–3x the GPU time on the Intel iGPU, which Lucas's browser likely uses
 
-With `aa=1` (the default) the ~1 px ink outline nearly vanishes and floor texture and faces go soft, worst zoomed out (frieren s1, zoom 0.55 and 1.0, `aa=0` vs `aa=1`). Cause: the final FXAA pass runs on the composite after ink is drawn and its contrast threshold catches every 1 px line. MSAA covers only geometry edges, the edge G-buffer is not multisampled, and cel band/shadow edges were only smoothed by FXAA. Lucas confirmed 2026-11-30; finalists `aa=analytic` and `aa=ss15`: `[studies-npr-core]` (3). [src: agent 2026-11-30]
+This laptop has an Intel UHD iGPU and an RTX 3050 (prime `on-demand`). Hades s1 desktop, `aa=ss15c`: ~0.6 ms on the NVIDIA GPU, ~18–30 ms on the Intel one. The beauty pass is most of that cost, and the cost grows with zoom (more shaded pixels). Brave's GPU is unconfirmed: check `brave://gpu`. Reproduce with `studies/tools/bench_studies.py --flat-out`, once with the default launch (NVIDIA) and once with `--launch "--use-angle=gl --enable-gpu --ignore-gpu-blocklist"` (Intel). `[studies-npr-core]` (2). [src: agent 2026-12-01]
+
+## S1 stages log "Texture marked for update but no image data found"
+
+Every `stage=s1` load logs 4–8 three.js warnings, in every AA and shadow variant. Their source has not been traced yet. The verifier does not fail on warnings. [src: agent 2026-12-01]
 
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 

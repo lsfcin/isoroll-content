@@ -1,5 +1,5 @@
 # References
-> Tier-1 capture: one line per ref. Promote to `<slug>.yaml` when a ref earns real study.
+> Tier-1 capture: one line per ref. Promote to `<name>.yaml` when a ref earns real study.
 
 - [soundbox — Soundbox](https://lucassf.pages.dev/isoroll/soundbox) — [src: web:instagram.com reel DfBSFBwCikQ, gittrend.io; github:HamSanders/soundbox] Project advertises local audio generation and agent integration. Assessment: ../ROADMAP.md [soundbox].
 - [spritefusion-normals — Sprite Fusion](https://lucassf.pages.dev/isoroll/sprite-normals) — [src: web:instagram.com reel Det3bCRPqpP, sprite.fusion; github:Hugo-Dz/spritefusion-sprite-normals] Candidate sprite-lighting tool; inferred normals are not verified geometry. Assessment: ../ROADMAP.md [spritefusion-normals].
@@ -84,6 +84,19 @@
 - [Wild Blue Skies (Make Visual)](https://makevisual.com/project/wild-blue-skies-ft) — stylized 3D→2D visual benchmark.
 - **Hades (Supergiant Games)** — [Art of Hades](https://www.gamedeveloper.com/art/art-of-hades); reclassificado por Lucas em 2026-11-29 como alvo visual de **#2 Toon Avançado** (retrato 2D na UI + tabuleiro cel/iluminação achatada + VFX gráficos).
 - Lucas IG batch (extracted 2026-11-28 via `video --level full`): [DgP86gjAZ5v](https://www.instagram.com/p/DgP86gjAZ5v/) (2D palette/silhouette treehouses — inspiração de paleta) · [DfggZZiTSL3](https://www.instagram.com/p/DfggZZiTSL3/) (*STILL*: iso 3D winter shadows & night pools) · [Dc6xKl3Ph2S](https://www.instagram.com/p/Dc6xKl3Ph2S/) (*Dim Rath*: pixel RPG golden crescent slash + white flash) · [DfIuElQAQcN](https://www.instagram.com/p/DfIuElQAQcN/) (*Eternal Life of Goldman*: barra visual apenas, 1 ano/área inviável) · [DecdQ9ltnjf](https://www.instagram.com/p/DecdQ9ltnjf/) (5 passos de impacto em cápsulas 3D: flash/SFX/sparks/knockback/hitstop).
+- Lucas toon batch 2026-12-01 (ROADMAP [studies-npr-refs]):
+  [lcV3Dt](https://www.shadertoy.com/view/lcV3Dt) (flat 2-colour turning girl, clearly anime) ·
+  [M3yBDW](https://www.shadertoy.com/view/M3yBDW) (wind-up chicken toy, very *Orbitals*: shadow with a highlight at its far edge, thicker outline only in the right places) ·
+  [4fjSDy](https://www.shadertoy.com/view/4fjSDy) (very anime, ~2 fps: take only cheap parts) ·
+  [dlSSDd](https://www.shadertoy.com/view/dlSSDd) (cute tower in a field, sky, clouds; pretty, slow) ·
+  [M32XWd](https://www.shadertoy.com/view/M32XWd) (anime head shape in anime style) ·
+  [MscSzf](https://www.shadertoy.com/view/MscSzf) (irregular outline, maybe too much; good shading, fast, *Orbitals*-like) ·
+  [4slSWf](https://www.shadertoy.com/view/4slSWf) (turning *Futurama*-like character; modelling or lighting?) ·
+  [MsB3W1](https://www.shadertoy.com/view/MsB3W1) (raymarched edge detection, very clean edges) ·
+  [toon-rp](https://github.com/Delt06/toon-rp) (*Orbitals*-like, has soft shadows) ·
+  [StarRailNPRShader](https://github.com/stalomeow/StarRailNPRShader), [ToonShadingCollection](https://github.com/TechMiZ/ToonShadingCollection/tree/main), [Blender-StellarToon](https://github.com/festivities/Blender-StellarToon) (advanced anime) ·
+  [unity-isometric-pixel-pipeline](https://github.com/bababuyyy/unity-isometric-pixel-pipeline) (pixel-art leaning; grass and passing clouds) ·
+  [mnmxmx/toon-shading](https://github.com/mnmxmx/toon-shading) (very *Orbitals*).
 
 ### Painterly & Illustrative 3D→2D
 - [Blender Deep Paint (Gaku Tada)](https://gakutada.com/dp-en/) — [children's book case](https://www.creativebloq.com/art/animation/this-blender-deep-paint-artist-makes-3d-look-like-a-childrens-book-brought-to-life); Grease Pencil + custom brush layers (adapt to 0-UV shader in runtime).
