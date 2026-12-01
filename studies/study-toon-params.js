@@ -4,9 +4,11 @@ import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, startSpell } from './study-toon-motion.js';
 import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
+import { SH_SIZE_DEFAULT } from './npr-shadows.js';
 
 // Shadow variants kept as options (first value = default); the dock buttons and the URL share these.
-export const SHADOW_PARAMS = { selfsh: ['1', '0'], shedge: ['hard', 'aa', 'soft'] };
+export const SHADOW_PARAMS = { selfsh: ['1', '0'], shedge: ['hard', 'aa', 'soft', 'ch', 'pcss'] };
+export const SHSIZE = { min: 0.1, max: 2.0 }; // shsize: light size in m for shedge=ch|pcss (default: SH_SIZE_DEFAULT of npr-shadows.js)
 
 export function createToonState() {
   const p = PALETTES.orbitals;
@@ -16,7 +18,7 @@ export function createToonState() {
     aa: 'ss15c', rscale: '1', rsup: 'linear', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
-    selfsh: '1', shedge: 'hard', yawshift: YAW_SHIFT_ON, yawtop: 0
+    selfsh: '1', shedge: 'hard', shsize: SH_SIZE_DEFAULT, yawshift: YAW_SHIFT_ON, yawtop: 0
   };
 }
 
@@ -41,6 +43,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   if (has('term')) state.termOn = qs.get('term') === '1';
   if (has('particles')) { state.particlesOn = qs.get('particles') === '1'; particles.setVisible(state.particlesOn); }
   for (const [key, values] of Object.entries(SHADOW_PARAMS)) if (values.includes(qs.get(key))) state[key] = qs.get(key);
+  if (has('shsize')) state.shsize = clamp(Number(qs.get('shsize')), SHSIZE.min, SHSIZE.max);
   state.aa = parseAa(qs.get('aa')) ?? state.aa;
   for (const key of ['rscale', 'rsup']) if (AA_PARAMS[key].includes(qs.get(key))) state[key] = qs.get(key);
   if (qs.get('vfx')) state.vfxMode = qs.get('vfx');

@@ -2,8 +2,9 @@
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
-import { SHADOW_PARAMS } from './study-toon-params.js';
+import { SHADOW_PARAMS, SHSIZE } from './study-toon-params.js';
 import { AA_PARAMS } from './npr-aa.js';
+import { clampZoom } from './npr-viewport.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
@@ -71,6 +72,9 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
 
     // Shadow variant buttons: active = current value.
     for (const key of Object.keys(SHADOW_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
+    $('#shsizeRow').style.display = state.shedge === 'ch' || state.shedge === 'pcss' ? '' : 'none'; // light size only matters there
+    $('#shsizeSlider').value = String(Math.round(state.shsize * 100));
+    $('#shsizeLbl').textContent = state.shsize.toFixed(2) + ' m';
   }
 
   function applyPreset(key, preserveTweaks = false) {
@@ -102,7 +106,9 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   // Button/slider wiring: `on(id, fn)` runs fn then refreshes labels.
   const on = (id, fn, dirty = false) => { $(id).onclick = () => { fn(); if (dirty) markShadowDirty(); updateLabels(); }; };
   const flip = key => () => { state[key] = !state[key]; };
-  const slider = (id, key, lo, hi, scale) => { $(id).oninput = e => { state[key] = clamp(Number(e.target.value) / scale, lo, hi); updateLabels(); }; };
+  const slider = (id, key, lo, hi, scale, dirty = false) => {
+    $(id).oninput = e => { state[key] = clamp(Number(e.target.value) / scale, lo, hi); if (dirty) markShadowDirty(); updateLabels(); };
+  };
 
   groups.preset.forEach(b => { b.onclick = () => applyPreset(b.dataset.preset); });
   groups.actor.forEach(b => {
@@ -132,6 +138,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
   slider('#tintSlider', 'tintStrength', 0, 1, 100);
   slider('#proxySlider', 'proxyStrength', 0, 1, 100);
+  slider('#shsizeSlider', 'shsize', SHSIZE.min, SHSIZE.max, 100, true); // the ground bake depends on it
 
   on('#normalMapBtn', flip('normalMapOn'));
   for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });
@@ -160,6 +167,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     const mobile = stageWrap.classList.toggle('phone-frame');
     $('#phoneBtn').classList.toggle('active-toggle', mobile);
     $('#phoneBtn').textContent = mobile ? 'Tela PC' : 'Celular 390px';
+    state.zoom = clampZoom(state.zoom, stageWrap); // the phone frame has a higher minimum zoom
+    updateLabels();
   };
   $('#exportBtn').onclick = async () => {
     const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aa} yaw=${state.yawshift}/${state.yawtop} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${Object.keys(SHADOW_PARAMS).map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;

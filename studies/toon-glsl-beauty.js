@@ -1,6 +1,7 @@
 // GLSL for the Study #2 beauty pass, part 2: fragment main (albedo, normals, water, cel shading) joined into BEAUTY_FRAG.
 import { BEAUTY_FRAG_DECLS, BEAUTY_FRAG_POINT } from './toon-glsl-beauty-lib.js';
 import { SHADOW_FRAG } from './toon-glsl-shadows.js';
+import { GROUND_LOOKUP } from './toon-glsl-ground.js';
 import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
 
 const BEAUTY_FRAG_SURFACE = `  void main() {
@@ -144,4 +145,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

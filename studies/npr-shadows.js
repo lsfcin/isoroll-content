@@ -3,11 +3,13 @@ import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { actorBounds } from './npr-shadow-proxies.js';
+import { createGroundShadow, GROUND_SIZE } from './npr-ground-shadow.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
 const LAYER_ACTOR = 1;
-const EDGE_MODES = { hard: 0, aa: 1, soft: 2 }; // shedge URL param -> uShEdge
+const EDGE_MODES = { hard: 0, aa: 1, soft: 2, ch: 3, pcss: 4 }; // shedge URL param -> uShEdge
+export const SH_SIZE_DEFAULT = 0.8; // light size in m (shsize), picked by eye: a boot stays crisp, a head shadow is 2-3x softer than soft
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
 // Depth bias in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
 const BIAS_M = { sun: 0.064, dynScenery: 0.008, dynActor: 0.02, ptDynScenery: 0.01, ptDynActor: 0.04 };
@@ -36,13 +38,15 @@ function drawTo(renderer, rt, scene, cam) {
   renderer.render(scene, cam);
 }
 
-// A square sun shadow map plus the uniform slots (texture, view-projection, texel) the beauty shader reads.
+// A square sun shadow map plus the uniform slots (texture, view-projection, texel, geometry) the beauty shader reads.
+// geo = (depth range in m, 0, uv per metre, 0): how PCSS_CHAIN turns depth and distance into metres for an orthographic map.
 function createMap(size, slots) {
   const map = {
     size, rt: makeRT(size),
     bind() { slots.tex.value = map.rt.texture; slots.texel.value.set(1 / map.size, 1 / map.size); },
     sync(cam) {
       slots.vp.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+      slots.geo.value.set(cam.far - cam.near, 0, 1 / (cam.right - cam.left), 0);
     },
     resize(n) { if (n !== map.size) { map.size = n; map.rt.dispose(); map.rt = makeRT(n); map.bind(); } }
   };
@@ -76,6 +80,12 @@ function fitDynamicCamera(cam, sunCam, box, size) {
 // A world-unit depth bias as the normalised depth of an orthographic map (its depth is linear between near and far).
 const orthoBias = (cam, metres) => metres / (cam.far - cam.near);
 
+// ms for a perspective map (PCSS_CHAIN): metres = x / (y - depth), a metre spans 1 / (w * distance) of uv; x is also the normalised depth per metre x / distance^2.
+function setBrazierMapGeometry(ms, cam) {
+  const span = cam.far - cam.near;
+  ms.set(cam.far * cam.near / span, cam.far / span, 0, 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
+}
+
 // Swaps the depth material (mats.forMesh) onto casters under swapRoots, runs draw(), then restores everything.
 function withDepthSwap(swapRoots, mats, draw) {
   const hidden = [], swapped = [];
@@ -95,22 +105,25 @@ export function createShadows(renderer) {
     tShadow: { value: null }, tDynShadow: { value: null },
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
+    uSunMap: { value: new THREE.Vector4() }, uDynMap: { value: new THREE.Vector4() }, uPtMap: { value: new THREE.Vector4() },
+    uShSize: { value: SH_SIZE_DEFAULT }, tGround: { value: null }, uGroundOn: { value: 0 },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
     uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
-    uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
-    uPtDepthK: { value: 0 } // far * near / (far - near) of the brazier cameras: normalised depth per metre is K / distance^2
+    uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) } // metres, brazier actor maps (scenery, actor)
   };
-  const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel });
-  const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel });
+  const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel, geo: u.uSunMap });
+  const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel, geo: u.uDynMap });
   const dynCam = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 1, 30);
   const ptRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
   const ptDynRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
   u.tPtDyn0.value = ptDynRTs[0].texture;
   u.tPtDyn1.value = ptDynRTs[1].texture;
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
-  u.uPtDepthK.value = ptCams[0].far * ptCams[0].near / (ptCams[0].far - ptCams[0].near);
+  setBrazierMapGeometry(u.uPtMap.value, ptCams[0]);
   const mats = depthMaterials(THREE.BackSide);
+  const groundMats = depthMaterials(THREE.FrontSide); // the ground bake sees the surfaces seen from above
+  const ground = createGroundShadow(renderer, u, makeRT(GROUND_SIZE));
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
 
@@ -165,14 +178,17 @@ export function createShadows(renderer) {
       u.uPtDyn.value = opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
+      u.uShSize.value = opts.shsize ?? SH_SIZE_DEFAULT;
       if (opts.shadowDirty !== false) renderStatic(scene, sunCam, opts, mats);
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.sun);
+      const drawTop = (cam, rt) => withDepthSwap([scene], groundMats, () => drawTo(renderer, rt, scene, cam));
+      u.uGroundOn.value = ground.update(opts.shedge === 'ch', opts.shadowDirty !== false, drawTop);
       renderDynamic(scene, sunCam, roots, mats, opts);
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {
-      sun.rt.dispose(); dyn.rt.dispose();
+      sun.rt.dispose(); dyn.rt.dispose(); ground.dispose(); groundMats.dispose();
       for (const rt of [...ptRTs, ...ptDynRTs]) rt.dispose();
       mats.dispose();
     }

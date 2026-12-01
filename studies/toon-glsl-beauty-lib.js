@@ -54,7 +54,7 @@ export const BEAUTY_VERT = `
   }
 `;
 
-// BEAUTY_FRAG is these chunks concatenated in order (see toon-glsl-beauty.js, sun sampling in toon-glsl-shadows.js); each cut falls on a line boundary
+// BEAUTY_FRAG is these chunks concatenated in order (see toon-glsl-beauty.js, sun sampling in toon-glsl-shadows.js, the ground bake lookup in toon-glsl-ground.js); each cut falls on a line boundary
 export const BEAUTY_FRAG_DECLS = `
   precision highp float;
   uniform sampler2D tPtShadow0;
