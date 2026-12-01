@@ -1,5 +1,6 @@
 // Study #2 motion: patrol, input walking, spell timing and yaw/pitch smoothing (frozen-mode aware).
 import { isWaterAt, isWalkableAt } from './toon-terrain.js';
+import { PITCH_OBLIQUE, easeToward, easePitch } from './npr-viewport.js';
 
 export const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 export const PATROL = [[0.0, 0.85], [1.35, 0.25], [1.10, -1.65], [0.0, -1.85], [-1.10, -1.65], [-1.35, 1.05], [0.0, 1.65]];
@@ -12,7 +13,7 @@ export function createSim(freeze) {
   return {
     freeze, holdFire: false,
     x: PATROL[0][0], z: PATROL[0][1], heading: Math.PI * 0.22, wp: 0, targetX: null, targetZ: null,
-    yaw: Math.PI / 4, targetYaw: Math.PI / 4, pitch: Math.atan(0.5),
+    yaw: Math.PI / 4, targetYaw: Math.PI / 4, pitch: PITCH_OBLIQUE,
     simTime: freeze ?? 0, actorTime: freeze ?? 0, gait: 0, weight: 0,
     spellActive: false, spellAge: 0, spellTimer: 2.6,
     shiftDeg: 0
@@ -98,6 +99,6 @@ export function stepSim(sim, state, dt, readInput, hitstop, onSpell) {
     else if (sim.spellAge >= 0.85) sim.spellAge = 0.18;
   }
   syncYawShift(sim, state);
-  sim.yaw += angleDelta(sim.yaw, sim.targetYaw) * (1 - Math.exp(-14 * dt));
-  sim.pitch += ((state.overhead ? 1.48 : Math.atan(0.5)) - sim.pitch) * (1 - Math.exp(-12 * dt));
+  sim.yaw = easeToward(sim.yaw, sim.yaw + angleDelta(sim.yaw, sim.targetYaw), dt);
+  sim.pitch = easePitch(sim.pitch, state.overhead, dt);
 }

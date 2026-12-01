@@ -8,7 +8,7 @@ import { groundHeightAt, isWalkableAt, LIGHT_POSITIONS } from './toon-terrain.js
 import { createToonActors } from './study-toon-actors.js';
 import { createToonVfx } from './toon-vfx.js';
 import { createTelemetry, parseFreeze, parseProf } from './npr-telemetry.js';
-import { createSizeSync, createGroundPicker } from './npr-viewport.js';
+import { createSizeSync, createGroundPicker, clampZoom } from './npr-viewport.js';
 import { createStageMats } from './study-toon-materials.js';
 import { createSim, startSpell, stepSim, clamp } from './study-toon-motion.js';
 import { createToonUi } from './study-toon-ui.js';
@@ -61,7 +61,7 @@ const input = controls({
   canvas,
   turn: d => { sim.targetYaw += d * Math.PI / 4; ui.updateLabels(); },
   top: () => { state.overhead = !state.overhead; ui.updateLabels(); return state.overhead; },
-  zoom: d => { state.zoom = clamp(state.zoom * d, 0.55, 2.0); ui.updateLabels(); },
+  zoom: d => { state.zoom = clampZoom(state.zoom * d, stageWrap); ui.updateLabels(); },
   walk: (sx, sy) => {
     const hit = pickGround(sx, sy);
     if (!hit || !isWalkableAt(hit.x, hit.z)) return;
@@ -74,7 +74,7 @@ const input = controls({
 
 applyQueryParams(new URLSearchParams(location.search), { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell });
 
-const syncSize = createSizeSync({ camera, renderer, pipeline, state, onResize: markShadowDirty });
+const syncSize = createSizeSync({ camera, renderer, pipeline, state, getPitch: () => sim.pitch, onResize: markShadowDirty });
 
 let prevMs = performance.now();
 let prevJuice = { hitFlash: 0, hitstopActive: false, shakeX: 0, shakeY: 0, recoil: 0 };

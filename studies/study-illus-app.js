@@ -5,7 +5,7 @@ import { createIllustrativePipeline, PALETTES } from './study-illus-shaders.js';
 import { buildIllustrativeScene, groundHeightAt, isWaterAt, isWalkableAt } from './study-illus-scene.js';
 import { createIllustrativeActors, createGraphicVfx } from './study-illus-actors.js';
 import { createTelemetry, parseFreeze, FROZEN_SPELL_AGE } from './npr-telemetry.js';
-import { createSizeSync, createGroundPicker } from './npr-viewport.js';
+import { createSizeSync, createGroundPicker, clampZoom, easeToward, easePitch } from './npr-viewport.js';
 
 const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 const PATROL = [[0.0, 0.6], [1.9, 0.1], [1.3, -1.9], [0.0, -2.1], [-1.2, -1.8], [-1.9, 1.1], [0.0, 1.8]];
@@ -63,7 +63,7 @@ const input = controls({
   canvas,
   turn: d => { targetYaw += d * Math.PI / 4; updateLabels(); },
   top: () => { state.overhead = !state.overhead; updateLabels(); return state.overhead; },
-  zoom: d => { state.zoom = clamp(state.zoom * d, 0.55, 2.0); updateLabels(); },
+  zoom: d => { state.zoom = clampZoom(state.zoom * d, stageWrap); updateLabels(); },
   walk: (sx, sy) => {
     const hit = pickGround(sx, sy);
     if (!hit || !isWalkableAt(hit.x, hit.z)) return;
@@ -138,7 +138,7 @@ window.addEventListener('keydown', e => {
   if (!e.repeat && e.code === 'KeyF') triggerSpell();
 });
 
-const syncSize = createSizeSync({ camera, renderer, pipeline, state });
+const syncSize = createSizeSync({ camera, renderer, pipeline, state, getPitch: () => pitch });
 
 applyPalette('sable');
 updateLabels();
@@ -195,8 +195,8 @@ function tick(nowMs) {
     if (spellAge >= 0.85) spellActive = false;
   }
 
-  yaw += angleDelta(yaw, targetYaw) * (1 - Math.exp(-14 * dt));
-  pitch += ((state.overhead ? 1.48 : Math.atan(0.5)) - pitch) * (1 - Math.exp(-12 * dt));
+  yaw = easeToward(yaw, yaw + angleDelta(yaw, targetYaw), dt);
+  pitch = easePitch(pitch, state.overhead, dt);
   const rect = canvas.getBoundingClientRect();
   const w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
   syncSize(w, h);
