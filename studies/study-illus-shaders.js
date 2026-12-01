@@ -20,6 +20,10 @@ export function createIllustrativePipeline(renderer) {
     uWaterColor: { value: new THREE.Color(PALETTES.sable.water) },
     uWaterFoam: { value: new THREE.Color(PALETTES.sable.waterFoam) },
     uBandMode: { value: 2.0 },
+    uLightSoft: { value: 0.0 },
+    uBandSoft: { value: 0.22 },
+    uShadowSoft: { value: 0.0 },
+    uShadowRadius: { value: 6.0 },
     uHatchOn: { value: 1.0 },
     uScreenW: { value: 1280.0 },
     uTime: { value: 0.0 }
@@ -116,6 +120,10 @@ export function createIllustrativePipeline(renderer) {
   function render(scene, camera, sunCam, opts) {
     shared.uBandMode.value = opts.bands;
     shared.uHatchOn.value = opts.hatch ? 1.0 : 0.0;
+    shared.uLightSoft.value = opts.lightSoft ? 1.0 : 0.0;
+    shared.uBandSoft.value = opts.bandSoft;
+    shared.uShadowSoft.value = opts.shadowSoft ? 1.0 : 0.0;
+    shared.uShadowRadius.value = opts.shadowRadius;
     shared.uTime.value = opts.time;
     shared.uLightVP.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse);
     compUniforms.uLineScale.value = opts.lineScale;

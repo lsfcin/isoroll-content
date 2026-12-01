@@ -41,6 +41,10 @@ const state = {
   lineScale: 1.0,
   pureBlack: true,
   hatch: true,
+  lightSoft: qs.get('lightsoft') === '1',
+  shadowSoft: qs.get('shsoft') === '1',
+  bandSoft: clamp(Number(qs.get('bandsoft') ?? 0.22), 0.05, 0.5),
+  shadowRadius: clamp(Number(qs.get('shrad') ?? 6), 1, 16),
   cadence12: true,
   showGuardian: true,
   autoPatrol: FZ === null,
@@ -92,9 +96,13 @@ function applyPalette(key) {
 
 function setLineScale(v) {
   state.lineScale = clamp(Number(v), 0.8, 3.0);
-  $('#lineSlider').value = state.lineScale.toFixed(1);
-  $('#lineLbl').textContent = state.lineScale.toFixed(1) + ' px';
-  lineBtns.forEach(b => b.classList.toggle('active-toggle', Math.abs(Number(b.dataset.line) - state.lineScale) < 0.06));
+  updateLabels();
+}
+
+// A toggle button: active class from `on`, caption from `text` when given.
+function setToggle(sel, on, text) {
+  $(sel).classList.toggle('active-toggle', on);
+  if (text) $(sel).textContent = text;
 }
 
 function updateLabels() {
@@ -102,13 +110,18 @@ function updateLabels() {
   $('#bearingPill').textContent = state.overhead ? 'TOP' : BEARINGS[idx];
   $('#zoomPill').textContent = state.zoom.toFixed(2) + '×';
   $('#autoBtn').textContent = state.autoPatrol ? 'Pausar rota' : 'Retomar rota';
-  $('#guardianBtn').classList.toggle('active-toggle', state.showGuardian);
-  $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
-  $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
-  $('#hatchBtn').textContent = state.hatch ? 'Hachura: ON' : 'Hachura: OFF';
-  $('#hatchBtn').classList.toggle('active-toggle', state.hatch);
-  $('#inkToneBtn').textContent = state.pureBlack ? 'Tinta: Preta' : 'Tinta: Paleta';
-  $('#inkToneBtn').classList.toggle('active-toggle', state.pureBlack);
+  setToggle('#guardianBtn', state.showGuardian);
+  setToggle('#cadenceBtn', state.cadence12, state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps');
+  setToggle('#hatchBtn', state.hatch, state.hatch ? 'Hachura: ON' : 'Hachura: OFF');
+  setToggle('#inkToneBtn', state.pureBlack, state.pureBlack ? 'Tinta: Preta' : 'Tinta: Paleta');
+  setToggle('#lightSoftBtn', state.lightSoft, state.lightSoft ? 'Luz: suave' : 'Luz: dura');
+  setToggle('#shadowSoftBtn', state.shadowSoft, state.shadowSoft ? 'Sombra: suave' : 'Sombra: dura');
+  $('#bandSoftSlider').value = state.bandSoft;
+  $('#bandSoftLbl').textContent = state.bandSoft.toFixed(2);
+  $('#shadowRadiusSlider').value = state.shadowRadius;
+  $('#shadowRadiusLbl').textContent = state.shadowRadius + ' tx';
+  $('#lineSlider').value = state.lineScale.toFixed(1);
+  $('#lineLbl').textContent = state.lineScale.toFixed(1) + ' px';
   bandBtns.forEach(b => b.classList.toggle('active-toggle', Number(b.dataset.bands) === state.bands));
   lineBtns.forEach(b => b.classList.toggle('active-toggle', Math.abs(Number(b.dataset.line) - state.lineScale) < 0.06));
 }
@@ -119,6 +132,10 @@ lineBtns.forEach(b => { b.onclick = () => setLineScale(b.dataset.line); });
 $('#lineSlider').oninput = e => setLineScale(e.target.value);
 $('#inkToneBtn').onclick = () => { state.pureBlack = !state.pureBlack; updateLabels(); };
 $('#hatchBtn').onclick = () => { state.hatch = !state.hatch; updateLabels(); };
+$('#lightSoftBtn').onclick = () => { state.lightSoft = !state.lightSoft; updateLabels(); };
+$('#shadowSoftBtn').onclick = () => { state.shadowSoft = !state.shadowSoft; updateLabels(); };
+$('#bandSoftSlider').oninput = e => { state.bandSoft = Number(e.target.value); updateLabels(); };
+$('#shadowRadiusSlider').oninput = e => { state.shadowRadius = Number(e.target.value); updateLabels(); };
 $('#cadenceBtn').onclick = () => { state.cadence12 = !state.cadence12; updateLabels(); };
 $('#guardianBtn').onclick = () => { state.showGuardian = !state.showGuardian; actors.setGuardianVisible(state.showGuardian); updateLabels(); };
 $('#autoBtn').onclick = () => { state.autoPatrol = !state.autoPatrol; if (state.autoPatrol) targetX = targetZ = null; updateLabels(); };
@@ -131,7 +148,7 @@ $('#phoneBtn').onclick = () => {
   $('#phoneBtn').textContent = mobile ? 'Tela PC' : 'Celular 390px';
 };
 $('#exportBtn').onclick = async () => {
-  const msg = `Study #1 Ilustrativo | palette=${state.palette} bands=${state.bands} line=${state.lineScale.toFixed(1)}px ink=${state.pureBlack ? 'black' : 'palette'} hatch=${state.hatch} cadence=${state.cadence12 ? '12fps' : '60fps'} | ${$('#telemetry').textContent}`;
+  const msg = `Study #1 Ilustrativo | palette=${state.palette} bands=${state.bands} line=${state.lineScale.toFixed(1)}px ink=${state.pureBlack ? 'black' : 'palette'} hatch=${state.hatch} light=${state.lightSoft ? 'soft' : 'hard'} shadow=${state.shadowSoft ? 'soft' : 'hard'} cadence=${state.cadence12 ? '12fps' : '60fps'} | ${$('#telemetry').textContent}`;
   try { await navigator.clipboard.writeText(msg); $('#exportBtn').textContent = 'Copiado!'; setTimeout(() => { $('#exportBtn').textContent = 'Copiar veredito'; }, 1400); }
   catch { prompt('Copiar telemetria:', msg); }
 };
@@ -216,13 +233,7 @@ function tick(nowMs) {
   diorama.update(tStep);
   vfx.update(spellActive, vfxP, x, y, z, heading);
 
-  pipeline.render(scene, camera, sunCam, {
-    bands: state.bands,
-    hatch: state.hatch,
-    lineScale: state.lineScale,
-    pureBlack: state.pureBlack,
-    time: simTime
-  });
+  pipeline.render(scene, camera, sunCam, { ...state, time: simTime }); // the pipeline reads bands, hatch, lineScale, pureBlack and the four soft-light/shadow fields
 
   tele.endFrame(nowMs, rawDeltaMs);
 }
