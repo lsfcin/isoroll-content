@@ -8,11 +8,11 @@ Its character builder chooses a coded model by player index. Its lightweight ren
 
 ## `studies/` entered git over the size cap (`--no-verify`, Lucas OK 2026-11-30)
 
-Still over: `study-illus-shaders.js` (490), `tools/build_toon_assets.py` (871), `tools/generate_floor_textures.py` (336); a commit that stages one is refused. Study #2 toon went under the cap 2026-11-30 (`a1e1e45`); `[studies-npr-core]` (4) cuts the rest. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]
+Still over: `study-illus-shaders.js` (490), `tools/build_toon_assets.py` (871), `tools/generate_floor_textures.py` (336); a commit that stages one is refused. Study #2 toon went under the cap 2026-11-30 (`a1e1e45`); `[studies-npr-core]` (5) cuts the rest. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]
 
 ## Study #2 AA blurs ink and texture (measured 2026-11-30)
 
-With `aa=1` (the default) the ~1 px ink outline nearly vanishes and floor texture and faces go soft, worst zoomed out (frieren s1, zoom 0.55 and 1.0, `aa=0` vs `aa=1`). Cause: the final FXAA pass runs on the composite after ink is drawn and its contrast threshold catches every 1 px line. MSAA covers only geometry edges, the edge G-buffer is not multisampled, and cel band/shadow edges were only smoothed by FXAA. Variants to test: `[studies-npr-core]` (2). [src: agent 2026-11-30]
+With `aa=1` (the default) the ~1 px ink outline nearly vanishes and floor texture and faces go soft, worst zoomed out (frieren s1, zoom 0.55 and 1.0, `aa=0` vs `aa=1`). Cause: the final FXAA pass runs on the composite after ink is drawn and its contrast threshold catches every 1 px line. MSAA covers only geometry edges, the edge G-buffer is not multisampled, and cel band/shadow edges were only smoothed by FXAA. Lucas confirmed 2026-11-30; finalists `aa=analytic` and `aa=ss15`: `[studies-npr-core]` (3). [src: agent 2026-11-30]
 
 ## Sawtooth shadow on grazing surfaces (Lucas, 2026-11-30)
 
