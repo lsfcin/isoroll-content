@@ -7,7 +7,7 @@ import { createAmbientParticles } from './toon-particles.js';
 import { groundHeightAt, isWalkableAt, LIGHT_POSITIONS } from './toon-terrain.js';
 import { createToonActors } from './study-toon-actors.js';
 import { createToonVfx } from './toon-vfx.js';
-import { createTelemetry, parseFreeze } from './npr-telemetry.js';
+import { createTelemetry, parseFreeze, parseProf } from './npr-telemetry.js';
 import { createSizeSync, createGroundPicker } from './npr-viewport.js';
 import { createStageMats } from './study-toon-materials.js';
 import { createSim, startSpell, stepSim, clamp } from './study-toon-motion.js';
@@ -21,7 +21,7 @@ renderer.setClearColor(0x000000, 0);
 const FZ = parseFreeze(location.search);
 let glbLoaded = 0;
 const tele = createTelemetry({
-  renderer, el: document.querySelector('#telemetry'), freeze: FZ, gate: () => glbLoaded >= 4,
+  renderer, el: document.querySelector('#telemetry'), freeze: FZ, prof: parseProf(location.search), gate: () => glbLoaded >= 4,
   extra: () => ({ shadowDraws: pipeline.getShadowDraws() })
 });
 
@@ -122,6 +122,7 @@ function tick(nowMs) {
     localLightsOn: state.localLightsOn && !(state.preset === 'frieren' && state.stageMode === 's1'),
     normalOn: state.normalMapOn,
     time: simTime,
+    timePass: tele.timePass,
     shadowDirty: state.shmode === 'split' ? shadowDirty : shadowDirty || actorMoved || FZ !== null,
     actorRoots: actors.getRoots(),
     groundAt: groundHeightAt,

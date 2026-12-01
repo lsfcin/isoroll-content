@@ -18,7 +18,16 @@ export function createShadows(renderer: any): {
         uDynTexel: {
             value: THREE.Vector2;
         };
+        tPtDyn0: {
+            value: null;
+        };
+        tPtDyn1: {
+            value: null;
+        };
         uShDyn: {
+            value: number;
+        };
+        uPtDyn: {
             value: number;
         };
         uShSelf: {
@@ -26,11 +35,13 @@ export function createShadows(renderer: any): {
         };
     };
     ptRTs: THREE.WebGLRenderTarget[];
+    ptDynRTs: THREE.WebGLRenderTarget[];
     ptCams: THREE.PerspectiveCamera[];
     draws: number;
     resize: (cssW: any) => void;
-    render(scene: any, sunCam: any, opts: any, shadowTint: any): void;
+    render(scene: any, sunCam: any, opts: any): void;
     dispose(): void;
 };
 export const PT_SHADOW_SIZE: 512;
+export const PT_LIGHT_RADIUS: 3.2;
 import * as THREE from './vendor/index.js';

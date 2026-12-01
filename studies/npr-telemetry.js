@@ -7,10 +7,12 @@ const READY_FRAMES = 10;
 export const FROZEN_SPELL_AGE = 0.5;
 
 const mean = a => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
-const p95Of = a => {
-  const s = [...a].sort((p, q) => p - q);
-  return s[Math.floor(s.length * 0.95)] || 0;
+const quantile = (a, q) => {
+  const s = [...a].sort((p, r) => p - r);
+  return s[Math.floor(s.length * q)] || 0;
 };
+const p95Of = a => quantile(a, 0.95);
+const p50Of = a => quantile(a, 0.5);
 
 // Seconds from `?freeze=<s>` or null when the page runs live.
 export function parseFreeze(search) {
@@ -20,19 +22,22 @@ export function parseFreeze(search) {
   return Number.isFinite(n) ? Math.max(0, n) : null;
 }
 
-// GPU timer over TIME_ELAPSED_EXT: begin/end around the whole frame, results polled async.
-function createGpuTimer(gl) {
+// Named GPU timers over TIME_ELAPSED_EXT: queries cannot nest, so begin(name)/end() pairs run one after another; results polled async.
+export function createGpuTimer(gl, maxPending = 4) {
   const ext = gl.getExtension?.('EXT_disjoint_timer_query_webgl2') ?? null;
   const pending = [];
-  const samples = [];
+  const samples = new Map();
   let active = null;
+  const list = name => {
+    if (!samples.has(name)) samples.set(name, []);
+    return samples.get(name);
+  };
   return {
     supported: Boolean(ext),
-    samples,
-    begin() {
-      if (!ext || active || pending.length >= 4) return;
-      active = gl.createQuery();
-      gl.beginQuery(ext.TIME_ELAPSED_EXT, active);
+    begin(name = 'frame') {
+      if (!ext || active || pending.length >= maxPending) return;
+      active = { name, query: gl.createQuery() };
+      gl.beginQuery(ext.TIME_ELAPSED_EXT, active.query);
     },
     end() {
       if (!active) return;
@@ -41,25 +46,33 @@ function createGpuTimer(gl) {
       active = null;
     },
     poll() {
-      while (pending.length && gl.getQueryParameter(pending[0], gl.QUERY_RESULT_AVAILABLE)) {
-        const q = pending.shift();
-        if (gl.getParameter(ext.GPU_DISJOINT_EXT)) samples.length = 0;
+      while (pending.length && gl.getQueryParameter(pending[0].query, gl.QUERY_RESULT_AVAILABLE)) {
+        const { name, query } = pending.shift();
+        if (gl.getParameter(ext.GPU_DISJOINT_EXT)) samples.clear();
         else {
-          samples.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
-          if (samples.length > GPU_WINDOW) samples.shift();
+          const s = list(name);
+          s.push(gl.getQueryParameter(query, gl.QUERY_RESULT) / 1e6);
+          if (s.length > GPU_WINDOW) s.shift();
         }
-        gl.deleteQuery(q);
+        gl.deleteQuery(query);
       }
-    }
+    },
+    samples: name => samples.get(name) ?? [],
+    means: () => Object.fromEntries([...samples].map(([n, s]) => [n, mean(s)]))
   };
 }
 
-// opts: { renderer, el, freeze (seconds|null), gate (() => boolean, extra readiness), extra (() => object merged into __studyStats) }.
+// `?prof=1`: time each render pass on its own instead of the whole frame.
+export function parseProf(search) {
+  return new URLSearchParams(search).get('prof') === '1';
+}
+
+// opts: { renderer, el, freeze (seconds|null), prof (bool, per-pass GPU timing), gate (() => boolean, extra readiness), extra (() => object merged into __studyStats) }.
 // Call beginFrame() first in the frame and endFrame(nowMs, rawDeltaMs, countFps) last.
-export function createTelemetry({ renderer, el, freeze = null, gate = () => true, extra = () => ({}) }) {
+export function createTelemetry({ renderer, el, freeze = null, prof = false, gate = () => true, extra = () => ({}) }) {
   renderer.info.autoReset = false;
-  el.title = 'fps/p95: intervalo entre frames (vsync) · gpu: EXT_disjoint_timer_query, frame inteiro · draws/tris: frame inteiro';
-  const gpu = createGpuTimer(renderer.getContext());
+  el.title = 'fps/p95: intervalo entre frames (vsync) · gpu: EXT_disjoint_timer_query, frame inteiro (prof=1: soma dos passes) · draws/tris: frame inteiro';
+  const gpu = createGpuTimer(renderer.getContext(), prof ? 64 : 4);
   const frameTimes = [];
   const drawHist = [];
   const triHist = [];
@@ -75,21 +88,32 @@ export function createTelemetry({ renderer, el, freeze = null, gate = () => true
     const avg = mean(frameTimes);
     const fps = Math.round(1000 / Math.max(1, avg));
     const p95 = p95Of(frameTimes);
-    const gpuMs = gpu.samples.length ? mean(gpu.samples) : null;
+    const passes = prof ? gpu.means() : {};
+    const passSum = Object.values(passes).reduce((t, v) => t + v, 0);
+    const frameSamples = gpu.samples('frame');
+    const hasGpu = prof ? passSum > 0 : frameSamples.length > 0;
+    const gpuMs = !hasGpu ? null : prof ? passSum : mean(frameSamples);
     const draws = freeze !== null ? drawHist[drawHist.length - 1] : Math.round(mean(drawHist));
     const tris = freeze !== null ? triHist[triHist.length - 1] : Math.round(mean(triHist));
     const gpuTxt = gpuMs === null ? 'gpu n/a' : `gpu ${gpuMs.toFixed(1)}ms`;
     el.textContent = `${fps} fps · p95 ${p95.toFixed(1)}ms · ${gpuTxt} · ${draws} draws · ${(tris / 1000).toFixed(1)}k tris`;
-    window.__studyStats = { fps, p95, gpuMs, gpuP95: gpuMs === null ? null : p95Of(gpu.samples), draws, tris, ...extra() };
+    window.__studyStats = { fps, p95, gpuMs, gpuP95: gpuMs === null || prof ? null : p95Of(frameSamples), passes, p50: p50Of(frameTimes), draws, tris, ...extra() };
   }
 
   return {
+    // timePass(name, fn): runs fn inside its own GPU query when prof is on, else just runs it.
+    timePass: prof ? (name, fn) => {
+      gpu.begin(name);
+      const r = fn();
+      gpu.end();
+      return r;
+    } : (name, fn) => fn(),
     beginFrame() {
       renderer.info.reset();
-      gpu.begin();
+      if (!prof) gpu.begin();
     },
     endFrame(nowMs, rawDeltaMs, countFps = true) {
-      gpu.end();
+      if (!prof) gpu.end();
       gpu.poll();
       drawHist.push(renderer.info.render.calls);
       triHist.push(renderer.info.render.triangles);

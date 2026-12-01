@@ -34,7 +34,7 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
 }
 
 // Pass 3 & 4: Edge G-buffer + 1-pass Roberts Cross Edge Mask
-function renderEdgePass(rig, scene, camera) {
+function renderEdgePass(rig, scene, camera, timed) {
   const { renderer, targets } = rig;
   const hiddenEdge = [];
   const swappedEdge = [];
@@ -46,17 +46,21 @@ function renderEdgePass(rig, scene, camera) {
       o.material = rig.getEdgeMat(o);
     }
   });
-  renderer.setRenderTarget(targets.edge);
-  renderer.setClearColor(0x000000, 0);
-  renderer.clear();
-  renderer.render(scene, camera);
+  timed('edge', () => {
+    renderer.setRenderTarget(targets.edge);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(scene, camera);
+  });
   for (const [o, m] of swappedEdge) o.material = m;
   for (const o of hiddenEdge) o.visible = true;
 
-  renderer.setRenderTarget(targets.edgeMask);
-  renderer.setClearColor(0x000000, 0);
-  renderer.clear();
-  renderer.render(rig.maskScene, rig.orthoCam);
+  timed('mask', () => {
+    renderer.setRenderTarget(targets.edgeMask);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(rig.maskScene, rig.orthoCam);
+  });
 }
 
 export function renderFrame(rig, scene, camera, sunCam, opts) {
@@ -73,26 +77,31 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   });
 
   camera.layers.enable(1); // actors live on layer 1 so shadow cameras can include or skip them
-  rig.shadows.render(scene, sunCam, opts, rig.shared.uShadowTint);
+  const timed = opts.timePass ?? ((name, fn) => fn()); // GPU timing per pass, only with ?prof=1
+  timed('shadows', () => rig.shadows.render(scene, sunCam, opts));
 
   // Pass 2: Beauty Toon pass (with MSAA when enabled)
-  renderer.setRenderTarget(rig.targets.beauty);
-  renderer.setClearColor(0x000000, 0);
-  renderer.clear();
-  renderer.render(scene, camera);
+  timed('beauty', () => {
+    renderer.setRenderTarget(rig.targets.beauty);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(scene, camera);
+  });
   const sceneDraws = renderer.info.render.calls;
 
   const needEdgePass = modeCode === 0.0 || modeCode === 2.0 || (modeCode === 1.0 && opts.worldOutline > 0.015);
-  if (needEdgePass) renderEdgePass(rig, scene, camera);
+  if (needEdgePass) renderEdgePass(rig, scene, camera, timed);
 
-  renderBeautyAa(rig, aa); // preink: FXAA on the beauty only, before ink is composited
+  timed('preink', () => renderBeautyAa(rig, aa)); // preink: FXAA on the beauty only, before ink is composited
 
   // Pass 5: Composite + sub-pixel continuous outline -> compRT
-  renderer.setRenderTarget(rig.targets.comp);
-  renderer.clear();
-  renderer.render(rig.compScene, rig.orthoCam);
+  timed('comp', () => {
+    renderer.setRenderTarget(rig.targets.comp);
+    renderer.clear();
+    renderer.render(rig.compScene, rig.orthoCam);
+  });
 
   // Pass 6: FXAA, plain copy or ss15 resolve -> screen
-  renderFinal(rig, aa);
+  timed('final', () => renderFinal(rig, aa));
   return sceneDraws;
 }
