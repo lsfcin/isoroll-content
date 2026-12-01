@@ -124,4 +124,4 @@ export function createToonPipeline(renderer: any): {
     render: (scene: any, camera: any, sunCam: any, opts: any) => any;
     dispose: () => void;
 };
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';

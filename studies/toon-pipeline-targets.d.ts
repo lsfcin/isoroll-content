@@ -18,4 +18,4 @@ export function disposeTargets(targets: any): void;
 export function rebuildTargets(rig: any, pw: any, ph: any, samples: any): void;
 export function resizeRig(rig: any, cssW: any, cssH: any, dpr: any): void;
 export const PT_SHADOW_SIZE: 512;
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';

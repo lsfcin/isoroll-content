@@ -88,4 +88,4 @@ export function createPostPasses(targets: any, dummyTex: any, shared: any): {
     fxaaScene: THREE.Scene;
     fxaaMat: THREE.ShaderMaterial;
 };
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';

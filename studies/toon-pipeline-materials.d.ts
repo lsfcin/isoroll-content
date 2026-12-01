@@ -121,4 +121,4 @@ export function createEdgeMatCache(): {
 };
 export function createSurfaceMaterialFactory(shared: any, dummyTex: any): (opts?: {}) => THREE.ShaderMaterial;
 export function createHullMaterialFactory(shared: any): () => THREE.ShaderMaterial;
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/index.js';
