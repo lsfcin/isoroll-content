@@ -2,14 +2,16 @@
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
-import { SHADOW_PARAMS, SHSIZE, SHFADE } from './study-toon-params.js';
+import { SHADOW_PARAMS, FLOOR_PARAMS, SHSIZE, SHFADE } from './study-toon-params.js';
 import { AA_PARAMS } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
+import { floorVariantFromParams } from './study-toon-materials.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
 
-export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
+export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell, setFloorVariant }) {
+  let floorNow = floorVariantFromParams(new URLSearchParams(location.search)); // Frieren floor variant on show (the materials resolved the same URL)
   const dock = $('#dock');
   const refDialog = $('#refDialog');
   const refOverlay = $('#refOverlay');
@@ -75,8 +77,10 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#shsizeRow').style.display = state.shedge === 'ch' || state.shedge === 'pcss' ? '' : 'none'; // light size only matters there
     $('#shsizeSlider').value = String(Math.round(state.shsize * 100));
     $('#shsizeLbl').textContent = state.shsize.toFixed(2) + ' m';
-    for (const key of ['shfloor', 'shfadek']) {
-      $(`#${key}Row`).style.display = state.shfade === '1' ? '' : 'none'; // the fade sliders only matter with the fade on
+    $('#floorGroup').style.display = state.preset === 'frieren' ? '' : 'none'; // the floor options only exist in the Frieren materials
+    for (const key of Object.keys(FLOOR_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === floorNow[key]));
+    for (const key of ['shfloor', 'shfadek', 'sunfloor', 'sunfadek']) {
+      $(`#${key}Row`).style.display = state[key.startsWith('sun') ? 'sunfade' : 'shfade'] === '1' ? '' : 'none'; // the fade sliders only matter with the fade on
       $(`#${key}Slider`).value = String(Math.round(state[key] * 100));
       $(`#${key}Lbl`).textContent = state[key].toFixed(2);
     }
@@ -139,6 +143,11 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; markShadowDirty(); updateLabels(); }; });
   }
 
+  // The floor swaps its textures live (no reload); the static shadow maps are redrawn by the materials.
+  for (const key of Object.keys(FLOOR_PARAMS)) {
+    all(`[data-${key}]`).forEach(b => { b.onclick = () => { floorNow = setFloorVariant({ [key]: b.dataset[key] }); updateLabels(); }; });
+  }
+
   slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
   slider('#tintSlider', 'tintStrength', 0, 1, 100);
@@ -146,6 +155,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   slider('#shsizeSlider', 'shsize', SHSIZE.min, SHSIZE.max, 100, true); // the ground bake depends on it
   slider('#shfloorSlider', 'shfloor', SHFADE.min, SHFADE.max, 100);
   slider('#shfadekSlider', 'shfadek', SHFADE.min, SHFADE.max, 100);
+  slider('#sunfloorSlider', 'sunfloor', SHFADE.min, SHFADE.max, 100);
+  slider('#sunfadekSlider', 'sunfadek', SHFADE.min, SHFADE.max, 100);
 
   on('#normalMapBtn', flip('normalMapOn'));
   for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });

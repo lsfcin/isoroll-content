@@ -31,6 +31,9 @@ export function createToonState(): {
     shsize: 0.8;
     shfloor: 0.2;
     shfadek: 0.35;
+    sunfade: string;
+    sunfloor: 0.25;
+    sunfadek: 0.25;
     yawshift: 22.5;
     yawtop: number;
 };
@@ -48,6 +51,11 @@ export namespace SHADOW_PARAMS {
     let selfsh: string[];
     let shedge: string[];
     let shfade: string[];
+    let sunfade: string[];
+}
+export namespace FLOOR_PARAMS {
+    let floorbake: string[];
+    let grassnm: string[];
 }
 export namespace SHFADE {
     let min: number;

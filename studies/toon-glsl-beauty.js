@@ -72,24 +72,31 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
 
 `;
 
+// Cel bands of the beauty pass: the colour and lit amount of a surface whose light reads L (2 or 3 bands, uBands).
+const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShade) {
+    float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
+    if (uBands < 2.5) {
+      float lit = smoothstep(0.05 - fw, 0.05 + fw, L);
+      return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, lit), lit);
+    }
+    float b0 = smoothstep(-0.08 - fw, -0.08 + fw, L);
+    float b1 = smoothstep(0.38 - fw, 0.38 + fw, L);
+    return vec4(mix(baseAlb * shadowShade, mix(baseAlb * uMidTint, baseAlb * uLitTint, b1), b0), b0);
+  }
+
+`;
+
 const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float ndotl = dot(nShade, sun);
     float ndotlEff = mix(ndotl, max(ndotl, -0.05), uFaceLift * 0.45);
     float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
     float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
-
     vec3 shadowShade = mix(uShadowTint, uShadowTint * 0.42, uInkCrush);
-    vec3 col;
-    float lit;
-    if (uBands < 2.5) {
-      lit = smoothstep(0.05 - fw, 0.05 + fw, L);
-      col = mix(baseAlb * shadowShade, baseAlb * uLitTint, lit);
-    } else {
-      float b0 = smoothstep(-0.08 - fw, -0.08 + fw, L);
-      float b1 = smoothstep(0.38 - fw, 0.38 + fw, L);
-      lit = b0;
-      col = mix(baseAlb * shadowShade, mix(baseAlb * uMidTint, baseAlb * uLitTint, b1), b0);
-    }
+    vec4 celShadowed = celBands(L, baseAlb, shadowShade); // rgb = colour, a = lit
+    // gSunShade < 1 (sunfade): the sun map's shadow shows only that share; the rest is the same surface read without it
+    vec4 cel = mix(celBands(ndotlEff, baseAlb, shadowShade), celShadowed, gSunShade); // both bands always run (fwidth needs uniform flow); exact at 1
+    vec3 col = cel.rgb;
+    float lit = cel.a;
 
     // Hard cel-shaded normal + height (alpha) micro-relief on floors and stone surfaces
     if (uHasNormal > 0.5 && uNormalOn > 0.5) {
@@ -145,4 +152,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

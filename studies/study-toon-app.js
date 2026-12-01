@@ -44,7 +44,8 @@ const heroMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: true }
 const sentinelMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: true });
 const hullMat = pipeline.createHullMaterial();
 
-const diorama = buildToonScene(scene, surfaceMat, waterMat, createStageMats(pipeline, markShadowDirty));
+const stageMats = createStageMats(pipeline, markShadowDirty);
+const diorama = buildToonScene(scene, surfaceMat, waterMat, stageMats);
 const particles = createAmbientParticles(scene);
 const actors = createToonActors(scene, heroMat, sentinelMat, hullMat, pipeline, () => { glbLoaded++; markShadowDirty(); });
 const vfx = createToonVfx(scene);
@@ -55,7 +56,7 @@ const triggerSpell = (startAge = 0) => { startSpell(sim, startAge); markShadowDi
 
 const pickGround = createGroundPicker(canvas, camera, groundHeightAt);
 
-const ui = createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell });
+const ui = createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell, setFloorVariant: stageMats.setFloorVariant });
 
 const input = controls({
   canvas,

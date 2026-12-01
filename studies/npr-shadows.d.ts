@@ -52,13 +52,10 @@ export function createShadows(renderer: any): {
             value: number;
         };
         uShFade: {
-            value: number;
+            value: THREE.Vector3;
         };
-        uShFloor: {
-            value: number;
-        };
-        uShFadeK: {
-            value: number;
+        uSunFade: {
+            value: THREE.Vector3;
         };
         uSunBias: {
             value: number;
@@ -82,5 +79,7 @@ export const PT_SHADOW_SIZE: 512;
 export const PT_LIGHT_RADIUS: 3.2;
 export const SH_FLOOR_DEFAULT: 0.2;
 export const SH_FADE_K_DEFAULT: 0.35;
+export const SUN_FLOOR_DEFAULT: 0.4;
+export const SUN_FADE_K_DEFAULT: 0.2;
 export const SH_SIZE_DEFAULT: 0.8;
 import * as THREE from './vendor/index.js';
