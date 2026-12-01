@@ -18,26 +18,11 @@ export function createShadows(renderer: any): {
         uDynTexel: {
             value: THREE.Vector2;
         };
-        uSunTexelWorld: {
-            value: number;
-        };
-        uDynTexelWorld: {
-            value: number;
-        };
         uShDyn: {
             value: number;
         };
         uShSelf: {
             value: number;
-        };
-        uShPcf: {
-            value: number;
-        };
-        uShBias: {
-            value: number;
-        };
-        uShK: {
-            value: THREE.Vector3;
         };
     };
     ptRTs: THREE.WebGLRenderTarget[];
