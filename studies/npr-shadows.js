@@ -10,9 +10,9 @@ export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
 const EDGE_MODES = { hard: 0, aa: 1, soft: 2, ch: 3, pcss: 4 }; // shedge URL param -> uShEdge
 export const SH_FLOOR_DEFAULT = 0.2; // shfloor: faintest brazier shadow opacity once faded (never 0: a shadow never vanishes)
-export const SH_FADE_K_DEFAULT = 0.35; // shfadek: opacity lost per e-fold of the blocker-receiver gap (a 1 m gap is about half opacity)
-export const SUN_FLOOR_DEFAULT = 0.4; // sunfloor: faintest sun shadow opacity once faded; sun gaps are metres (a 3 m pillar's tip is ~4 m along the light), so the floor sits higher and the rate lower than the braziers'
-export const SUN_FADE_K_DEFAULT = 0.2; // sunfadek: a 1 m gap is ~0.68 opacity, 3 m (a tree crown) ~0.5, the floor is reached at ~5 m, the tip of a 3 m pillar's shadow
+export const SH_REACH_DEFAULT = 2.2; // shreach: gap in m where a brazier shadow reaches its floor (the old 0.35 rate: 1 m was 0.44 opacity, now 0.43)
+export const SUN_FLOOR_DEFAULT = 0.2; // sunfloor: faintest sun shadow opacity once faded
+export const SUN_REACH_DEFAULT = 2.0; // sunreach: gap in m where a sun shadow reaches its floor; a 1.8 m actor's head shadow lands near it (the gap is along the light)
 export const SH_SIZE_DEFAULT = 0.8; // light size in m (shsize), picked by eye: a boot stays crisp, a head shadow is 2-3x softer than soft
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
 // Depth bias in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
@@ -99,7 +99,7 @@ export function createShadows(renderer) {
     uShSize: { value: SH_SIZE_DEFAULT }, tGround: { value: null }, uGroundOn: { value: 0 },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
     uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
-    uShFade: { value: new THREE.Vector3(0, SH_FLOOR_DEFAULT, SH_FADE_K_DEFAULT) }, uSunFade: { value: new THREE.Vector3(0, SUN_FLOOR_DEFAULT, SUN_FADE_K_DEFAULT) }, // shadow fades (on, floor, k): braziers, sun
+    uShFade: { value: new THREE.Vector3(0, SH_FLOOR_DEFAULT, SH_REACH_DEFAULT) }, uSunFade: { value: new THREE.Vector3(0, SUN_FLOOR_DEFAULT, SUN_REACH_DEFAULT) }, // shadow fades (on, floor, reach): braziers, sun
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) } // metres, brazier actor maps (scenery, actor)
   };
@@ -180,8 +180,8 @@ export function createShadows(renderer) {
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
       u.uShSize.value = opts.shsize ?? SH_SIZE_DEFAULT;
-      u.uShFade.value.set(opts.shfade === '1' ? 1 : 0, opts.shfloor ?? SH_FLOOR_DEFAULT, opts.shfadek ?? SH_FADE_K_DEFAULT);
-      u.uSunFade.value.set(opts.sunfade === '1' ? 1 : 0, opts.sunfloor ?? SUN_FLOOR_DEFAULT, opts.sunfadek ?? SUN_FADE_K_DEFAULT);
+      u.uShFade.value.set(opts.shfade === '1' ? 1 : 0, opts.shfloor ?? SH_FLOOR_DEFAULT, opts.shreach ?? SH_REACH_DEFAULT);
+      u.uSunFade.value.set(opts.sunfade === '1' ? 1 : 0, opts.sunfloor ?? SUN_FLOOR_DEFAULT, opts.sunreach ?? SUN_REACH_DEFAULT);
       if (opts.shadowDirty !== false) renderStatic(scene, sunCam, opts, mats);
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.sun);

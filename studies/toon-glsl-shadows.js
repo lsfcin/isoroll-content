@@ -1,6 +1,15 @@
 // GLSL for the Study #2 shadow sampling: sun maps, brazier maps and one shared edge filter (hard | aa | soft | ch | pcss).
 const SOFT_TAPS = 12, SOFT_TAPS_NOISE = 6; // soft edge: Vogel disk of 12 taps (6 when shnoise turns the disk per pixel) over uShRad shadow texels
 
+// The shadow fade law, ONE for the sun and the braziers (maps and projected actor shadows): opacity goes from 1 at contact down to `floorOp` exactly
+// at a blocker-receiver gap of `reach` m, log-like (G0 = reach: gently log, dark at contact, at the floor by reach), never under the floor.
+export const FADE_LAW = `  const float SH_FADE_EPS = 0.03; // contact gap in m that stays fully dark
+  float fadeLaw(float gap, float floorOp, float reach) {
+    float g0 = reach;
+    float t = log(1.0 + max(0.0, gap - SH_FADE_EPS) / g0) / log(1.0 + reach / g0);
+    return 1.0 - (1.0 - floorOp) * clamp(t, 0.0, 1.0);
+  }`;
+
 // Contact-hardening chain, shared by the beauty pass and the ground bake: blocker search -> penumbra radius -> variable-radius PCF.
 // A map is described by ms: orthographic (ms.y = 0) ms.x = depth range in m, ms.z = uv per metre; perspective (brazier) metres = ms.x / (ms.y - depth),
 // a metre then spans 1 / (ms.w * distance) of uv. The penumbra radius grows with (receiver - blocker) depth along the light, so a contact stays crisp.
@@ -77,17 +86,14 @@ export const PCSS_CHAIN = `  uniform float uShSize; // light size in m (shsize):
     return pcssLitBlocker(map, ms, uv, z, texel, bias, searchTaps, filterTaps).x;
   }
 
-  // Shared fade (sun and braziers): opacity of a shadow whose blocker is at blockerM (-1: none, opacity 1). It falls with the log of the gap
-  // between blocker and receiver along the light, down to floorOp: max(floorOp, 1 - k * log(1 + gap / G0)). The gap starts after the depth
-  // bias (converted to m) and a contact epsilon, so a contact shadow stays full. bias is in the map's normalised depth.
-  const float SH_FADE_G0 = 0.25; // gap in m where the log fade starts to bite
-  const float SH_FADE_EPS = 0.03; // contact gap in m (on top of the depth bias) that stays fully dark
-  float fadeOpacity(vec4 ms, float blockerM, float z, float bias, float floorOp, float k) {
+  ${FADE_LAW}
+  // Opacity of a shadow whose blocker is at blockerM (-1: none, opacity 1). The gap starts after the depth bias (converted to m) and a contact
+  // epsilon, so a contact shadow stays full. bias is in the map's normalised depth.
+  float fadeOpacity(vec4 ms, float blockerM, float z, float bias, float floorOp, float reach) {
     if (blockerM < 0.0) return 1.0;
     float receiverM = depthMetres(ms, z);
     float biasM = ms.y > 0.0 ? bias * receiverM * receiverM / ms.x : bias * ms.x;
-    float gap = max(0.0, receiverM - blockerM - biasM - SH_FADE_EPS);
-    return max(floorOp, 1.0 - k * log(1.0 + gap / SH_FADE_G0));
+    return fadeLaw(receiverM - blockerM - biasM, floorOp, reach);
   }
 `;
 
@@ -104,8 +110,8 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform float uSunBias; // depth bias per map, in normalised depth (set in JS from world metres and the map's depth range)
   uniform vec2 uDynBias; // actor sun map: (scenery receiver, actor receiver)
   uniform vec2 uPtDynBias; // brazier actor maps, metres: (scenery, actor)
-  uniform vec3 uShFade; // brazier fade (shfade, shfloor, shfadek): (on, faintest opacity, opacity lost per e-fold of the gap)
-  uniform vec3 uSunFade; // the same for both sun maps and the ground bake (sunfade, sunfloor, sunfadek)
+  uniform vec3 uShFade; // brazier fade (shfade, shfloor, shreach): (on, faintest opacity, gap in m where it is reached)
+  uniform vec3 uSunFade; // the same for both sun maps and the ground bake (sunfade, sunfloor, sunreach)
 
 ${PCSS_CHAIN}
   // Blocker bookkeeping over taps: acc = (sum of the occluded taps' packed depth, their count); the mean is turned into metres once.

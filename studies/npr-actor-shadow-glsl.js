@@ -1,5 +1,6 @@
 // GLSL for the projected actor shadows (actsh=proj) and the contact shadow (ctshadow=1): floor clip, shadow-colour ratio, projection shaders.
 import { ALPHA_DECLS, ALPHA_TEST } from './toon-glsl-gbuffer.js';
+import { FADE_LAW } from './toon-glsl-shadows.js';
 
 export const FLOOR_MAX = 12; // floor slabs the clip reads (S0 builds 6, the S1 stages 1-3)
 export const PLANE_LIFT = 0.012; // m: the drawn shadow floats this far over the floor so the depth test keeps it
@@ -30,11 +31,10 @@ export const SHADOW_RATIO = `
   vec3 shadowRatio() { return mix(uShadowTint, uShadowTint * 0.42, uInkCrush) / max(uLitTint, vec3(0.001)); }
 `;
 
-// The same law as fadeOpacity in toon-glsl-shadows.js: opacity 1 down to a floor with the log of the blocker-receiver gap (f = on, floor, k).
+// The shared fade law (FADE_LAW, toon-glsl-shadows.js) on the caster's own gap (f = on, floor, reach).
 export const FADE_BY_GAP = `
-  float gapOpacity(vec3 f, float gap) {
-    return f.x < 0.5 ? 1.0 : max(f.y, 1.0 - f.z * log(1.0 + max(0.0, gap - 0.03) / 0.25));
-  }
+${FADE_LAW}
+  float gapOpacity(vec3 f, float gap) { return f.x < 0.5 ? 1.0 : fadeLaw(gap, f.y, f.z); }
 `;
 
 // Planar projection of each caster vertex onto the floor plane y = uPlane from a sun direction (POINT undefined) or a brazier (POINT).

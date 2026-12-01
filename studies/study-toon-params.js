@@ -4,7 +4,7 @@ import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, startSpell } from './study-toon-motion.js';
 import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
-import { SH_SIZE_DEFAULT, SH_FLOOR_DEFAULT, SH_FADE_K_DEFAULT, SUN_FLOOR_DEFAULT, SUN_FADE_K_DEFAULT } from './npr-shadows.js';
+import { SH_SIZE_DEFAULT, SH_FLOOR_DEFAULT, SH_REACH_DEFAULT, SUN_FLOOR_DEFAULT, SUN_REACH_DEFAULT } from './npr-shadows.js';
 
 // Dock rows of the shadow and look groups, in order (study-toon-dock.js builds them; the URL shares the keys). A row with `options` is a button row,
 // [value, button label] pairs, first = default; one with `min` is a slider (state value = input / 100, shown while `when(state)`, label as `unit`).
@@ -20,10 +20,10 @@ export const DOCK_ROWS = [
   dockButtons('shnoise', [['0', 'Ruído nos taps: off'], ['1', 'Ruído nos taps: on']]), // shnoise=1: tap disks turned per pixel by noise (soft: 12 -> 6 taps)
   dockButtons('shfade', [['0', 'Sombra de braseiro: constante'], ['1', 'Sombra de braseiro: some com a distância']], { dirty: true }), // shfade=1 / sunfade=1: shadows fade with the blocker-receiver gap
   dockSlider('shfloor', 'Braseiro: opacidade mínima', 0, 1, SH_FLOOR_DEFAULT, s => s.shfade === '1'),
-  dockSlider('shfadek', 'Braseiro: taxa do desvanecer', 0, 1, SH_FADE_K_DEFAULT, s => s.shfade === '1'),
+  dockSlider('shreach', 'Braseiro: alcance (m)', 0.5, 4, SH_REACH_DEFAULT, s => s.shfade === '1', { unit: ' m' }),
   dockButtons('sunfade', [['0', 'Sombra do sol: constante'], ['1', 'Sombra do sol: some com a distância']], { dirty: true }),
   dockSlider('sunfloor', 'Sol: opacidade mínima', 0, 1, SUN_FLOOR_DEFAULT, s => s.sunfade === '1'),
-  dockSlider('sunfadek', 'Sol: taxa do desvanecer', 0, 1, SUN_FADE_K_DEFAULT, s => s.sunfade === '1'),
+  dockSlider('sunreach', 'Sol: alcance (m)', 0.5, 4, SUN_REACH_DEFAULT, s => s.sunfade === '1', { unit: ' m' }),
   dockButtons('actsh', [['map', 'Sombra dos atores: mapa'], ['proj', 'Sombra dos atores: projetada']], { reload: true }), // reload until the actor shadows apply live
   dockButtons('ctshadow', [['0', 'Sombra de contato: off'], ['1', 'Sombra de contato: on']], { reload: true }),
   dockButtons('lightsoft', [['0', 'Luz: dura'], ['1', 'Luz: suave']], { group: 'look', uniform: 'uLightSoft' }), // lightsoft=1: soft terminator + smooth brazier pool and shoulder

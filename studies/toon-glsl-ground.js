@@ -37,7 +37,7 @@ export const GROUND_FRAG = `
   uniform vec2 uSunTexel;
   uniform vec4 uSunMap;
   uniform float uSunBias;
-  uniform vec3 uSunFade; // (sunfade, sunfloor, sunfadek)
+  uniform vec3 uSunFade; // (sunfade, sunfloor, sunreach)
   varying vec2 vUv;
 ${PCSS_CHAIN}
   void main() {
