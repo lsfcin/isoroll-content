@@ -3,9 +3,12 @@ import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.js';
 import { BEAUTY_VERT, BEAUTY_FRAG } from './toon-glsl-beauty.js';
+import { withObjectSpace } from './toon-glsl-style.js';
 import { PT_SHADOW_SIZE, PT_LIGHT_RADIUS } from './npr-shadows.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { UNTAGGED_ID } from './toon-mesh.js';
+
+const BEAUTY_VERT_OBJ = withObjectSpace(BEAUTY_VERT); // + the mesh-space varyings the brush style reads
 
 export function createSharedUniforms(shadows) {
   return {
@@ -104,7 +107,7 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
         uIsActor: { value: isActor ? 1.0 : 0.0 },
         uHitFlash: { value: 0.0 }
       },
-      vertexShader: BEAUTY_VERT, fragmentShader: BEAUTY_FRAG,
+      vertexShader: BEAUTY_VERT_OBJ, fragmentShader: BEAUTY_FRAG,
       side: opts.doubleSide || isWater ? THREE.DoubleSide : THREE.FrontSide,
       transparent: isWater, depthWrite: !isWater, toneMapped: false
     });
