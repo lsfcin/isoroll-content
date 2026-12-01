@@ -50,8 +50,8 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
 
     vec3 ptAcc = vec3(0.0);
     if (uLocalLightsOn > 0.5) {
-      ptAcc += evalOnePointLight(tPtShadow0, vPtClip0, uPtPos0, uPtCol0, geoN, nShade, baseAlb);
-      ptAcc += evalOnePointLight(tPtShadow1, vPtClip1, uPtPos1, uPtCol1, geoN, nShade, baseAlb);
+      ptAcc += evalOnePointLight(tPtShadow0, tPtDyn0, vPtClip0, uPtPos0, uPtCol0, geoN, nShade, baseAlb);
+      ptAcc += evalOnePointLight(tPtShadow1, tPtDyn1, vPtClip1, uPtPos1, uPtCol1, geoN, nShade, baseAlb);
     }
 
     if (uIsWater > 0.5) {

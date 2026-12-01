@@ -1,13 +1,16 @@
-// Study shadow system: static scenery sun map, fitted texel-snapped dynamic actor map, blob proxy and the shadow depth passes.
+// Study shadow system: static scenery sun and brazier maps, per-frame actor sun and brazier maps, and the depth passes
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
-import { actorBounds, createBlobs } from './npr-shadow-proxies.js';
+import { actorBounds } from './npr-shadow-proxies.js';
 
 export const PT_SHADOW_SIZE = 512;
+export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
 const LAYER_ACTOR = 1;
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5 };
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
+
+const ORIGIN_BOX = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); // stands in for the actors' bounds when there are none
 
 const makeRT = size => new THREE.WebGLRenderTarget(size, size, {
   minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true
@@ -19,10 +22,14 @@ const depthMaterials = side => createCutoutVariants(map => new THREE.ShaderMater
   vertexShader: DEPTH_PACK_VERT, fragmentShader: DEPTH_PACK_FRAG, side, toneMapped: false
 }));
 
-function drawTo(renderer, rt, scene, cam) {
+function clearTo(renderer, rt) {
   renderer.setRenderTarget(rt);
   renderer.setClearColor(0xffffff, 1);
   renderer.clear();
+}
+
+function drawTo(renderer, rt, scene, cam) {
+  clearTo(renderer, rt);
   renderer.render(scene, cam);
 }
 
@@ -82,16 +89,21 @@ export function createShadows(renderer) {
     tShadow: { value: null }, tDynShadow: { value: null },
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
-    uShDyn: { value: 0 }, uShSelf: { value: 1 }
+    tPtDyn0: { value: null }, tPtDyn1: { value: null },
+    uShDyn: { value: 0 }, uPtDyn: { value: 0 }, uShSelf: { value: 1 }
   };
   const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel });
   const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel });
   const dynCam = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 1, 30);
   const ptRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
+  const ptDynRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
+  u.tPtDyn0.value = ptDynRTs[0].texture;
+  u.tPtDyn1.value = ptDynRTs[1].texture;
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
   const mats = depthMaterials(THREE.BackSide);
   const box = new THREE.Box3();
-  let blobs = null, lastSplit = null;
+  let lastSplit = null;
+  const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
 
   function renderStatic(scene, sunCam, opts, mat) {
     withDepthSwap([scene], mat, null, () => {
@@ -101,38 +113,56 @@ export function createShadows(renderer) {
     });
   }
 
-  function renderDynamic(scene, sunCam, roots, mat) {
+  // Actors-only depth into the two brazier maps: same cameras as ptRTs (same view-projection), actor layer only.
+  // A light with no actor in reach gets its map cleared once, then no draw at all.
+  function drawActorsToPoints(scene, actorBox) {
+    for (let i = 0; i < 2; i++) {
+      const near = !actorBox.isEmpty() && actorBox.distanceToPoint(ptCams[i].position) < PT_LIGHT_RADIUS;
+      if (near) {
+        ptCams[i].layers.set(LAYER_ACTOR);
+        drawTo(renderer, ptDynRTs[i], scene, ptCams[i]);
+        ptCams[i].layers.set(0);
+      } else if (ptDynFilled[i]) {
+        clearTo(renderer, ptDynRTs[i]);
+      }
+      ptDynFilled[i] = near;
+    }
+  }
+
+  function renderDynamic(scene, sunCam, roots, mat, pointsOn) {
     box.makeEmpty();
     roots.forEach(r => actorBounds(r, box));
-    if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3());
-    fitDynamicCamera(dynCam, sunCam, box, dyn.size);
+    fitDynamicCamera(dynCam, sunCam, box.isEmpty() ? ORIGIN_BOX : box, dyn.size);
     dyn.sync(dynCam);
     dynCam.layers.set(LAYER_ACTOR);
-    withDepthSwap(roots, mat, null, () => drawTo(renderer, dyn.rt, scene, dynCam));
+    withDepthSwap(roots, mat, null, () => {
+      drawTo(renderer, dyn.rt, scene, dynCam);
+      if (pointsOn) drawActorsToPoints(scene, box);
+    });
   }
 
   return {
-    uniforms: u, ptRTs, ptCams, draws: 0,
+    uniforms: u, ptRTs, ptDynRTs, ptCams, draws: 0,
     resize: cssW => sun.resize(sunSize(cssW)),
     // One frame of shadow work. opts.shadowDirty gates the static pass (legacy: everything, actors included).
-    render(scene, sunCam, opts, shadowTint) {
-      const split = opts.shmode === 'split', blob = split && opts.shproxy === 'blob';
+    render(scene, sunCam, opts) {
+      const split = opts.shmode === 'split';
       const roots = opts.actorRoots ?? [];
       const calls0 = renderer.info.render.calls;
       for (const r of roots) r.traverse(o => o.layers.set(LAYER_ACTOR));
       for (const cam of [sunCam, ...ptCams]) { cam.layers.set(0); if (!split) cam.layers.enable(LAYER_ACTOR); }
-      u.uShDyn.value = split && !blob ? 1 : 0;
+      u.uShDyn.value = split ? 1 : 0;
+      u.uPtDyn.value = split && opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       if (opts.shadowDirty !== false || split !== lastSplit) { lastSplit = split; renderStatic(scene, sunCam, opts, mats); }
       sun.sync(sunCam);
-      if (split && !blob) renderDynamic(scene, sunCam, roots, mats);
-      if (blob) blobs ??= createBlobs(scene, shadowTint);
-      blobs?.update(roots, opts.groundAt ?? (() => 0), blob);
+      if (split) renderDynamic(scene, sunCam, roots, mats, opts.localLightsOn);
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {
-      sun.rt.dispose(); dyn.rt.dispose(); ptRTs.forEach(rt => rt.dispose());
-      mats.dispose(); blobs?.dispose();
+      sun.rt.dispose(); dyn.rt.dispose();
+      for (const rt of [...ptRTs, ...ptDynRTs]) rt.dispose();
+      mats.dispose();
     }
   };
 }

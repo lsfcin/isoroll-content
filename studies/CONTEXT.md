@@ -12,9 +12,9 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 
 ## Files
 
-- `study-toon*.{html,css,js,d.ts}` (app + `-materials`, `-motion`, `-params`, `-ui`), `study-toon-assets/` (4 GLBs, `textures/`, `CREDITS.txt`): Study #2. `yawshift=0..45` (degrees, dock slider "Giro câmera", snaps to 22.5) adds a constant angle to every camera bearing, TOP included.
+- `study-toon*.{html,css,js,d.ts}` (app + `-materials`, `-motion`, `-params`, `-ui`), `study-toon-assets/` (4 GLBs, `textures/`, `CREDITS.txt`): Study #2. `yawshift=0|22.5` (default 22.5; dock toggle "Giro câmera") adds a constant angle to every camera bearing, TOP included.
 - `study-illus*.{css,js,d.ts}`, `study-illustrative.html`: Study #1.
-- `npr-shadows.js` (+ `npr-shadow-proxies.js`, `toon-glsl-shadows.js`): Study #2 shadows; URL params and dock buttons, first = default: `shmode=split|legacy` (legacy = the only mode where actors cast brazier shadows), `selfsh=1|0`, `shproxy=full|blob` (blob, selfsh=0 = performance options).
+- `npr-shadows.js` (+ `npr-shadow-proxies.js`, `toon-glsl-shadows.js`): Study #2 shadows; URL params and dock buttons, first = default: `shmode=split|legacy` (legacy = the only mode where actors cast brazier shadows), `selfsh=1|0` (0 = performance option).
 - `npr-aa.js` (+ `npr-aa-glsl.js`): Study #2 anti-aliasing; URL params and dock buttons, first = default: `aa=legacy|off|msaa|fxaa|preink|analytic|ss15` (`aa=1|0` = legacy|off; ss15 falls back to msaa under 650 css px), `bandaa=0|1` (fwidth cel bands, on in `analytic`).
 - `npr-telemetry.js`: telemetry + freeze mode. `golden/`: verifier goldens and `budget.json` (tracked).
 - `controls.js`, `vendor/` (three.js, GLTFLoader, fonts + licenses): shared by both. Copies of the Observatório's own.
@@ -25,6 +25,8 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 `make verify-studies` (needs a browser; not in verify-fast) runs `tools/verify_studies.py`: its own static server rooted here (`STUDIES_BASE=http://host:port` overrides), 11 frozen shots (`freeze=1.5&dock=0`), waits for `window.__studyReady`, then compares the canvas alone (half size) with `golden/<name>.png` (fail: mean diff > 1.5 or > 1% of pixels off by > 24) and `window.__studyStats.draws` with `golden/budget.json` (fail if higher). Page/console errors and HTTP >= 400 fail, except `lab-refs-media/*`. `--update` rewrites goldens and budgets (run it after an intended visual change or an optimization). `STUDIES_EXTRA_QS=bands=3` appends params to every shot (negative test). Debug captures go to `_shots/`.
 
 `npr-telemetry.js` (both pages): draws and triangles over the whole frame (`renderer.info.autoReset` off), GPU time via `EXT_disjoint_timer_query_webgl2` (`gpu n/a` if absent), fps/p95 are frame-to-frame intervals (vsync hits). `?freeze=<s>` fixes sim time, stops auto-patrol, forces the shadow pass every frame; `fire=1` holds a spell at a fixed progress.
+
+`tools/bench_studies.py --label X [--qs ..] [--states ..] [--flat-out]`: per-pass GPU ms (`?prof=1` -> `__studyStats.passes`) over aa x desktop/mobile x stages on the real GPU (ANGLE Vulkan; the verifier's SwiftShader args are CPU), writes `_shots/bench-X.{json,md}`.
 
 ## Local-only (gitignored)
 
@@ -37,6 +39,8 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 
 | Subdirectory | Description |
 |--------------|-------------|
+| [`_shots/`](_shots/CONTEXT.md) | — |
+| [`tools/`](tools/CONTEXT.md) | Asset builders (Blender GLBs, atlases, floor textures) and the Playwright verify and bench scripts for the studies pages. |
 | [`vendor/`](vendor/CONTEXT.md) | — |
 
 | File | Interface | API | Description |
@@ -46,9 +50,9 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 | [`jsconfig.json`](jsconfig.json) | — | — | Editor settings for the studies pages: tells tsc these are ES2020 browser modules, so the generated .d.ts stubs are correct. |
 | [`npr-aa-glsl.js`](npr-aa-glsl.js) | [`npr-aa-glsl.d.ts`](npr-aa-glsl.d.ts) | `fxaaFrag`, `RESOLVE_FRAG`, `INK_AA_FRAG`, `BAND_AA_FRAG` | GLSL for the Study #2 anti-aliasing variants: FXAA (opaque or with alpha), ss15 resolve, ink coverage and cel band width. |
 | [`npr-aa.js`](npr-aa.js) | [`npr-aa.d.ts`](npr-aa.d.ts) | `resolveAa`, `createAaPasses`, `applyAa`, `renderBeautyAa`, `renderFinal` | Study #2 anti-aliasing variants: mode table, URL parsing, the preink/FXAA/resolve passes and the render-target scale. |
-| [`npr-shadow-proxies.js`](npr-shadow-proxies.js) | [`npr-shadow-proxies.d.ts`](npr-shadow-proxies.d.ts) | `actorBounds`, `createBlobs` | Study shadow proxies for the dynamic actor map: visible bounds and ground blobs. |
-| [`npr-shadows.js`](npr-shadows.js) | [`npr-shadows.d.ts`](npr-shadows.d.ts) | `createShadows`, `PT_SHADOW_SIZE`, `drawTo`, `createMap`, `fitDynamicCamera` | Study shadow system: static scenery sun map, fitted texel-snapped dynamic actor map, blob proxy and the shadow depth passes. |
-| [`npr-telemetry.js`](npr-telemetry.js) | [`npr-telemetry.d.ts`](npr-telemetry.d.ts) | `parseFreeze`, `createTelemetry`, `FROZEN_SPELL_AGE`, `createGpuTimer` | Honest per-frame telemetry (draws, triangles, GPU time) and deterministic freeze mode shared by both studies. |
+| [`npr-shadow-proxies.js`](npr-shadow-proxies.js) | [`npr-shadow-proxies.d.ts`](npr-shadow-proxies.d.ts) | `actorBounds` | Visible world bounds of the actors, which fit the dynamic sun shadow map |
+| [`npr-shadows.js`](npr-shadows.js) | [`npr-shadows.d.ts`](npr-shadows.d.ts) | `createShadows`, `PT_SHADOW_SIZE`, `PT_LIGHT_RADIUS`, `clearTo`, `drawTo` | Study shadow system: static scenery sun and brazier maps, per-frame actor sun and brazier maps, and the depth passes |
+| [`npr-telemetry.js`](npr-telemetry.js) | [`npr-telemetry.d.ts`](npr-telemetry.d.ts) | `parseFreeze`, `createGpuTimer`, `parseProf`, `createTelemetry`, `FROZEN_SPELL_AGE` | Honest per-frame telemetry (draws, triangles, GPU time) and deterministic freeze mode shared by both studies. |
 | [`npr-viewport.js`](npr-viewport.js) | [`npr-viewport.d.ts`](npr-viewport.d.ts) | `createGroundPicker`, `createSizeSync` | Orthographic camera framing, render-target resize and click-to-ground picking shared by both studies. |
 | [`study-illus-actors.js`](study-illus-actors.js) | [`study-illus-actors.d.ts`](study-illus-actors.d.ts) | `createIllustrativeActors`, `createGraphicVfx` | Articulated 0-UV Traveler hero, 2nd-asset Stone Guardian proof, and 60fps graphic ink-rimmed spell VFX. |
 | [`study-illus-app.js`](study-illus-app.js) | [`study-illus-app.d.ts`](study-illus-app.d.ts) | `triggerSpell`, `applyPalette`, `setLineScale`, `updateLabels`, `tick` | Standalone engine + UI wiring for Isolated Study #1 (Illustrative: Sable / Moebius / Feather-3D). |
@@ -67,12 +71,6 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 | [`study-toon-ui.js`](study-toon-ui.js) | [`study-toon-ui.d.ts`](study-toon-ui.d.ts) | `createToonUi` | Study #2 DOM wiring: labels, preset switching, buttons, sliders and the verdict export. |
 | [`study-toon.css`](study-toon.css) | — | — | Clean UI styling for Isolated Study #2 v2 (Advanced Toon) across desktop and 390px mobile. |
 | [`study-toon.html`](study-toon.html) | — | — | ← add first-line comment |
-| [`tools/build_toon_assets.py`](tools/build_toon_assets.py) | [`tools/build_toon_assets.pyi`](tools/build_toon_assets.pyi) | `make_atlas_material`, `remap_uvs_to_quads`, `assign_swatch_uv`, `set_single_material`, `decimate_obj` | Build 4 reference-matched stylized GLB characters in Blender 5.0.1 (<15k tris, Data-Transferred face normals, articulated parts). |
-| [`tools/gen_orbitals_deck.py`](tools/gen_orbitals_deck.py) | [`tools/gen_orbitals_deck.pyi`](tools/gen_orbitals_deck.pyi) | — | ← add first-line comment |
-| [`tools/generate_char_atlases.py`](tools/generate_char_atlases.py) | [`tools/generate_char_atlases.pyi`](tools/generate_char_atlases.pyi) | `tint_image`, `paint_body`, `paint_eyes`, `paint_hair`, `paint_wear` | Generate 1024x1024 RGBA character atlases from Seed-san UVs + reference palettes. |
-| [`tools/generate_floor_textures.py`](tools/generate_floor_textures.py) | [`tools/generate_floor_textures.pyi`](tools/generate_floor_textures.pyi) | `height_to_normal_rgba`, `build_orbitals_floor`, `build_hades_floor`, `build_hades_stone_ink`, `build_frieren_floor_iso` | Generate seamless 512x512 floor/stone albedo + RGBA tangent-normal+height maps for Study #2. |
-| [`tools/verify_shots.py`](tools/verify_shots.py) | [`tools/verify_shots.pyi`](tools/verify_shots.pyi) | `start_server`, `is_local_only`, `half`, `capture`, `diff_stats` | Helpers for verify_studies.py: shot list, static server, canvas capture, golden comparison. |
-| [`tools/verify_studies.py`](tools/verify_studies.py) | [`tools/verify_studies.pyi`](tools/verify_studies.pyi) | `run_shot`, `main` | Playwright verifier for Study #1 (illustrative) and Study #2 (toon): errors, golden images, draw budget. |
 | [`toon-cutout.js`](toon-cutout.js) | [`toon-cutout.d.ts`](toon-cutout.d.ts) | `createCutoutVariants`, `cutoutMap` | Study #2 alpha cut-out: which meshes have one, and one cached material per cut-out albedo map for the depth and edge passes. |
 | [`toon-flag.js`](toon-flag.js) | [`toon-flag.d.ts`](toon-flag.d.ts) | `createToonFlag` | Study #2 animated 12fps pennant flag (stage S0 only, double-sided cloth). |
 | [`toon-glb.js`](toon-glb.js) | [`toon-glb.d.ts`](toon-glb.d.ts) | `prepGlbHierarchy`, `loadToonGlbs` | Study #2 GLB actors: wires a loaded glTF hierarchy to toon materials, attributes and hulls, and loads the character files. |

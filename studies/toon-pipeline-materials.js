@@ -3,7 +3,7 @@ import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.js';
 import { BEAUTY_VERT, BEAUTY_FRAG } from './toon-glsl-beauty.js';
-import { PT_SHADOW_SIZE } from './npr-shadows.js';
+import { PT_SHADOW_SIZE, PT_LIGHT_RADIUS } from './npr-shadows.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { UNTAGGED_ID } from './toon-mesh.js';
 
@@ -34,7 +34,7 @@ export function createSharedUniforms(shadows) {
     uPtPos1: { value: new THREE.Vector3(1.85, 1.08, -0.68) },
     uPtCol0: { value: new THREE.Color(PALETTES.orbitals.brazierLight0) },
     uPtCol1: { value: new THREE.Color(PALETTES.orbitals.brazierLight1) },
-    uPtRad: { value: 3.2 },
+    uPtRad: { value: PT_LIGHT_RADIUS },
     uPtLightStrength: { value: PALETTES.orbitals.ptLightStrength },
     uNormalOn: { value: 1.0 },
     uBands: { value: PALETTES.orbitals.defaultBands },

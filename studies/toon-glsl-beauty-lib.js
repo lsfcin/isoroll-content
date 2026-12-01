@@ -52,6 +52,9 @@ export const BEAUTY_FRAG_DECLS = `
   precision highp float;
   uniform sampler2D tPtShadow0;
   uniform sampler2D tPtShadow1;
+  uniform sampler2D tPtDyn0;
+  uniform sampler2D tPtDyn1;
+  uniform float uPtDyn;
   uniform sampler2D tAlbedo;
   uniform sampler2D tNormal;
   uniform float uHasAlbedo;
@@ -108,7 +111,7 @@ export const BEAUTY_FRAG_DECLS = `
 
 `;
 
-export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, vec4 ptClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
+export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
     float dist = length(delta);
     if (dist >= uPtRad) return vec3(0.0);
@@ -116,6 +119,7 @@ export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, vec4
     // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
     if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
     float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, 0.0040);
+    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBinaryShadow(ptDynMap, uPtShadowTexel, ptClip, 0.0040));
     if (ptSh <= 0.01) return vec3(0.0);
 
     float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0);
