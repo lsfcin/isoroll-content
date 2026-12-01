@@ -35,7 +35,7 @@ export const BEAUTY_FRAG = `
   uniform float uBandSoft;
   uniform float uShadowSoft;
   uniform float uShadowRadius;
-  uniform float uHatchOn;
+  uniform float uHatchK;
   uniform float uScreenW;
   uniform float uIsWater;
   uniform float uTime;
@@ -99,13 +99,15 @@ export const BEAUTY_FRAG = `
     return min(sun, shadow);
   }
 
-  float hatchPattern(vec3 wp, vec3 n) {
+  // Pen lines; their half-width scales with cover (0..1) so hatching thins out toward the edge of a soft shadow.
+  float hatchPattern(vec3 wp, vec3 n, float cover) {
     vec3 an = abs(normalize(n));
     vec2 p = an.y > 0.55 ? wp.xz : (an.x > an.z ? wp.zy : wp.xy);
     float phase = (p.x * 1.15 + p.y * 0.85) * 4.2;
     float w = abs(fract(phase) - 0.5) * 2.0;
     float fw = max(fwidth(w) * 1.35, 0.06);
-    return 1.0 - smoothstep(0.18 - fw, 0.18 + fw, w);
+    float lw = 0.18 * mix(0.45, 1.0, cover);
+    return 1.0 - smoothstep(lw - fw, lw + fw, w);
   }
 
   void main() {
@@ -150,10 +152,12 @@ export const BEAUTY_FRAG = `
     float aoStep = mix(0.76, 1.0, smoothstep(0.28, 0.62, vAo));
     col *= aoStep;
 
-    // Desktop-only pen hatching inside deep shadows
+    // Desktop-only pen hatching inside deep shadows. cover follows the (soft) shadow term itself, so lines live only where it
+    // is mostly dark and fade out across the penumbra instead of leaking past it; uHatchK is the strength (0 = off).
     float desktop = smoothstep(640.0, 740.0, uScreenW);
-    float h = hatchPattern(vWorldPos, n);
-    col = mix(col, col * (uShadowDeep / max(uShadowTint, vec3(0.08))), deepMask * h * uHatchOn * desktop * 0.42);
+    float cover = smoothstep(0.4, 0.95, deepMask);
+    float h = hatchPattern(vWorldPos, n, cover);
+    col = mix(col, col * (uShadowDeep / max(uShadowTint, vec3(0.08))), cover * h * uHatchK * desktop);
     gl_FragColor = vec4(col, 1.0);
   }
 `;

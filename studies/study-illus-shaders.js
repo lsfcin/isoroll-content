@@ -22,9 +22,9 @@ export function createIllustrativePipeline(renderer) {
     uBandMode: { value: 2.0 },
     uLightSoft: { value: 0.0 },
     uBandSoft: { value: 0.22 },
-    uShadowSoft: { value: 0.0 },
-    uShadowRadius: { value: 6.0 },
-    uHatchOn: { value: 1.0 },
+    uShadowSoft: { value: 1.0 },
+    uShadowRadius: { value: 16.0 },
+    uHatchK: { value: 0.0 },
     uScreenW: { value: 1280.0 },
     uTime: { value: 0.0 }
   };
@@ -119,7 +119,7 @@ export function createIllustrativePipeline(renderer) {
   let lastSceneDraws = 0;
   function render(scene, camera, sunCam, opts) {
     shared.uBandMode.value = opts.bands;
-    shared.uHatchOn.value = opts.hatch ? 1.0 : 0.0;
+    shared.uHatchK.value = opts.hatch ? opts.hatchK : 0.0;
     shared.uLightSoft.value = opts.lightSoft ? 1.0 : 0.0;
     shared.uBandSoft.value = opts.bandSoft;
     shared.uShadowSoft.value = opts.shadowSoft ? 1.0 : 0.0;
