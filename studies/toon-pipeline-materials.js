@@ -77,7 +77,7 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
     const tex = opts.map || null;
     const normTex = opts.normalMap || null;
     if (tex) {
-      tex.colorSpace = THREE.NoColorSpace; // we decode sRGB -> linear explicitly in BEAUTY_FRAG
+      tex.colorSpace = THREE.SRGBColorSpace; // the GPU decodes to linear before filtering; the shader reads linear
       tex.needsUpdate = true;
     }
     if (normTex) {

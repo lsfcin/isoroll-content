@@ -17,7 +17,7 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
 #ifdef ALPHA_CUTOUT
     if (albTex.a < ${ALPHA_CUT.toFixed(2)}) discard;
 #endif
-    vec3 texLin = pow(max(albTex.rgb, vec3(0.0001)), vec3(2.2));
+    vec3 texLin = max(albTex.rgb, vec3(0.0001));
     vec3 baseAlb = vColor * mix(vec3(1.0), texLin, uHasAlbedo);
 
     if (uAntiRepeat > 0.5) {
