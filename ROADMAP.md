@@ -13,8 +13,9 @@ Lucas approved Observatório's spatial feel, rejected flat low-poly and continuo
   - **[art-direction-v2] Isolated Style Studies (2 Routes × 1 Active Study at a Time) (`[art-direction]`):**
     - **Acceptance gate (every study):** (1) Lucas eyeball vs canon refs (PC + `390 px`); (2) `<= 16.7 ms` p95 on `390 px`; (3) all 8+1 views legible; (4) priced 2nd-asset cost (minutes for 2nd hero/monster/biome).
     - **Route A #2 `Advanced Toon` locked** (`studies/study-toon.html`, recipe `design/art-direction-memo.md`). Next: choose `#3 Painterly` vs `2D-Feel / koma-otoshi` research. [src: agent 2026-11-29]
-    - **[studies-npr-core] Study #2 NPR core (gate `make verify-studies`):** variants = URL param + dock button. Picked 2026-12-01: split shadows + brazier actor maps, caster `c4`, `aa=ss15c` (`ssink|fxaa|off` kept), yaw 22.5° oblique, own top toggle (off). Next: (1) pick `shedge=hard|aa|soft` (brazier shadow ends jag), try `c8|c16`; (2) perf: max zoom no-AA ~10 ms vs ss15 27 ms; profile beauty per feature on the Intel iGPU (ISSUES.md); (3) phone: ink 0.75/0.67/1.0 css px under ss15c/ssink/fxaa; (4) rotate 8+1 contract for 22.5°?; (5) `npr-core` under cap; (6) ILM map, terraced normals, Kuwahara. [src: Lucas 2026-12-01]
-    - **[studies-npr-refs] Lucas's toon batch (`refs/REFS.md` 2026-12-01, 12 refs):** per ref, what it does that we don't (far-edge shadow highlight = our `term`?, outline thick only where it matters, irregular outline, soft toon shadows, grass, clouds); tweak or re-implement? Orbitals/Hades may diverge past palette. Fetch blocked: Lucas pastes code. Then vignette, depth of field, screen-space pass. [src: Lucas 2026-12-01]
+    - **[studies-npr-core] Study #2 NPR core (gate `make verify-studies`):** variant = URL param + dock button. Picked 2026-12-01: split shadows, full-mesh caster, `aa=ss15c`, yaw 22.5° (top off), desktop zoom ≥ 0.4. Next: (1) **shadow fade** (Lucas): brazier shadow opacity falls log-like with blocker→receiver distance, never to 0 (0 extra taps); sun/spot stay crisp; then pick `shedge=hard|aa|soft|ch|pcss` (`soft` +1–2 ms may pay; `ch` reads as tail rounding); (2) perf lever pass (ISSUES.md); (3) phone ink 0.75/0.67/1.0 px per AA mode; (4) files under cap. [src: Lucas 2026-12-01]
+    - **[studies-npr-refs] Refs adoption (12 refs read 2026-12-01), one toggle each, by look per ms:** outline wider on depth jumps/grazing (one clamped term), vignette, 12 fps ink wobble, cast shadow warmer than form, terraced normals, per-vertex ILM (shadow/spec thresholds), sun-side far-edge rim (~0.5–1 ms), ground cloud shadows, precomputed sky clouds. First an offline example on one view (Lucas): grass shade + Kuwahara baked into floor albedo. [src: agent 2026-12-01]
+    - **[view-yaw-22] 8+1 under the 22.5° yaw:** two 90°-symmetric families (22.5+90k, 67.5+90k) replace dimetric/cardinal 1:1; remapping holds. Validate per scene in `../isoroll-module`: wall sorting, doors, ruler/token facing. [src: agent 2026-12-01]
     - **Texture Craft, Vertex Painting & Lighting Penumbra (queued):** wall/pillar textures (*Orbitals*), beam/floor anti-repetition (*Hades*), `[vertex-paint]`, soft penumbra near pedestals. [src: Lucas 2026-11-29]
     - **Actor Modeling & Perf Backlog (queued after `#2`/`koma-otoshi`):** (1) dynamic vertex-sway hair; (2) eye blinking + gaze shifts; (3) distance LOD at wide tactical zoom. [src: Lucas 2026-11-29]
     - **Narrator Visual Presets & Configurable Filters (`#1 Illustrative` PASS PC):** Locked `1.0 px` black ink, `2-band` flat ramp, *Sable* preferred (`studies/study-illustrative.html`, `F` VFX redo queued); expose per-scene presets/filters (palette, 2-pass `edgeMask→dilate` ink width, ink tone, hatch) to narrators. Backport Study #2 `ss15c` + shadowed local lights.
@@ -111,28 +112,30 @@ Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory a
 
 ## Backlog
 
-- [ ] [ludo-directional] Assess Ludo concept→3D→rig→sheet (rights, exports, code/repro) vs geometry bake across 8+1 views (verify top). Ref: [refs/REFS.md](refs/REFS.md).
-- [ ] [diorama] Assess Diorama palette/dither/ink & per-entity checks on one offline bake; keep 9-view export contract. Ref: [refs/REFS.md](refs/REFS.md); platform: ../isoroll-module/ROADMAP.md [isoroll-2].
-- [ ] [t3-video] Assess T3-Video hardware, licence & asset fit; keep geometry-to-sprite contract. Ref: refs/REFS.md.
-- [ ] [soundbox] Assess Soundbox offline SFX/ambience (compat, licence, export). Ref: refs/REFS.md.
-- [ ] [idol] Assess Gaussian-splat prop views vs frozen contract (hidden faces, scale, hardware, licence). Ref: refs/REFS.md.
-- [ ] [scenario-3d-os] Assess Scenario 3D OS & agent skills for offline 3D/iso sprite generation. Ref: refs/REFS.md.
-- [ ] [isoroll-environment-life] Compare one bounded env-life example vs geometry/sprite/playback constraints. Ref: refs/REFS.md.
-- [ ] [gpu-unlock] Assess compute-bound workload transfer to our GPU/pipeline (hardware, precision, whole-task). Ref: refs/REFS.md.
-- [ ] [anatomy] Assess Anatomy on one bounded iso/temporal example vs verified geometry & Foundry playback. Ref: refs/REFS.md.
-- [ ] [rated-tools] Assess Higgsfield media export/rights/repro for illustrations (no sprite/geometry contract). Ref: refs/REFS.md.
-- [ ] [web-motion] Assess web-motion preview/playback fit while keeping deterministic geometry. Ref: refs/REFS.md.
-- [ ] [pixelfx-sheets] Assess patch-gg/pixelfx sheet exporter & acting vocabulary (wind-up, freeze, recovery) for isoroll animations. Ref: refs/REFS.md.
-- [ ] [nvidia-motionbricks] Assess NVIDIA MotionBricks for offline character rig/animation. Ref: refs/REFS.md.
-- [ ] [qwen-turbo-comfy] Assess Qwen-Image-2.1-Turbo GGUF VRAM & ComfyUI compat vs SDXL/NB. Ref: refs/REFS.md.
-- **[animater]** Assess Animater compat with Isoroll projection, elevation & occlusion; refs/REFS.md.
-- **[modder-patterns]** Assess Universal Modder discovery/asset/live-verify patterns vs our workflow; refs/REFS.md.
-- **[object-brush]** Compare object-brush controls vs frozen painter grammar; refs/REFS.md.
-- **[unimate]** Assess UniMate (licence, rig, hardware, foot contact) for 8+1 geometry bake; refs/REFS.md.
-- **Assess CapCut & Drift** (promo/devlog vs session capture; neither alters sprite pipeline) — refs/REFS.md; ../../core/ROADMAP.md.
-- **Assess Beakman level-creation process** (Barrow-and-Blade reel) — small scoping pass; refs/REFS.md.
-- **Assess PixelLab & Sprite Sheet Creator** — compare Wang/dual-grid/sheet-layout vocabulary with painter grammar & arm A′ (generated views fail geometry rule); refs/REFS.md.
-- **Assess Craft RPGs** — 5ft maps, party tokens, AI GM dialogues (hosted; keeps offline pipeline); refs/REFS.md.
+Every item's ref is in [refs/REFS.md](refs/REFS.md).
+
+- [ ] [ludo-directional] Assess Ludo concept→3D→rig→sheet (rights, exports, code/repro) vs geometry bake across 8+1 views (verify top).
+- [ ] [diorama] Assess Diorama palette/dither/ink & per-entity checks on one offline bake; keep 9-view export contract.; platform: ../isoroll-module/ROADMAP.md [isoroll-2].
+- [ ] [t3-video] Assess T3-Video hardware, licence & asset fit; keep geometry-to-sprite contract.
+- [ ] [soundbox] Assess Soundbox offline SFX/ambience (compat, licence, export).
+- [ ] [idol] Assess Gaussian-splat prop views vs frozen contract (hidden faces, scale, hardware, licence).
+- [ ] [scenario-3d-os] Assess Scenario 3D OS & agent skills for offline 3D/iso sprite generation.
+- [ ] [isoroll-environment-life] Compare one bounded env-life example vs geometry/sprite/playback constraints.
+- [ ] [gpu-unlock] Assess compute-bound workload transfer to our GPU/pipeline (hardware, precision, whole-task).
+- [ ] [anatomy] Assess Anatomy on one bounded iso/temporal example vs verified geometry & Foundry playback.
+- [ ] [rated-tools] Assess Higgsfield media export/rights/repro for illustrations (no sprite/geometry contract).
+- [ ] [web-motion] Assess web-motion preview/playback fit while keeping deterministic geometry.
+- [ ] [pixelfx-sheets] Assess patch-gg/pixelfx sheet exporter & acting vocabulary (wind-up, freeze, recovery) for isoroll animations.
+- [ ] [nvidia-motionbricks] Assess NVIDIA MotionBricks for offline character rig/animation.
+- [ ] [qwen-turbo-comfy] Assess Qwen-Image-2.1-Turbo GGUF VRAM & ComfyUI compat vs SDXL/NB.
+- **[animater]** Assess Animater compat with Isoroll projection, elevation & occlusion.
+- **[modder-patterns]** Assess Universal Modder discovery/asset/live-verify patterns vs our workflow.
+- **[object-brush]** Compare object-brush controls vs frozen painter grammar.
+- **[unimate]** Assess UniMate (licence, rig, hardware, foot contact) for 8+1 geometry bake.
+- **Assess CapCut & Drift** (promo/devlog vs session capture; neither alters sprite pipeline) — ../../core/ROADMAP.md.
+- **Assess Beakman level-creation process** (Barrow-and-Blade reel) — small scoping pass.
+- **Assess PixelLab & Sprite Sheet Creator** — compare Wang/dual-grid/sheet-layout vocabulary with painter grammar & arm A′ (generated views fail geometry rule).
+- **Assess Craft RPGs** — 5ft maps, party tokens, AI GM dialogues (hosted; keeps offline pipeline).
 - **Brightness QC post-batch** — opaque-mean < 10 → flag (PIL).
 - **`getdata` deprecated (Pillow 14)** — `sheet_grid.py:63`, `sheet_qc.py:34`, and tests.
 
@@ -150,6 +153,7 @@ Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory a
 - **Neural 3D runtime stylization (`AnyStyle 3DGS`, `StyleGaussian`, `Diffutoon-2` / `arXiv:2611.30945`, Disney multi-layer 3DGS):** killed 2026-11-28 (N1 gate, `design/npr-techniques-matrix.md`) — 12–24 GB VRAM exceeds 3050 6 GB; breaks 9-view geometry and 16.7 ms mobile budget.
 - **2D cutout puppets (`Animated Drawings`):** killed 2026-11-28 (T3a + Lucas `nao`) — mirror fails 8+1 views.
 - **Per-frame hand-drawn 2D (`Eternal Life of Goldman` workflow):** rejected 2026-11-28 (`DfIuElQAQcN`) — up to 1 year/area violates minute-scale content generation (kept as visual bar only).
+- **Caster grids `c4|c8|c16` and a blob foot shadow:** dropped 2026-12-01 — Lucas picked the full mesh; the lost foot shadow was a bias bug, fixed at its root.
 - **Study #2 variants dropped 2026-12-01 (Lucas):** AA `legacy|msaa|preink|analytic|ss15|ss15n` + `bandaa` (`ss15n`=`ss15c` to the eye, ss15c cheaper on high dpi; analytic jaggies; bandaa no effect); blob proxy (vanished near floor props); `shmode=legacy` (split casts brazier shadows); caster `c2` (self-shadow specks); `rscale<1` as default (reads as pixel art: weak-phone lever, `#4A`); TAA/TSR (ghosting under koma-otoshi).
 - **#5 Stylized Realism (`D.O.R.F.`, `Shadowglass`):** dropped 2026-11-29 (Lucas Lab v2.5 verdict) — normal-map dynamic lighting (`Pixel Art Lighter`) promoted to Transversal Layer across the 4 remaining styles.
 - **Multi-style NPR patched over Observatório's monolithic `MeshStandardMaterial` (`lab.html` v1–v3):** rejected 2026-11-29 (Lucas Lab v3 verdict: `#1` and `#2` both *Fraco*) — leaks PBR shadow gradients and reads as generic old cel-shading with high token burn; replaced by isolated per-style studies built from scratch against reference targets.
