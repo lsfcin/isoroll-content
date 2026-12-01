@@ -2,12 +2,12 @@
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
-import { actorBounds } from './npr-shadow-proxies.js';
+import { actorBounds, withDepthSwap, LAYER_ACTOR } from './npr-shadow-proxies.js';
+import { parseActorShadow } from './npr-actor-shadow.js';
 import { createGroundShadow, GROUND_SIZE } from './npr-ground-shadow.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
-const LAYER_ACTOR = 1;
 const EDGE_MODES = { hard: 0, aa: 1, soft: 2, ch: 3, pcss: 4 }; // shedge URL param -> uShEdge
 export const SH_FLOOR_DEFAULT = 0.2; // shfloor: faintest brazier shadow opacity once faded (never 0: a shadow never vanishes)
 export const SH_FADE_K_DEFAULT = 0.35; // shfadek: opacity lost per e-fold of the blocker-receiver gap (a 1 m gap is about half opacity)
@@ -90,20 +90,6 @@ function setBrazierMapGeometry(ms, cam) {
   ms.set(cam.far * cam.near / span, cam.far / span, 0, 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
 }
 
-// Swaps the depth material (mats.forMesh) onto casters under swapRoots, runs draw(), then restores everything.
-function withDepthSwap(swapRoots, mats, draw) {
-  const hidden = [], swapped = [];
-  for (const root of swapRoots) root.traverse(o => {
-    if (!o.isMesh || !o.visible) return;
-    if (o.userData.noShadow || o.userData.isHull) { hidden.push(o); o.visible = false; return; }
-    swapped.push([o, o.material]);
-    o.material = mats.forMesh(o);
-  });
-  draw();
-  for (const [o, m] of swapped) o.material = m;
-  for (const o of hidden) o.visible = true;
-}
-
 export function createShadows(renderer) {
   const u = {
     tShadow: { value: null }, tDynShadow: { value: null },
@@ -131,6 +117,8 @@ export function createShadows(renderer) {
   const ground = createGroundShadow(renderer, u, makeRT(GROUND_SIZE));
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
+  const projectedActors = parseActorShadow(location.search).proj; // actsh=proj: the actors' ground shadows are drawn flat by npr-actor-shadow.js, the actor maps stay all lit
+  let actorMapsLit = false;
 
   function renderStatic(scene, sunCam, opts, mat) {
     withDepthSwap([scene], mat, () => {
@@ -156,7 +144,15 @@ export function createShadows(renderer) {
     }
   }
 
+  // actsh=proj: no actor depth pass at all; the three actor maps are cleared to "all lit" once, so the shader reads no actor shadow.
+  function clearActorMapsOnce() {
+    if (actorMapsLit) return;
+    for (const rt of [dyn.rt, ...ptDynRTs]) clearTo(renderer, rt);
+    actorMapsLit = true;
+  }
+
   function renderDynamic(scene, sunCam, roots, mat, opts) {
+    if (projectedActors) return clearActorMapsOnce();
     box.makeEmpty();
     roots.forEach(r => actorBounds(r, box));
     fitDynamicCamera(dynCam, sunCam, box.isEmpty() ? ORIGIN_BOX : box, dyn.size);

@@ -1,5 +1,6 @@
 // Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, then the AA passes of npr-aa.js.
 import { applyAa, renderFinal } from './npr-aa.js';
+import { createActorShadow } from './npr-actor-shadow.js';
 
 const OUTLINE_CODE = { tinted: 0.0, hull: 1.0, dark: 2.0, off: 3.0 };
 
@@ -78,7 +79,11 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
 
   camera.layers.enable(1); // actors live on layer 1 so shadow cameras can include or skip them
   const timed = opts.timePass ?? ((name, fn) => fn()); // GPU timing per pass, only with ?prof=1
-  timed('shadows', () => rig.shadows.render(scene, sunCam, opts));
+  if (rig.actorSh === undefined) rig.actorSh = createActorShadow(renderer, rig.shared); // null unless actsh=proj or ctshadow=1
+  timed('shadows', () => {
+    rig.shadows.render(scene, sunCam, opts);
+    rig.actorSh?.prepare(scene, rig.targets.beauty, opts);
+  });
 
   // Pass 2: Beauty Toon pass (with MSAA when enabled)
   timed('beauty', () => {
@@ -87,6 +92,7 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
     renderer.clear();
     renderer.render(scene, camera);
   });
+  if (rig.actorSh) timed('actsh', () => rig.actorSh.draw(scene, camera, opts, rig.targets.beauty)); // flat actor shadows over the beauty target
   const sceneDraws = renderer.info.render.calls;
 
   const needEdgePass = modeCode === 0.0 || modeCode === 2.0 || (modeCode === 1.0 && opts.worldOutline > 0.015);
