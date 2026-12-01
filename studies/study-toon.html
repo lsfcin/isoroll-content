@@ -117,7 +117,6 @@
         <em id="tintLbl">35%</em>
       </label>
       <div class="btn-row">
-        <button id="aaBtn" class="mini active-toggle">AA (MSAA+FXAA): ON</button>
         <button id="hierBtn" class="mini active-toggle">Hierarquia: ON</button>
       </div>
     </section>
@@ -165,6 +164,22 @@
       <div class="btn-row">
         <button data-shbias="legacy" class="mini active-toggle">Bias: legacy</button>
         <button data-shbias="slope" class="mini">Bias: slope</button>
+      </div>
+    </section>
+
+    <section class="panel-group">
+      <span class="group-label">AA: legacy/off/msaa/fxaa/preink/analytic/ss15</span>
+      <div class="btn-row">
+        <button data-aa="legacy" class="mini active-toggle">AA: legacy</button>
+        <button data-aa="off" class="mini">AA: off</button>
+        <button data-aa="msaa" class="mini">AA: msaa</button>
+        <button data-aa="fxaa" class="mini">AA: fxaa</button>
+      </div>
+      <div class="btn-row">
+        <button data-aa="preink" class="mini">AA: preink</button>
+        <button data-aa="analytic" class="mini">AA: analytic</button>
+        <button data-aa="ss15" class="mini">AA: ss15</button>
+        <button id="bandaaBtn" class="mini">Faixas AA (fwidth): OFF</button>
       </div>
     </section>
 

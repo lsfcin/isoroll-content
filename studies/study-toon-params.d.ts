@@ -8,7 +8,8 @@ export function createToonState(): {
     worldOutline: number;
     tintStrength: number;
     bands: number;
-    aaOn: boolean;
+    aa: string;
+    bandaa: string;
     hierarchyOn: boolean;
     proxyOn: boolean;
     proxyStrength: number;

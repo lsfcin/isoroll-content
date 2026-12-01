@@ -11,6 +11,7 @@ export function createSharedUniforms(shadows) {
     tPtShadow0: { value: shadows.ptRTs[0].texture },
     tPtShadow1: { value: shadows.ptRTs[1].texture },
     uInkCrush: { value: 0.0 },
+    uBandAA: { value: 0.0 },
     uPtShadowTexel: { value: new THREE.Vector2(1.0 / PT_SHADOW_SIZE, 1.0 / PT_SHADOW_SIZE) },
     uPtVP0: { value: new THREE.Matrix4() },
     uPtVP1: { value: new THREE.Matrix4() },

@@ -1,4 +1,6 @@
-// GLSL for the Study #2 composite (sky, outlines, grain) and FXAA full-screen passes.
+// GLSL for the Study #2 composite pass (sky, outlines, grain); the FXAA and resolve passes live in npr-aa-glsl.js.
+import { INK_AA_FRAG } from './npr-aa-glsl.js';
+
 export const COMP_FRAG = `
   precision highp float;
   uniform sampler2D tBeauty;
@@ -17,7 +19,7 @@ export const COMP_FRAG = `
   uniform float uWorldOutline;
   uniform float uDpr;
   varying vec2 vUv;
-
+${INK_AA_FRAG}
   vec3 toSRGB(vec3 c) {
     vec3 x = clamp(c, 0.0, 1.0);
     return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
@@ -71,7 +73,7 @@ export const COMP_FRAG = `
       float lo = effScale < 1.0 ? mix(0.46, 0.20, effScale) : 0.18;
       float hi = effScale < 1.0 ? mix(0.80, 0.52, effScale) : 0.52;
       float alphaScale = effScale < 1.0 ? clamp(effScale * 1.05, 0.45, 1.0) : 1.0;
-      float ink = smoothstep(lo, hi, bestE) * alphaScale;
+      float ink = mix(smoothstep(lo, hi, bestE), inkCoverage(bestE, lo, hi), uInkCov) * alphaScale;
 
       vec3 inkCol = uInkColor;
       if (uOutlineMode < 0.5) {
@@ -91,49 +93,5 @@ export const COMP_FRAG = `
       finalSrgb = clamp(finalSrgb + vec3(n * 0.032), 0.0, 1.0);
     }
     gl_FragColor = vec4(finalSrgb, 1.0);
-  }
-`;
-
-// Compact 5-tap FXAA pass on sRGB buffer to eliminate diagonal stair-stepping ("serrilhado")
-export const FXAA_FRAG = `
-  precision highp float;
-  uniform sampler2D tComp;
-  uniform vec2 uTexel;
-  uniform float uAaOn;
-  varying vec2 vUv;
-
-  float luma(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
-
-  void main() {
-    vec3 cM = texture2D(tComp, vUv).rgb;
-    if (uAaOn < 0.5) {
-      gl_FragColor = vec4(cM, 1.0);
-      return;
-    }
-    vec3 cNW = texture2D(tComp, vUv + vec2(-uTexel.x, uTexel.y)).rgb;
-    vec3 cNE = texture2D(tComp, vUv + vec2(uTexel.x, uTexel.y)).rgb;
-    vec3 cSW = texture2D(tComp, vUv + vec2(-uTexel.x, -uTexel.y)).rgb;
-    vec3 cSE = texture2D(tComp, vUv + vec2(uTexel.x, -uTexel.y)).rgb;
-
-    float lNW = luma(cNW), lNE = luma(cNE), lSW = luma(cSW), lSE = luma(cSE), lM = luma(cM);
-    float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
-    float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
-    float contrast = lMax - lMin;
-    if (contrast < max(0.0312, lMax * 0.125)) {
-      gl_FragColor = vec4(cM, 1.0);
-      return;
-    }
-
-    vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
-    float dirReduce = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
-    float rcpMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
-    dir = clamp(dir * rcpMin, vec2(-4.0), vec2(4.0)) * uTexel;
-
-    vec3 rgbA = 0.5 * (texture2D(tComp, vUv + dir * (1.0 / 3.0 - 0.5)).rgb +
-                       texture2D(tComp, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
-    vec3 rgbB = rgbA * 0.5 + 0.25 * (texture2D(tComp, vUv + dir * -0.5).rgb +
-                                     texture2D(tComp, vUv + dir * 0.5).rgb);
-    float lB = luma(rgbB);
-    gl_FragColor = vec4((lB < lMin || lB > lMax) ? rgbA : rgbB, 1.0);
   }
 `;

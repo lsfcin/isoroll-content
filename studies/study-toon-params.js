@@ -2,6 +2,7 @@
 import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, clamp, startSpell } from './study-toon-motion.js';
+import { parseAa } from './npr-aa.js';
 
 // Shadow variants (first value = default, today's behaviour); the dock buttons and the URL share these.
 export const SHADOW_PARAMS = {
@@ -14,7 +15,7 @@ export function createToonState() {
   return {
     preset: 'orbitals', actorMode: 'glb', stageMode: 's1', normalMapOn: true, outlineMode: 'dark',
     lineScale: p.defaultLineScale, worldOutline: p.defaultWorldOutline, tintStrength: p.defaultTintStrength, bands: p.defaultBands,
-    aaOn: true, hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
+    aa: 'legacy', bandaa: '0', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
     shmode: 'legacy', selfsh: '1', shproxy: 'full', pcf: 'cross5', shbias: 'legacy'
@@ -36,12 +37,14 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   if (has('worldOutline')) state.worldOutline = clamp(Number(qs.get('worldOutline')), 0, 1);
   if (has('tint')) state.tintStrength = clamp(Number(qs.get('tint')), 0, 1);
   if (has('proxyStrength')) state.proxyStrength = clamp(Number(qs.get('proxyStrength')), 0, 1);
-  for (const [param, key] of [['aa', 'aaOn'], ['hier', 'hierarchyOn'], ['proxy', 'proxyOn'], ['rim', 'rimOn'], ['spec', 'specOn'], ['lights', 'localLightsOn']]) {
+  for (const [param, key] of [['hier', 'hierarchyOn'], ['proxy', 'proxyOn'], ['rim', 'rimOn'], ['spec', 'specOn'], ['lights', 'localLightsOn']]) {
     if (has(param)) state[key] = qs.get(param) !== '0';
   }
   if (has('term')) state.termOn = qs.get('term') === '1';
   if (has('particles')) { state.particlesOn = qs.get('particles') === '1'; particles.setVisible(state.particlesOn); }
   for (const [key, values] of Object.entries(SHADOW_PARAMS)) if (values.includes(qs.get(key))) state[key] = qs.get(key);
+  state.aa = parseAa(qs.get('aa')) ?? state.aa; // aa=1|0 still mean legacy|off
+  if (qs.get('bandaa') === '1') state.bandaa = '1';
   if (qs.get('vfx')) state.vfxMode = qs.get('vfx');
   if (qs.get('cadence') === '60') state.cadence12 = false;
   if (qs.get('guardian') === '0') { state.showGuardian = false; actors.setGuardianVisible(false); }

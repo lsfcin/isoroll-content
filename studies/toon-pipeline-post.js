@@ -1,10 +1,10 @@
-// Study #2 full-screen passes: edge mask, composite and FXAA, each a quad scene with its own uniforms.
+// Study #2 full-screen passes: edge mask and composite, each a quad scene with its own uniforms.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { FULLSCREEN_VERT, MASK_FRAG } from './toon-glsl-gbuffer.js';
-import { COMP_FRAG, FXAA_FRAG } from './toon-glsl-post.js';
+import { COMP_FRAG } from './toon-glsl-post.js';
 
-function createPass(quadGeo, uniforms, fragmentShader) {
+export function createPass(quadGeo, uniforms, fragmentShader) {
   const scene = new THREE.Scene();
   const mat = new THREE.ShaderMaterial({
     uniforms, vertexShader: FULLSCREEN_VERT, fragmentShader,
@@ -45,21 +45,14 @@ export function createPostPasses(targets, dummyTex, shared) {
     uOutlineMode: { value: 2.0 },
     uTintStrength: shared.uTintStrength,
     uWorldOutline: { value: PALETTES.orbitals.defaultWorldOutline },
-    uDpr: { value: 1.0 }
+    uDpr: { value: 1.0 },
+    uInkCov: { value: 0.0 }
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
-
-  const fxaaUniforms = {
-    tComp: { value: targets.comp.texture },
-    uTexel: { value: new THREE.Vector2(1 / 960, 1 / 600) },
-    uAaOn: { value: 1.0 }
-  };
-  const fxaa = createPass(quadGeo, fxaaUniforms, FXAA_FRAG);
 
   return {
     quadGeo, orthoCam,
     maskUniforms, maskScene: mask.scene, maskMat: mask.mat,
-    compUniforms, compScene: comp.scene, compMat: comp.mat,
-    fxaaUniforms, fxaaScene: fxaa.scene, fxaaMat: fxaa.mat
+    compUniforms, compScene: comp.scene, compMat: comp.mat
   };
 }

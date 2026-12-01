@@ -55,7 +55,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
       el.classList.toggle('active-toggle', on);
     };
     setToggle('#normalMapBtn', state.normalMapOn, 'Normal + Relevo (Alpha)');
-    setToggle('#aaBtn', state.aaOn, 'AA (MSAA+FXAA)');
+    setToggle('#bandaaBtn', state.bandaa === '1', 'Faixas AA (fwidth)');
+    all('[data-aa]').forEach(b => b.classList.toggle('active-toggle', b.dataset.aa === state.aa));
     setToggle('#hierBtn', state.hierarchyOn, 'Hierarquia');
     setToggle('#lightsBtn', state.localLightsOn, 'Luzes Ocluídas');
     setToggle('#proxyBtn', state.proxyOn, 'Proxy Normal');
@@ -136,7 +137,8 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   slider('#proxySlider', 'proxyStrength', 0, 1, 100);
 
   on('#normalMapBtn', flip('normalMapOn'));
-  on('#aaBtn', flip('aaOn'));
+  on('#bandaaBtn', () => { state.bandaa = state.bandaa === '1' ? '0' : '1'; });
+  all('[data-aa]').forEach(b => { b.onclick = () => { state.aa = b.dataset.aa; updateLabels(); }; });
   on('#hierBtn', flip('hierarchyOn'));
   on('#lightsBtn', flip('localLightsOn'), true);
   on('#proxyBtn', flip('proxyOn'));
@@ -162,7 +164,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#phoneBtn').textContent = mobile ? 'Tela PC' : 'Celular 390px';
   };
   $('#exportBtn').onclick = async () => {
-    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aaOn} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${['shmode', 'selfsh', 'shproxy', 'pcf', 'shbias'].map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;
+    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aa} bandaa=${state.bandaa} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${['shmode', 'selfsh', 'shproxy', 'pcf', 'shbias'].map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;
     try { await navigator.clipboard.writeText(msg); $('#exportBtn').textContent = 'Copiado!'; setTimeout(() => { $('#exportBtn').textContent = 'Copiar veredito'; }, 1400); }
     catch { prompt('Copiar telemetria:', msg); }
   };

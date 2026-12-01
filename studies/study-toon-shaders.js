@@ -1,4 +1,4 @@
-// Pure NPR ShaderMaterial v2 pipeline for Isolated Study #2: zero gradients, real shadowed local lights, MSAA+FXAA, continuous thin hierarchical outlines.
+// Pure NPR ShaderMaterial v2 pipeline for Isolated Study #2: zero gradients, real shadowed local lights, MSAA/FXAA variants, continuous thin hierarchical outlines.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { makeTargets, resizeRig, disposeTargets } from './toon-pipeline-targets.js';
@@ -8,6 +8,7 @@ import {
   createSurfaceMaterialFactory, createHullMaterialFactory
 } from './toon-pipeline-materials.js';
 import { createPostPasses } from './toon-pipeline-post.js';
+import { createAaPasses } from './npr-aa.js';
 import { renderFrame } from './toon-pipeline-render.js';
 
 export function createToonPipeline(renderer) {
@@ -20,11 +21,12 @@ export function createToonPipeline(renderer) {
 
   const targets = makeTargets(960, 600, 0);
   const post = createPostPasses(targets, dummyTex, shared);
+  const aaPasses = createAaPasses(post.quadGeo, targets);
   const { compUniforms } = post;
 
   const rig = {
-    renderer, shared, shadows, getEdgeMat, ...post,
-    targets, currentSamples: 0, lastCssW: 960, lastCssH: 600, lastDpr: 1.0
+    renderer, shared, shadows, getEdgeMat, ...post, ...aaPasses,
+    targets, currentSamples: 0, ss: 1, lastCssW: 960, lastCssH: 600, lastDpr: 1.0
   };
 
   function applyPalette(key) {
@@ -77,7 +79,7 @@ export function createToonPipeline(renderer) {
     dummyTex.dispose();
     shadows.dispose();
     disposeTargets(rig.targets);
-    post.maskMat.dispose(); post.compMat.dispose(); post.fxaaMat.dispose(); post.quadGeo.dispose();
+    post.maskMat.dispose(); post.compMat.dispose(); aaPasses.aaMats.forEach(m => m.dispose()); post.quadGeo.dispose();
     for (const m of edgeMats.values()) m.dispose();
   }
 

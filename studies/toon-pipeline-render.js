@@ -1,11 +1,11 @@
-// Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, FXAA.
+// Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, then the AA passes of npr-aa.js.
 import * as THREE from './vendor/index.js';
-import { rebuildTargets } from './toon-pipeline-targets.js';
+import { applyAa, renderBeautyAa, renderFinal } from './npr-aa.js';
 
 const OUTLINE_CODE = { tinted: 0.0, hull: 1.0, dark: 2.0, off: 3.0 };
 
 function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
-  const { shared, maskUniforms, compUniforms, fxaaUniforms } = rig;
+  const { shared, maskUniforms, compUniforms } = rig;
   shared.uBands.value = opts.bands;
   shared.uProxyStrength.value = opts.proxyOn ? opts.proxyStrength : 0.0;
   shared.uTermOn.value = opts.termOn ? 1.0 : 0.0;
@@ -19,7 +19,7 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
   camera.getWorldDirection(shared.uViewDir.value).negate().normalize();
 
   const orthoSpan = Math.max(1.0, camera.top - camera.bottom);
-  const pxH = Math.max(1.0, rig.targets.h / Math.max(1.0, rig.lastDpr));
+  const pxH = Math.max(1.0, rig.targets.h / Math.max(1.0, rig.lastDpr * rig.ss));
   shared.uHullWorldWidth.value = opts.lineScale * 1.10 * (orthoSpan / pxH);
 
   maskUniforms.uOutlineMode.value = modeCode;
@@ -35,8 +35,6 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
   compUniforms.uHasBackdrop.value = 0.0;
   compUniforms.uGrainOn.value = 0.0;
   compUniforms.uTime.value = opts.time;
-
-  fxaaUniforms.uAaOn.value = opts.aaOn ? 1.0 : 0.0;
 }
 
 // Pass 3 & 4: Edge G-buffer + 1-pass Roberts Cross Edge Mask
@@ -67,13 +65,7 @@ function renderEdgePass(rig, scene, camera) {
 
 export function renderFrame(rig, scene, camera, sunCam, opts) {
   const { renderer } = rig;
-  const wantSamples = opts.aaOn && renderer.capabilities.isWebGL2
-    ? Math.min(renderer.capabilities.maxSamples || 0, rig.lastCssW < 650 ? 2 : 4)
-    : 0;
-  if (wantSamples !== rig.currentSamples) {
-    rig.currentSamples = wantSamples;
-    rebuildTargets(rig, rig.targets.w, rig.targets.h, rig.currentSamples);
-  }
+  const aa = applyAa(rig, opts);
 
   const modeCode = OUTLINE_CODE[opts.outlineMode] ?? 2.0;
   const useHull = modeCode === 1.0;
@@ -97,14 +89,14 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   const needEdgePass = modeCode === 0.0 || modeCode === 2.0 || (modeCode === 1.0 && opts.worldOutline > 0.015);
   if (needEdgePass) renderEdgePass(rig, scene, camera);
 
+  renderBeautyAa(rig, aa); // preink: FXAA on the beauty only, before ink is composited
+
   // Pass 5: Composite + sub-pixel continuous outline -> compRT
   renderer.setRenderTarget(rig.targets.comp);
   renderer.clear();
   renderer.render(rig.compScene, rig.orthoCam);
 
-  // Pass 6: Final lightweight FXAA pass -> screen
-  renderer.setRenderTarget(null);
-  renderer.clear();
-  renderer.render(rig.fxaaScene, rig.orthoCam);
+  // Pass 6: FXAA, plain copy or ss15 resolve -> screen
+  renderFinal(rig, aa);
   return sceneDraws;
 }
