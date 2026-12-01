@@ -2,16 +2,17 @@
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
-import { actorBounds, casterGeometryFor, disposeCasters } from './npr-shadow-proxies.js';
+import { actorBounds } from './npr-shadow-proxies.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
 const LAYER_ACTOR = 1;
 const EDGE_MODES = { hard: 0, aa: 1, soft: 2 }; // shedge URL param -> uShEdge
-const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5 };
+const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
+// Depth bias in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
+const BIAS_M = { sun: 0.064, dynScenery: 0.008, dynActor: 0.02, ptDynScenery: 0.01, ptDynActor: 0.04 };
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
 
-const NO_CUTOUT = {}; // stands in for a mesh with no alpha cut-out map
 const ORIGIN_BOX = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); // stands in for the actors' bounds when there are none
 
 const makeRT = size => new THREE.WebGLRenderTarget(size, size, {
@@ -49,7 +50,8 @@ function createMap(size, slots) {
   return map;
 }
 
-// Orthographic fit of cam to the world box in sunCam's light space: min side, 0.5 m side steps, centre snapped to the texel grid.
+// Orthographic fit of cam to the world box in sunCam's light space: min side, 0.5 m side steps, centre snapped to the texel grid,
+// near/far hugging the box along the light (plus DYN.reach behind it for the shadow to land).
 function fitDynamicCamera(cam, sunCam, box, size) {
   const e = sunCam.matrixWorld.elements;
   const axes = [new THREE.Vector3(e[0], e[1], e[2]), new THREE.Vector3(e[4], e[5], e[6]), new THREE.Vector3(e[8], e[9], e[10])];
@@ -62,27 +64,29 @@ function fitDynamicCamera(cam, sunCam, box, size) {
   const side = Math.max(DYN.minSide, Math.ceil(extent / DYN.quant) * DYN.quant);
   const texel = side / size;
   const cx = Math.round((lo[0] + hi[0]) / 2 / texel) * texel, cy = Math.round((lo[1] + hi[1]) / 2 / texel) * texel;
-  Object.assign(cam, { left: -side / 2, right: side / 2, top: side / 2, bottom: -side / 2, near: sunCam.near, far: sunCam.far });
+  const depth = hi[2] - lo[2] + 2 * DYN.margin + DYN.reach;
+  Object.assign(cam, { left: -side / 2, right: side / 2, top: side / 2, bottom: -side / 2, near: DYN.near, far: DYN.near + depth });
   cam.quaternion.copy(sunCam.quaternion);
   cam.position.set(0, 0, 0).addScaledVector(axes[0], cx).addScaledVector(axes[1], cy)
-    .addScaledVector(axes[2], (lo[2] + hi[2]) / 2 + (sunCam.near + sunCam.far) / 2);
+    .addScaledVector(axes[2], hi[2] + DYN.margin + DYN.near);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
 }
 
-// Swaps depth material (mats.forMesh) and optionally geometry onto casters under swapRoots, runs draw(), then restores everything.
-function withDepthSwap(swapRoots, mats, geoFor, draw) {
+// A world-unit depth bias as the normalised depth of an orthographic map (its depth is linear between near and far).
+const orthoBias = (cam, metres) => metres / (cam.far - cam.near);
+
+// Swaps the depth material (mats.forMesh) onto casters under swapRoots, runs draw(), then restores everything.
+function withDepthSwap(swapRoots, mats, draw) {
   const hidden = [], swapped = [];
   for (const root of swapRoots) root.traverse(o => {
     if (!o.isMesh || !o.visible) return;
     if (o.userData.noShadow || o.userData.isHull) { hidden.push(o); o.visible = false; return; }
-    swapped.push([o, o.material, o.geometry]);
-    const g = geoFor?.(o);
-    o.material = mats.forMesh(g ? NO_CUTOUT : o); // a coarse caster has no uv: it casts through the plain depth material
-    if (g) o.geometry = g;
+    swapped.push([o, o.material]);
+    o.material = mats.forMesh(o);
   });
   draw();
-  for (const [o, m, g] of swapped) { o.material = m; o.geometry = g; }
+  for (const [o, m] of swapped) o.material = m;
   for (const o of hidden) o.visible = true;
 }
 
@@ -92,7 +96,10 @@ export function createShadows(renderer) {
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
-    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 }
+    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
+    uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
+    uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
+    uPtDepthK: { value: 0 } // far * near / (far - near) of the brazier cameras: normalised depth per metre is K / distance^2
   };
   const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel });
   const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel });
@@ -102,12 +109,13 @@ export function createShadows(renderer) {
   u.tPtDyn0.value = ptDynRTs[0].texture;
   u.tPtDyn1.value = ptDynRTs[1].texture;
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
+  u.uPtDepthK.value = ptCams[0].far * ptCams[0].near / (ptCams[0].far - ptCams[0].near);
   const mats = depthMaterials(THREE.BackSide);
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
 
   function renderStatic(scene, sunCam, opts, mat) {
-    withDepthSwap([scene], mat, null, () => {
+    withDepthSwap([scene], mat, () => {
       drawTo(renderer, sun.rt, scene, sunCam);
       if (!opts.localLightsOn) return;
       for (let i = 0; i < 2; i++) drawTo(renderer, ptRTs[i], scene, ptCams[i]);
@@ -135,8 +143,11 @@ export function createShadows(renderer) {
     roots.forEach(r => actorBounds(r, box));
     fitDynamicCamera(dynCam, sunCam, box.isEmpty() ? ORIGIN_BOX : box, dyn.size);
     dyn.sync(dynCam);
+    const sceneryBias = orthoBias(dynCam, BIAS_M.dynScenery);
+    const actorBias = orthoBias(dynCam, BIAS_M.dynActor);
+    u.uDynBias.value.set(sceneryBias, actorBias);
     dynCam.layers.set(LAYER_ACTOR);
-    withDepthSwap(roots, mat, casterGeometryFor(opts.shcaster), () => {
+    withDepthSwap(roots, mat, () => {
       drawTo(renderer, dyn.rt, scene, dynCam);
       if (opts.localLightsOn) drawActorsToPoints(scene, box);
     });
@@ -156,6 +167,7 @@ export function createShadows(renderer) {
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
       if (opts.shadowDirty !== false) renderStatic(scene, sunCam, opts, mats);
       sun.sync(sunCam);
+      u.uSunBias.value = orthoBias(sunCam, BIAS_M.sun);
       renderDynamic(scene, sunCam, roots, mats, opts);
       this.draws = renderer.info.render.calls - calls0;
     },
@@ -163,7 +175,6 @@ export function createShadows(renderer) {
       sun.rt.dispose(); dyn.rt.dispose();
       for (const rt of [...ptRTs, ...ptDynRTs]) rt.dispose();
       mats.dispose();
-      disposeCasters();
     }
   };
 }

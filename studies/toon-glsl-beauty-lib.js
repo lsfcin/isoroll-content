@@ -10,6 +10,7 @@ export const BEAUTY_VERT = `
   uniform mat4 uPtVP0;
   uniform mat4 uPtVP1;
   uniform float uProxyStrength;
+  uniform float uIsActor;
   varying vec3 vColor;
   varying vec2 vUv;
   varying vec3 vWorldPos;
@@ -23,6 +24,8 @@ export const BEAUTY_VERT = `
   varying vec4 vDynClip;
   varying vec4 vPtClip0;
   varying vec4 vPtClip1;
+  varying vec4 vPtDynClip0;
+  varying vec4 vPtDynClip1;
   void main() {
     vColor = color;
     vUv = uv;
@@ -37,12 +40,16 @@ export const BEAUTY_VERT = `
     vGeoNorm = geoWorld;
     vShadeNorm = normalize((modelMatrix * vec4(shadeLocal, 0.0)).xyz);
     vViewShadeNorm = normalize(normalMatrix * shadeLocal);
-    // Reduced normal bias to prevent light leaking while synced 12fps shadows prevent walking flicker
-    vec4 biasedWp = vec4(wp.xyz + geoWorld * 0.025, 1.0);
-    vLightClip = uLightVP * biasedWp;
-    vDynClip = uDynVP * biasedWp;
-    vPtClip0 = uPtVP0 * biasedWp;
-    vPtClip1 = uPtVP1 * biasedWp;
+    // Normal offset against self-shadow. The scenery maps hold scenery, so scenery needs it there; the actor-only maps
+    // hold no scenery, so scenery gets none there (it would lift the ground off a foot's contact shadow) and actors a small one.
+    vec4 sceneryWp = vec4(wp.xyz + geoWorld * 0.025, 1.0);
+    vec4 actorMapWp = vec4(wp.xyz + geoWorld * (uIsActor > 0.5 ? 0.025 : 0.0), 1.0);
+    vLightClip = uLightVP * sceneryWp;
+    vDynClip = uDynVP * actorMapWp;
+    vPtClip0 = uPtVP0 * sceneryWp;
+    vPtClip1 = uPtVP1 * sceneryWp;
+    vPtDynClip0 = uPtVP0 * actorMapWp;
+    vPtDynClip1 = uPtVP1 * actorMapWp;
     gl_Position = projectionMatrix * viewMatrix * wp;
   }
 `;
@@ -108,10 +115,12 @@ export const BEAUTY_FRAG_DECLS = `
   varying vec4 vDynClip;
   varying vec4 vPtClip0;
   varying vec4 vPtClip1;
+  varying vec4 vPtDynClip0;
+  varying vec4 vPtDynClip1;
 
 `;
 
-export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
+export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
     float dist = length(delta);
     if (dist >= uPtRad) return vec3(0.0);
@@ -119,7 +128,7 @@ export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, samp
     // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
     if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
     float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, 0.0040);
-    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBinaryShadow(ptDynMap, uPtShadowTexel, ptClip, 0.0040));
+    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
     if (ptSh <= 0.01) return vec3(0.0);
 
     float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0);

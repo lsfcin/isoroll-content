@@ -3,9 +3,10 @@ import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, startSpell } from './study-toon-motion.js';
 import { AA_PARAMS, parseAa } from './npr-aa.js';
+import { clampZoom } from './npr-viewport.js';
 
 // Shadow variants kept as options (first value = default); the dock buttons and the URL share these.
-export const SHADOW_PARAMS = { selfsh: ['1', '0'], shcaster: ['c4', 'c8', 'c16', 'full'], shedge: ['hard', 'aa', 'soft'] };
+export const SHADOW_PARAMS = { selfsh: ['1', '0'], shedge: ['hard', 'aa', 'soft'] };
 
 export function createToonState() {
   const p = PALETTES.orbitals;
@@ -15,7 +16,7 @@ export function createToonState() {
     aa: 'ss15c', rscale: '1', rsup: 'linear', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
-    selfsh: '1', shcaster: 'c4', shedge: 'hard', yawshift: YAW_SHIFT_ON, yawtop: 0
+    selfsh: '1', shedge: 'hard', yawshift: YAW_SHIFT_ON, yawtop: 0
   };
 }
 
@@ -46,7 +47,6 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   if (qs.get('cadence') === '60') state.cadence12 = false;
   if (qs.get('guardian') === '0') { state.showGuardian = false; actors.setGuardianVisible(false); }
   if (qs.get('patrol') === '0' || frozen) state.autoPatrol = false;
-  if (qs.get('zoom')) state.zoom = clamp(Number(qs.get('zoom')), 0.55, 2.0);
   for (const key of ['yawshift', 'yawtop']) state[key] = yawShiftFor(Number(qs.get(key) ?? state[key]));
   const view = (qs.get('view') ?? '').toUpperCase();
   if (view === 'TOP') { state.overhead = true; sim.pitch = 1.48; }
@@ -57,6 +57,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
     document.querySelector('#phoneBtn').classList.add('active-toggle');
     document.querySelector('#phoneBtn').textContent = 'Tela PC';
   }
+  if (qs.get('zoom')) state.zoom = clampZoom(Number(qs.get('zoom')), stageWrap); // after the phone frame: it sets the minimum
   sim.holdFire = qs.get('fire') === '1';
   if (sim.holdFire) {
     if (!state.autoPatrol) {

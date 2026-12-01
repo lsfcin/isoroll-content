@@ -11,6 +11,10 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform vec2 uDynTexel;
   uniform float uShSelf;
   uniform float uShEdge; // 0 hard, 1 aa, 2 soft
+  uniform float uSunBias; // depth bias per map, in normalised depth (set in JS from world metres and the map's depth range)
+  uniform vec2 uDynBias; // actor sun map: (scenery receiver, actor receiver)
+  uniform vec2 uPtDynBias; // brazier actor maps, metres: (scenery, actor)
+  uniform float uPtDepthK; // brazier cameras: normalised depth per metre at distance d is uPtDepthK / (d * d)
 
   float unpackDepth16(vec2 rg) { return rg.r + rg.g / 255.0; }
 
@@ -68,6 +72,17 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
     return shadowEdge(map, proj.xy, proj.z, texel, bias, false);
   }
 
+  // Bias in metres as the normalised depth of a brazier map (perspective: depth is not linear, w is the distance from the light).
+  float perspectiveBias(float metres, vec4 clip) {
+    return metres * uPtDepthK / max(clip.w * clip.w, 0.0001);
+  }
+
+  // Brazier actor map: scenery is never in it, so only an actor receiving its own shadow needs more than an epsilon.
+  float sampleBrazierActors(sampler2D map, vec4 clip) {
+    float metres = uIsActor > 0.5 ? uPtDynBias.y : uPtDynBias.x;
+    return sampleBinaryShadow(map, uPtShadowTexel, clip, perspectiveBias(metres, clip));
+  }
+
   // Sun map: 1 = lit (also outside the map).
   float sampleSunMap(sampler2D map, vec4 clip, vec2 texel, float bias) {
     vec3 proj = clip.xyz / max(clip.w, 0.0001) * 0.5 + 0.5;
@@ -77,9 +92,9 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
 
   // Sun visibility: static scenery map, min'ed with the dynamic actor map (unless an actor skips self-shadow).
   float sampleSunShadow(vec4 sClip, vec4 dClip, vec3 geoN) {
-    const float bias = 0.0022;
-    float lit = sampleSunMap(tShadow, sClip, uSunTexel, bias);
-    if (uIsActor < 0.5 || uShSelf > 0.5) lit = min(lit, sampleSunMap(tDynShadow, dClip, uDynTexel, bias));
+    float lit = sampleSunMap(tShadow, sClip, uSunTexel, uSunBias);
+    float dynBias = uIsActor > 0.5 ? uDynBias.y : uDynBias.x;
+    if (uIsActor < 0.5 || uShSelf > 0.5) lit = min(lit, sampleSunMap(tDynShadow, dClip, uDynTexel, dynBias));
     return lit;
   }
 
