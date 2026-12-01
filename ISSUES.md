@@ -12,8 +12,7 @@ Still over: `study-illus-shaders.js` (490), `tools/build_toon_assets.py` (871), 
 
 ## Study #2 render pipeline defects (measured 2026-11-30)
 
-- Shadow 12 fps throttle is defeated while the actor moves (`study-toon-app.js` sets `shadowDirty` on any x/z/heading change): shadow passes run every frame, ~50% of draw calls (orbitals 73 vs 35 draws/frame).
-- Actor alpha-cutout `discard` on every fragment while depth/edge passes ignore alpha; sRGB decoded with `pow(2.2)` after filtering; objId collisions in stage S0 (auto ids overrun 46–49); walkable/height functions re-describe slab geometry by hand (0.05–0.1 m drift); dead backdrop/grain uniforms and per-frame flag normals.
+- Shadow 12 fps throttle is defeated while the actor moves in `shmode=legacy` (the default): shadow passes run every frame, ~50% of draw calls. `shmode=split` fixes it; delete this entry when Lucas picks split as the default.
 [src: agent 2026-11-30]
 
 ## Study #2 AA blurs ink and texture (measured 2026-11-30)

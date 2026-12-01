@@ -14,7 +14,7 @@ export function createPass(quadGeo, uniforms, fragmentShader) {
   return { scene, mat };
 }
 
-export function createPostPasses(targets, dummyTex, shared) {
+export function createPostPasses(targets, shared) {
   const quadGeo = new THREE.PlaneGeometry(2, 2);
   const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -33,10 +33,6 @@ export function createPostPasses(targets, dummyTex, shared) {
   const compUniforms = {
     tBeauty: { value: targets.beauty.texture },
     tMask: { value: targets.edgeMask.texture },
-    tBackdrop: { value: dummyTex },
-    uHasBackdrop: { value: 0.0 },
-    uGrainOn: { value: 0.0 },
-    uTime: { value: 0.0 },
     uTexel: { value: new THREE.Vector2(1 / 960, 1 / 600) },
     uSkyTop: { value: new THREE.Color(PALETTES.orbitals.skyTop) },
     uSkyBot: { value: new THREE.Color(PALETTES.orbitals.skyBot) },

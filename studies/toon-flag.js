@@ -20,6 +20,7 @@ export function createToonFlag(scene, material) {
   mesh.userData.noShadow = true;
   scene.add(mesh);
 
+  let lastStep = null; // the wave only changes when the stepped time does (12 fps), so positions and normals are redone then
   return {
     mesh,
     setAccent(hex) {
@@ -29,7 +30,8 @@ export function createToonFlag(scene, material) {
       attr.needsUpdate = true;
     },
     update(timeStepped) {
-      if (!mesh.visible) return;
+      if (!mesh.visible || timeStepped === lastStep) return;
+      lastStep = timeStepped;
       const attr = geo.attributes.position;
       for (let i = 0; i < attr.count; i++) {
         const x = attr.getX(i);

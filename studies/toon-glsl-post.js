@@ -1,14 +1,10 @@
-// GLSL for the Study #2 composite pass (sky, outlines, grain); the FXAA and resolve passes live in npr-aa-glsl.js.
+// GLSL for the Study #2 composite pass (sky, outlines); the FXAA and resolve passes live in npr-aa-glsl.js.
 import { INK_AA_FRAG } from './npr-aa-glsl.js';
 
 export const COMP_FRAG = `
   precision highp float;
   uniform sampler2D tBeauty;
   uniform sampler2D tMask;
-  uniform sampler2D tBackdrop;
-  uniform float uHasBackdrop;
-  uniform float uGrainOn;
-  uniform float uTime;
   uniform vec2 uTexel;
   uniform vec3 uSkyTop;
   uniform vec3 uSkyBot;
@@ -28,10 +24,6 @@ ${INK_AA_FRAG}
   void main() {
     vec4 b = texture2D(tBeauty, vUv);
     vec3 sky = mix(uSkyBot, uSkyTop, smoothstep(0.06, 0.94, vUv.y));
-    if (uHasBackdrop > 0.5) {
-      vec3 bgTex = pow(max(texture2D(tBackdrop, vUv).rgb, vec3(0.0001)), vec3(2.2));
-      sky = bgTex;
-    }
     vec3 base = b.rgb + sky * (1.0 - b.a);
 
     float needPostEdge = (uOutlineMode < 0.5 || abs(uOutlineMode - 2.0) < 0.25 || (abs(uOutlineMode - 1.0) < 0.25 && uWorldOutline > 0.015)) ? 1.0 : 0.0;
@@ -87,11 +79,6 @@ ${INK_AA_FRAG}
       outCol = mix(base, inkCol, ink * 0.94);
     }
 
-    vec3 finalSrgb = toSRGB(outCol);
-    if (uGrainOn > 0.5) {
-      float n = fract(sin(dot(vUv * 512.0 + floor(uTime * 12.0) * 17.3, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-      finalSrgb = clamp(finalSrgb + vec3(n * 0.032), 0.0, 1.0);
-    }
-    gl_FragColor = vec4(finalSrgb, 1.0);
+    gl_FragColor = vec4(toSRGB(outCol), 1.0);
   }
 `;

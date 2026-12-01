@@ -31,9 +31,6 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
   compUniforms.uLineScale.value = opts.lineScale;
   compUniforms.uOutlineMode.value = modeCode;
   compUniforms.uWorldOutline.value = opts.worldOutline;
-  compUniforms.uHasBackdrop.value = 0.0;
-  compUniforms.uGrainOn.value = 0.0;
-  compUniforms.uTime.value = opts.time;
 }
 
 // Pass 3 & 4: Edge G-buffer + 1-pass Roberts Cross Edge Mask

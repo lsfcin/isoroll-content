@@ -20,7 +20,7 @@ export function createToonPipeline(renderer) {
   const { edgeMats, getEdgeMat } = createEdgeMatCache();
 
   const targets = makeTargets(960, 600, 0);
-  const post = createPostPasses(targets, dummyTex, shared);
+  const post = createPostPasses(targets, shared);
   const aaPasses = createAaPasses(post.quadGeo, targets);
   const { compUniforms } = post;
 
@@ -65,16 +65,6 @@ export function createToonPipeline(renderer) {
     }
   }
 
-  function setBackdropTexture(tex) {
-    if (tex) {
-      tex.colorSpace = THREE.NoColorSpace;
-      tex.needsUpdate = true;
-      compUniforms.tBackdrop.value = tex;
-    } else {
-      compUniforms.tBackdrop.value = dummyTex;
-    }
-  }
-
   function dispose() {
     dummyTex.dispose();
     shadows.dispose();
@@ -87,7 +77,7 @@ export function createToonPipeline(renderer) {
     createSurfaceMaterial: createSurfaceMaterialFactory(shared, dummyTex),
     createHullMaterial: createHullMaterialFactory(shared),
     resize: (cssW, cssH, dpr) => resizeRig(rig, cssW, cssH, dpr),
-    applyPalette, setLightPositions, setBackdropTexture,
+    applyPalette, setLightPositions,
     getSharedUniforms: () => shared,
     getShadowDraws: () => shadows.draws,
     render: (scene, camera, sunCam, opts) => renderFrame(rig, scene, camera, sunCam, opts),
