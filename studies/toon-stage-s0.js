@@ -1,6 +1,6 @@
 // Study #2 custom 0-UV sanctuary stage (S0): terrace, pillars, arch, braziers, pier, trees and the water disc.
 import * as THREE from './vendor/index.js';
-import { LIGHT_POSITIONS } from './toon-terrain.js';
+import { LIGHT_POSITIONS, addWater } from './toon-terrain.js';
 import { setToonAttributes, reserveObjId } from './toon-mesh.js';
 
 function addWaterDisc(ctx, pal) {
@@ -26,21 +26,22 @@ function addWaterDisc(ctx, pal) {
   m.userData.noOutline = true;
   ctx.root.add(m);
   ctx.slots.push({ mesh: m, role: 'water' });
+  addWater();
 }
 
 export function buildStageS0(ctx, pal) {
   const { addTagged } = ctx;
   addTagged('ground', 10, ({ cyl }) => {
-    cyl(4.40, 4.30, 0.24, 16, 0, -0.12, 0, pal.ground, { aoBot: 0.28, aoTop: 1.0 });
+    cyl(4.40, 4.30, 0.24, 16, 0, -0.12, 0, pal.ground, { aoBot: 0.28, aoTop: 1.0, slab: 'floor', walk: 0.38 });
     cyl(1.75, 1.82, 0.04, 16, 0, 0.01, 1.05, pal.groundAlt, { aoBot: 1.0, aoTop: 1.0 });
     cyl(1.10, 1.15, 0.05, 16, 0, 0.015, 1.05, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0, specMask: 0.2 });
   });
 
   addTagged('terrace', 14, ({ box }) => {
-    box(3.6, 0.56, 2.7, 0, 0.28, -2.35, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0 });
+    box(3.6, 0.56, 2.7, 0, 0.28, -2.35, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0, slab: 'floor' });
     box(3.1, 0.04, 2.2, 0, 0.57, -2.35, pal.stone, { aoBot: 1.0, aoTop: 1.0 });
     for (let i = 0; i < 4; i++) {
-      box(2.3, 0.14, 0.28, 0, 0.07 + i * 0.14, -0.12 - i * 0.25, pal.stone, { aoBot: 0.95, aoTop: 1.0 });
+      box(2.3, 0.14, 0.28, 0, 0.07 + i * 0.14, -0.12 - i * 0.25, pal.stone, { aoBot: 0.95, aoTop: 1.0, slab: 'floor' });
     }
   });
 
@@ -48,7 +49,7 @@ export function buildStageS0(ctx, pal) {
 
   for (const sx of [-1.55, 1.55]) {
     addTagged('pillar', null, ({ box }) => {
-      box(0.88, 0.28, 0.88, sx, 0.70, -2.35, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0 });
+      box(0.88, 0.28, 0.88, sx, 0.70, -2.35, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0, slab: 'block', margin: 0.21 });
       box(0.66, 2.02, 0.66, sx, 1.84, -2.35, pal.stone, { aoBot: 1.0, aoTop: 1.0 });
       box(0.86, 0.24, 0.86, sx, 2.94, -2.35, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0 });
     });
@@ -64,7 +65,7 @@ export function buildStageS0(ctx, pal) {
   for (const [idx, lp] of LIGHT_POSITIONS.entries()) {
     const coreHex = idx === 0 ? pal.brazierCore0 : pal.brazierCore1;
     addTagged('brazierPedestal', 46 + idx, ({ cyl, box }) => {
-      box(0.58, 0.18, 0.58, lp.x, 0.09, lp.z, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0 });
+      box(0.58, 0.18, 0.58, lp.x, 0.09, lp.z, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0, slab: 'block', margin: 0.23 });
       cyl(0.20, 0.26, 0.62, 8, lp.x, 0.49, lp.z, pal.stone, { aoBot: 1.0, aoTop: 1.0 });
       box(0.42, 0.12, 0.42, lp.x, 0.84, lp.z, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0, specMask: 0.5 });
     });
@@ -93,7 +94,7 @@ export function buildStageS0(ctx, pal) {
   const trees = [[-2.85, 0.25, 1.08], [2.90, 0.95, 1.12], [2.15, 1.85, 0.78]];
   for (const [tx, tz, sc] of trees) {
     addTagged('trunk', null, ({ cyl }) => {
-      cyl(0.11 * sc, 0.19 * sc, 1.48 * sc, 10, tx, 0.74 * sc, tz, pal.wood, { aoBot: 0.95, aoTop: 1.0 });
+      cyl(0.11 * sc, 0.19 * sc, 1.48 * sc, 10, tx, 0.74 * sc, tz, pal.wood, { aoBot: 0.95, aoTop: 1.0, slab: 'block', margin: 0.37 });
     });
     const pc = [tx, 1.72 * sc, tz];
     addTagged('canopy', null, ({ sphere }) => {

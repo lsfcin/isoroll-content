@@ -17,7 +17,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     outline: all('[data-outline]'), bands: all('[data-bands]'), vfx: all('[data-vfx]')
   };
   const resetToStart = () => {
-    if (isWalkableAt(sim.x, sim.z, state.stageMode, state.preset)) return;
+    if (isWalkableAt(sim.x, sim.z)) return;
     sim.x = PATROL[0][0]; sim.z = PATROL[0][1];
     sim.targetX = sim.targetZ = null;
   };

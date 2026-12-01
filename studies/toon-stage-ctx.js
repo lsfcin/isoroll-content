@@ -1,5 +1,6 @@
 // Study #2 stage builder context: the tagged-mesh root, slot bookkeeping and the shared brazier-crystal helper.
 import * as THREE from './vendor/index.js';
+import { addSlab, clearTerrain } from './toon-terrain.js';
 import { buildToonMesh, allocObjId, reserveObjId, releaseObjId } from './toon-mesh.js';
 
 export function createStageCtx(scene, surfaceMat, waterMat, stageMats) {
@@ -13,6 +14,7 @@ export function createStageCtx(scene, surfaceMat, waterMat, stageMats) {
     const id = objId == null ? allocObjId(role) : reserveObjId(objId, role);
     const m = buildToonMesh(mat, null, id, buildFn, cast);
     m.userData.role = role;
+    m.userData.slabs.forEach(addSlab);
     root.add(m);
     slots.push({ mesh: m, role });
     return m;
@@ -36,6 +38,7 @@ export function createStageCtx(scene, surfaceMat, waterMat, stageMats) {
       s.mesh.geometry?.dispose();
     }
     slots.length = 0;
+    clearTerrain();
     crystalMeshes.length = 0;
   }
 

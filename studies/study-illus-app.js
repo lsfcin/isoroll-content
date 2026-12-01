@@ -5,7 +5,7 @@ import { createIllustrativePipeline, PALETTES } from './study-illus-shaders.js';
 import { buildIllustrativeScene, groundHeightAt, isWaterAt, isWalkableAt } from './study-illus-scene.js';
 import { createIllustrativeActors, createGraphicVfx } from './study-illus-actors.js';
 import { createTelemetry, parseFreeze, FROZEN_SPELL_AGE } from './npr-telemetry.js';
-import { createSizeSync } from './npr-viewport.js';
+import { createSizeSync, createGroundPicker } from './npr-viewport.js';
 
 const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 const PATROL = [[0.0, 0.6], [1.9, 0.1], [1.3, -1.9], [0.0, -2.1], [-1.2, -1.8], [-1.9, 1.1], [0.0, 1.8]];
@@ -57,8 +57,7 @@ function triggerSpell() {
   spellAge = FZ === null ? 0 : FROZEN_SPELL_AGE;
 }
 
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
-const walkPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const pickGround = createGroundPicker(canvas, camera, groundHeightAt);
 
 const input = controls({
   canvas,
@@ -66,13 +65,8 @@ const input = controls({
   top: () => { state.overhead = !state.overhead; updateLabels(); return state.overhead; },
   zoom: d => { state.zoom = clamp(state.zoom * d, 0.55, 2.0); updateLabels(); },
   walk: (sx, sy) => {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(2 * (sx - r.left) / r.width - 1, 1 - 2 * (sy - r.top) / r.height);
-    ray.setFromCamera(ndc, camera);
-    walkPlane.constant = 0;
-    if (!ray.ray.intersectPlane(walkPlane, hit)) return;
-    for (let i = 0; i < 3; i++) { walkPlane.constant = -groundHeightAt(hit.x, hit.z); ray.ray.intersectPlane(walkPlane, hit); }
-    if (!isWalkableAt(hit.x, hit.z)) return;
+    const hit = pickGround(sx, sy);
+    if (!hit || !isWalkableAt(hit.x, hit.z)) return;
     state.autoPatrol = false;
     targetX = hit.x; targetZ = hit.z;
     updateLabels();

@@ -8,7 +8,7 @@ import { groundHeightAt, isWalkableAt, LIGHT_POSITIONS } from './toon-terrain.js
 import { createToonActors } from './study-toon-actors.js';
 import { createToonVfx } from './toon-vfx.js';
 import { createTelemetry, parseFreeze } from './npr-telemetry.js';
-import { createSizeSync } from './npr-viewport.js';
+import { createSizeSync, createGroundPicker } from './npr-viewport.js';
 import { createStageMats } from './study-toon-materials.js';
 import { createSim, startSpell, stepSim, clamp } from './study-toon-motion.js';
 import { createToonUi } from './study-toon-ui.js';
@@ -53,8 +53,7 @@ const state = createToonState();
 const sim = createSim(FZ);
 const triggerSpell = (startAge = 0) => { startSpell(sim, startAge); markShadowDirty(); };
 
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
-const walkPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const pickGround = createGroundPicker(canvas, camera, groundHeightAt);
 
 const ui = createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell });
 
@@ -64,16 +63,8 @@ const input = controls({
   top: () => { state.overhead = !state.overhead; ui.updateLabels(); return state.overhead; },
   zoom: d => { state.zoom = clamp(state.zoom * d, 0.55, 2.0); ui.updateLabels(); },
   walk: (sx, sy) => {
-    const r = canvas.getBoundingClientRect();
-    ndc.set(2 * (sx - r.left) / r.width - 1, 1 - 2 * (sy - r.top) / r.height);
-    ray.setFromCamera(ndc, camera);
-    walkPlane.constant = 0;
-    if (!ray.ray.intersectPlane(walkPlane, hit)) return;
-    for (let i = 0; i < 3; i++) {
-      walkPlane.constant = -groundHeightAt(hit.x, hit.z, state.stageMode, state.preset);
-      ray.ray.intersectPlane(walkPlane, hit);
-    }
-    if (!isWalkableAt(hit.x, hit.z, state.stageMode, state.preset)) return;
+    const hit = pickGround(sx, sy);
+    if (!hit || !isWalkableAt(hit.x, hit.z)) return;
     state.autoPatrol = false;
     sim.targetX = hit.x; sim.targetZ = hit.z;
     ui.updateLabels();
@@ -111,7 +102,7 @@ function tick(nowMs) {
   const { x, z, heading, weight, simTime } = sim;
   const tStep = state.cadence12 ? Math.floor(sim.actorTime * 12) / 12 : sim.actorTime;
   const gStep = state.cadence12 ? Math.floor(sim.gait * 3.8) / 3.8 : sim.gait;
-  const y = groundHeightAt(x, z, state.stageMode, state.preset);
+  const y = groundHeightAt(x, z);
   if (tStep !== prevTStep || Math.abs(x - actorX) > 1e-4 || Math.abs(z - actorZ) > 1e-4 || Math.abs(heading - actorHeading) > 1e-4) {
     actorMoved = true;
     prevTStep = tStep;
@@ -133,7 +124,7 @@ function tick(nowMs) {
     time: simTime,
     shadowDirty: state.shmode === 'split' ? shadowDirty : shadowDirty || actorMoved || FZ !== null,
     actorRoots: actors.getRoots(),
-    groundAt: (gx, gz) => groundHeightAt(gx, gz, state.stageMode, state.preset),
+    groundAt: groundHeightAt,
     inkCrush: isHades ? 0.68 : 0.0,
     silBoost: isHades ? 1.0 : 0.0
   });

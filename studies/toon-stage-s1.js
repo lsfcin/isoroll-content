@@ -7,9 +7,10 @@ export function buildStageS1(ctx, pal, key) {
     const floorMat = ctx.stageMats.orbitalsFloor || ctx.surfaceMat;
     // Stepped sci-fi walkway slabs with UVs aligned cleanly to step edges
     addTagged('deckWalkway', 10, ({ box }) => {
-      box(3.8, 0.28, 3.6, 0, -0.14, 2.0, '#ffffff', { uvMode: 'planarXZ', uvRect: [-1.9, 0.2, 3.8, 3.6, 2, 1], aoBot: 0.85, aoTop: 1.0 });
-      box(3.5, 0.36, 2.3, 0, 0.0, -0.8, '#ffffff', { uvMode: 'planarXZ', uvRect: [-1.75, -1.95, 3.5, 2.3, 2, 0.75], aoBot: 0.85, aoTop: 1.0 });
-      box(3.2, 0.44, 2.0, 0, 0.14, -2.7, '#ffffff', { uvMode: 'planarXZ', uvRect: [-1.6, -3.7, 3.2, 2.0, 2, 0.5], aoBot: 0.85, aoTop: 1.0 });
+      box(3.8, 0.28, 3.6, 0, -0.14, 2.0, '#ffffff', { uvMode: 'planarXZ', uvRect: [-1.9, 0.2, 3.8, 3.6, 2, 1], aoBot: 0.85, aoTop: 1.0, slab: 'floor' });
+      box(3.5, 0.36, 2.3, 0, 0.0, -0.8, '#ffffff', { uvMode: 'planarXZ', uvRect: [-1.75, -1.95, 3.5, 2.3, 2, 0.75], aoBot: 0.85, aoTop: 1.0, slab: 'floor', walk: 0 });
+      box(3.2, 0.44, 2.0, 0, 0.14, -2.7, '#ffffff', { uvMode: 'planarXZ', uvRect: [-1.6, -3.7, 3.2, 2.0, 2, 0.5], aoBot: 0.85, aoTop: 1.0,
+        slab: 'floor', walk: { x0: -1.6, x1: 1.6, z0: -2.2, z1: -1.7 } });
     }, floorMat);
 
     // Reactor gate archway at back + glowing amber brazier pillars & dark cavern ribs
@@ -40,8 +41,10 @@ export function buildStageS1(ctx, pal, key) {
     const floorMat = ctx.stageMats.hadesFloor || ctx.surfaceMat;
     // Dark Greek courtyard slabs with bold inked joints
     addTagged('hadesFloor', 10, ({ box }) => {
-      box(7.4, 0.28, 5.4, 0, -0.14, 0.6, '#ffffff', { uvMode: 'planarXZ', uvScale: 0.36, aoBot: 0.75, aoTop: 1.0 });
-      box(7.2, 0.36, 1.6, 0, 0.18, -2.7, '#ffffff', { uvMode: 'planarXZ', uvScale: 0.36, aoBot: 0.75, aoTop: 1.0 });
+      box(7.4, 0.28, 5.4, 0, -0.14, 0.6, '#ffffff', { uvMode: 'planarXZ', uvScale: 0.36, aoBot: 0.75, aoTop: 1.0, slab: 'floor', walk: 0.3 });
+      box(7.2, 0.36, 1.6, 0, 0.18, -2.7, '#ffffff', {
+        uvMode: 'planarXZ', uvScale: 0.36, aoBot: 0.75, aoTop: 1.0, slab: 'floor', walk: { x0: -3.4, x1: 3.4, z0: -2.3, z1: -1.9 }
+      });
     }, floorMat);
 
     // Gold recessed weapon-pedestal squares along the back courtyard edge (echoing hades-test.png)
@@ -71,7 +74,7 @@ export function buildStageS1(ctx, pal, key) {
     for (const [idx, lp] of LIGHT_POSITIONS.entries()) {
       const coreHex = idx === 0 ? pal.brazierCore0 : pal.brazierCore1;
       addTagged('brazierPedestal', 46 + idx, ({ cyl, box }) => {
-        box(0.58, 0.18, 0.58, lp.x, 0.09, lp.z, '#a896b8');
+        box(0.58, 0.18, 0.58, lp.x, 0.09, lp.z, '#a896b8', { slab: 'block' });
         cyl(0.20, 0.26, 0.62, 8, lp.x, 0.49, lp.z, '#c7b8d4');
       }, stoneMat);
       addTagged('brazierTrim', 48 + idx, ({ box }) => {
@@ -85,7 +88,7 @@ export function buildStageS1(ctx, pal, key) {
   // frieren S1: soft grassy clearing mound + mossy low ruin + sunlit trees (no phantom brazier lights)
   const grassMat = ctx.stageMats.frierenFloor || ctx.surfaceMat;
   addTagged('frierenGrass', 10, ({ cyl }) => {
-    cyl(4.5, 5.1, 0.22, 32, 0, -0.11, 0.2, '#ffffff', { uvMode: 'planarXZ', uvScale: 0.24, aoBot: 0.55, aoTop: 1.0 });
+    cyl(4.5, 5.1, 0.22, 32, 0, -0.11, 0.2, '#ffffff', { uvMode: 'planarXZ', uvScale: 0.24, aoBot: 0.55, aoTop: 1.0, slab: 'floor', walk: 0.9 });
   }, grassMat);
 
   addTagged('mossRuin', 42, ({ box }) => {
@@ -95,7 +98,7 @@ export function buildStageS1(ctx, pal, key) {
 
   for (const [idx, [tx, tz, sc]] of [[-2.65, -0.35, 1.15], [2.75, 0.65, 0.95]].entries()) {
     addTagged('trunk', 50 + idx * 2, ({ cyl }) => {
-      cyl(0.16 * sc, 0.26 * sc, 2.1 * sc, 10, tx, 1.0 * sc, tz, pal.wood, { aoBot: 0.85, aoTop: 1.0 });
+      cyl(0.16 * sc, 0.26 * sc, 2.1 * sc, 10, tx, 1.0 * sc, tz, pal.wood, { aoBot: 0.85, aoTop: 1.0, slab: 'block', margin: 0.35 });
     });
     const pc = [tx, 2.35 * sc, tz];
     addTagged('canopy', 51 + idx * 2, ({ sphere }) => {

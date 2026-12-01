@@ -103,11 +103,20 @@ export function buildToonMesh(material, hullMaterial, objId, buildFn, isShadowCa
     );
   }
 
+  // opts.slab 'floor' | 'block' records the footprint for the terrain queries (toon-terrain.js). Floors take opts.walk (edge inset,
+  // {x0, x1, z0, z1} or false; default 0.2), blockers opts.margin (default 0.2). Unrotated shapes only.
+  const slabs = [];
+  const slab = (opts, shape, top) => {
+    if (opts.slab) slabs.push({ kind: opts.slab, ...shape, top, walk: opts.walk ?? 0.2, margin: opts.margin ?? 0.2 });
+  };
+
   function box(w, h, d, x, y, z, hex, opts = {}) {
+    slab(opts, { cx: x, cz: z, hx: w / 2, hz: d / 2 }, y + h / 2);
     const tr = xform(x, y, z, opts.rx || 0, opts.ry || 0, opts.rz || 0);
     pushGeo(new THREE.BoxGeometry(w, h, d), hex, { ...opts, tr });
   }
   function cyl(rt, rb, h, seg, x, y, z, hex, opts = {}) {
+    slab(opts, { cx: x, cz: z, r: opts.slab === 'floor' ? Math.min(rt, rb) : Math.max(rt, rb) }, y + h / 2);
     const tr = xform(x, y, z, opts.rx || 0, opts.ry || 0, opts.rz || 0);
     pushGeo(new THREE.CylinderGeometry(rt, rb, h, seg), hex, { ...opts, tr });
   }
@@ -155,6 +164,7 @@ export function buildToonMesh(material, hullMaterial, objId, buildFn, isShadowCa
   const mesh = new THREE.Mesh(geo, material);
   mesh.userData.objId = objId;
   mesh.userData.noShadow = !isShadowCaster;
+  mesh.userData.slabs = slabs;
 
   if (hullMaterial) {
     const hull = new THREE.Mesh(geo, hullMaterial);

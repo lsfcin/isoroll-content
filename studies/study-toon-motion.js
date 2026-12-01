@@ -41,7 +41,7 @@ function walk(sim, state, dt, [sx, sy]) {
   }
   const speed = Math.hypot(vx, vz);
   const nx = sim.x + vx * dt, nz = sim.z + vz * dt;
-  const ok = (a, b) => isWalkableAt(a, b, state.stageMode, state.preset);
+  const ok = (a, b) => isWalkableAt(a, b);
   if (speed > 0.02 && !(sim.spellActive && sim.spellAge < 0.30)) {
     if (ok(nx, nz)) { sim.x = nx; sim.z = nz; }
     else if (ok(nx, sim.z)) sim.x = nx;
@@ -63,7 +63,7 @@ export function stepSim(sim, state, dt, readInput, hitstop, onSpell) {
   }
   if (state.autoPatrol) {
     sim.spellTimer -= dt;
-    if (sim.spellTimer <= 0 && !sim.spellActive && !isWaterAt(sim.x, sim.z, state.stageMode)) {
+    if (sim.spellTimer <= 0 && !sim.spellActive && !isWaterAt(sim.x, sim.z)) {
       onSpell(0); sim.spellTimer = 4.2;
     }
   }
