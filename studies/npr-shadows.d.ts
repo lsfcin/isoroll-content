@@ -18,6 +18,24 @@ export function createShadows(renderer: any): {
         uDynTexel: {
             value: THREE.Vector2;
         };
+        uSunMap: {
+            value: THREE.Vector4;
+        };
+        uDynMap: {
+            value: THREE.Vector4;
+        };
+        uPtMap: {
+            value: THREE.Vector4;
+        };
+        uShSize: {
+            value: number;
+        };
+        tGround: {
+            value: null;
+        };
+        uGroundOn: {
+            value: number;
+        };
         tPtDyn0: {
             value: null;
         };
@@ -42,9 +60,6 @@ export function createShadows(renderer: any): {
         uPtDynBias: {
             value: THREE.Vector2;
         };
-        uPtDepthK: {
-            value: number;
-        };
     };
     ptRTs: THREE.WebGLRenderTarget[];
     ptDynRTs: THREE.WebGLRenderTarget[];
@@ -56,4 +71,5 @@ export function createShadows(renderer: any): {
 };
 export const PT_SHADOW_SIZE: 512;
 export const PT_LIGHT_RADIUS: 3.2;
+export const SH_SIZE_DEFAULT: 0.8;
 import * as THREE from './vendor/index.js';

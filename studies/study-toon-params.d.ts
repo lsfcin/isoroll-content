@@ -27,6 +27,7 @@ export function createToonState(): {
     zoom: number;
     selfsh: string;
     shedge: string;
+    shsize: 0.8;
     yawshift: 22.5;
     yawtop: number;
 };
@@ -43,4 +44,8 @@ export function applyQueryParams(qs: any, { state, sim, ui, actors, diorama, par
 export namespace SHADOW_PARAMS {
     let selfsh: string[];
     let shedge: string[];
+}
+export namespace SHSIZE {
+    let min: number;
+    let max: number;
 }
