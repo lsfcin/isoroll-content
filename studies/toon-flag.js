@@ -1,7 +1,7 @@
 // Study #2 animated 12fps pennant flag (stage S0 only, double-sided cloth).
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
-import { setToonAttributes } from './toon-mesh.js';
+import { setToonAttributes, reserveObjId } from './toon-mesh.js';
 
 export function createToonFlag(scene, material) {
   const geo = new THREE.PlaneGeometry(0.78, 0.38, 8, 2);
@@ -16,7 +16,7 @@ export function createToonFlag(scene, material) {
   setToonAttributes(geo, col, ao, prx, sm, sp, em);
   const mesh = new THREE.Mesh(geo, material);
   mesh.position.set(-2.58, 2.34, -1.55);
-  mesh.userData.objId = 95;
+  mesh.userData.objId = reserveObjId(95, 'flag');
   mesh.userData.noShadow = true;
   scene.add(mesh);
 

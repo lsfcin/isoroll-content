@@ -1,7 +1,7 @@
 // Study #2 custom 0-UV sanctuary stage (S0): terrace, pillars, arch, braziers, pier, trees and the water disc.
 import * as THREE from './vendor/index.js';
 import { LIGHT_POSITIONS } from './toon-terrain.js';
-import { setToonAttributes } from './toon-mesh.js';
+import { setToonAttributes, reserveObjId } from './toon-mesh.js';
 
 function addWaterDisc(ctx, pal) {
   const geo = new THREE.CircleGeometry(15.5, 64);
@@ -21,7 +21,7 @@ function addWaterDisc(ctx, pal) {
   setToonAttributes(geo, col, ao, prx, sm, sp, em);
   const m = new THREE.Mesh(geo, ctx.waterMat);
   m.position.y = -0.22;
-  m.userData.objId = 18;
+  m.userData.objId = reserveObjId(18, 'water');
   m.userData.noShadow = true;
   m.userData.noOutline = true;
   ctx.root.add(m);
@@ -46,16 +46,15 @@ export function buildStageS0(ctx, pal) {
 
   addWaterDisc(ctx, pal);
 
-  let id = 42;
   for (const sx of [-1.55, 1.55]) {
-    addTagged('pillar', id++, ({ box }) => {
+    addTagged('pillar', null, ({ box }) => {
       box(0.88, 0.28, 0.88, sx, 0.70, -2.35, pal.stoneTrim, { aoBot: 0.95, aoTop: 1.0 });
       box(0.66, 2.02, 0.66, sx, 1.84, -2.35, pal.stone, { aoBot: 1.0, aoTop: 1.0 });
       box(0.86, 0.24, 0.86, sx, 2.94, -2.35, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0 });
     });
   }
 
-  addTagged('arch', id++, ({ box, cyl, octa }) => {
+  addTagged('arch', null, ({ box, cyl, octa }) => {
     box(4.2, 0.42, 0.70, 0, 3.26, -2.35, pal.stone, { aoBot: 1.0, aoTop: 1.0 });
     box(2.5, 0.26, 0.56, 0, 3.60, -2.35, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0 });
     cyl(0.56, 0.56, 0.16, 18, 0, 4.24, -2.35, pal.stoneTrim, { rx: Math.PI / 2, aoBot: 1.0, aoTop: 1.0 });
@@ -72,12 +71,12 @@ export function buildStageS0(ctx, pal) {
     ctx.addBrazierCrystal(idx, lp, coreHex, [0.18, 0.85, 1.45, 0.85], 0.12);
   }
 
-  addTagged('parapet', id++, ({ box }) => {
+  addTagged('parapet', null, ({ box }) => {
     box(1.65, 0.42, 0.32, -2.68, 0.21, -1.45, pal.stoneTrim, { ry: 0.28, aoBot: 0.95, aoTop: 1.0 });
     box(1.55, 0.42, 0.32, 2.68, 0.21, -1.35, pal.stoneTrim, { ry: -0.26, aoBot: 0.95, aoTop: 1.0 });
   });
 
-  addTagged('pier', id++, ({ box, cyl }) => {
+  addTagged('pier', null, ({ box, cyl }) => {
     for (let i = 0; i < 6; i++) box(1.26, 0.08, 0.28, 0, 0.05, 4.22 + i * 0.32, pal.wood, { aoBot: 1.0, aoTop: 1.0 });
     for (const px of [-0.52, 0.52]) {
       cyl(0.08, 0.09, 0.56, 8, px, -0.14, 4.48, pal.wood, { aoBot: 1.0, aoTop: 1.0 });
@@ -85,7 +84,7 @@ export function buildStageS0(ctx, pal) {
     }
   });
 
-  addTagged('rock', id++, ({ sphere }) => {
+  addTagged('rock', null, ({ sphere }) => {
     sphere(0.38, 1.25, 0.74, 1.0, -1.78, 0.14, 2.60, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0 });
     sphere(0.24, 1.0, 0.80, 0.92, -1.38, 0.10, 2.80, pal.stone, { aoBot: 1.0, aoTop: 1.0 });
     sphere(0.34, 1.15, 0.72, 1.0, 1.82, 0.12, 2.82, pal.stoneTrim, { aoBot: 1.0, aoTop: 1.0 });
@@ -93,11 +92,11 @@ export function buildStageS0(ctx, pal) {
 
   const trees = [[-2.85, 0.25, 1.08], [2.90, 0.95, 1.12], [2.15, 1.85, 0.78]];
   for (const [tx, tz, sc] of trees) {
-    addTagged('trunk', id++, ({ cyl }) => {
+    addTagged('trunk', null, ({ cyl }) => {
       cyl(0.11 * sc, 0.19 * sc, 1.48 * sc, 10, tx, 0.74 * sc, tz, pal.wood, { aoBot: 0.95, aoTop: 1.0 });
     });
     const pc = [tx, 1.72 * sc, tz];
-    addTagged('canopy', id++, ({ sphere }) => {
+    addTagged('canopy', null, ({ sphere }) => {
       const pOpts = { proxyMode: 'sphere', proxyCenter: pc, proxyBlend: 0.76, aoBot: 1.0, aoTop: 1.0 };
       sphere(0.76 * sc, 1.25, 0.82, 1.18, tx, 1.70 * sc, tz, pal.foliage, pOpts);
       sphere(0.56 * sc, 1.18, 0.78, 1.12, tx + 0.34 * sc, 1.92 * sc, tz - 0.14 * sc, pal.foliageHi, pOpts);
@@ -105,7 +104,7 @@ export function buildStageS0(ctx, pal) {
     });
   }
 
-  addTagged('pole', id++, ({ cyl }) => {
+  addTagged('pole', null, ({ cyl }) => {
     cyl(0.04, 0.05, 2.55, 8, -2.58, 1.27, -1.55, pal.wood, { aoBot: 1.0, aoTop: 1.0 });
   });
 }

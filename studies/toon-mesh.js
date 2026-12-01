@@ -1,6 +1,29 @@
 // Study #2 mesh builder: merges primitives with proxy normals, welded smooth normals, UVs, spec and emissive masks.
 import * as THREE from './vendor/index.js';
 
+// Object-id registry for the ink edge pass (toon-glsl-gbuffer.js tiers: ids < 40 ground, 40-119 props, >= 120 actors).
+// Stage ids are unique: explicit ones are reserved, allocObjId() hands out the next free one from AUTO_FROM, and a duplicate logs
+// an error (the verifier fails on console errors). Actor ids (>= 120) are exempt: the v2 and GLB bodies share them, one visible.
+const AUTO_FROM = 60, ACTOR_FROM = 120;
+export const UNTAGGED_ID = 119;
+const objIds = new Map([[UNTAGGED_ID, 'untagged']]);
+
+export function reserveObjId(id, label = '') {
+  if (id >= ACTOR_FROM) return id;
+  if (objIds.has(id)) console.error(`objId ${id} is used by both "${objIds.get(id)}" and "${label}"`);
+  objIds.set(id, label);
+  return id;
+}
+
+export function allocObjId(label = '') {
+  let id = AUTO_FROM;
+  while (objIds.has(id)) id++;
+  if (id >= UNTAGGED_ID) console.error(`objId range exhausted at "${label}"`);
+  return reserveObjId(id, label);
+}
+
+export const releaseObjId = id => { if (id !== UNTAGGED_ID) objIds.delete(id); };
+
 // Merge primitives with per-part proxy normals, welded smooth normals, UVs, spec & emissive masks.
 export function buildToonMesh(material, hullMaterial, objId, buildFn, isShadowCaster = true) {
   const pos = [], nrm = [], proxy = [], uvs = [], col = [], ao = [], spec = [], em = [];

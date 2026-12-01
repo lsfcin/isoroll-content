@@ -5,6 +5,7 @@ import { EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.
 import { BEAUTY_VERT, BEAUTY_FRAG } from './toon-glsl-beauty.js';
 import { PT_SHADOW_SIZE } from './npr-shadows.js';
 import { createCutoutVariants } from './toon-cutout.js';
+import { UNTAGGED_ID } from './toon-mesh.js';
 
 export function createSharedUniforms(shadows) {
   return {
@@ -52,7 +53,7 @@ export function createSharedUniforms(shadows) {
 export function createEdgeMatCache() {
   const edgeMats = new Map();
   const getEdgeMat = mesh => {
-    const objId = mesh.userData.objId ?? 50;
+    const objId = mesh.userData.objId ?? UNTAGGED_ID;
     const doubleSide = mesh.material?.side === THREE.DoubleSide;
     const key = `${objId}_${doubleSide ? 1 : 0}`;
     let variants = edgeMats.get(key);
