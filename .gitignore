@@ -24,3 +24,4 @@ venv/
 studies/lab-refs-media
 studies/tools/raw_bases/
 studies/_shots/
+.fuse_hidden*

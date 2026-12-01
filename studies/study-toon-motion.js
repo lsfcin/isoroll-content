@@ -1,5 +1,5 @@
 // Study #2 motion: patrol, input walking, spell timing and yaw/pitch smoothing (frozen-mode aware).
-import { isWaterAt, isWalkableAt } from './study-toon-scene.js';
+import { isWaterAt, isWalkableAt } from './toon-terrain.js';
 
 export const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 export const PATROL = [[0.0, 0.85], [1.35, 0.25], [1.10, -1.65], [0.0, -1.85], [-1.10, -1.65], [-1.35, 1.05], [0.0, 1.65]];

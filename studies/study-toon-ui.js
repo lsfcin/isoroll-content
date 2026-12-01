@@ -1,6 +1,6 @@
 // Study #2 DOM wiring: labels, preset switching, buttons, sliders and the verdict export.
-import { PALETTES } from './study-toon-shaders.js';
-import { isWalkableAt } from './study-toon-scene.js';
+import { PALETTES } from './toon-palettes.js';
+import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, clamp } from './study-toon-motion.js';
 
 const $ = s => document.querySelector(s);

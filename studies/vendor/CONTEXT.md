@@ -6,7 +6,7 @@
 
 | File | Interface | API | Description |
 |------|-----------|-----|-------------|
-| [`index.js`](index.js) | — | — | **facade** — Facade for vendored three.js so app modules import 'vendor/' instead of a deep file. |
+| [`index.js`](index.js) | [`index.d.ts`](index.d.ts) | — | **facade** — Facade for vendored three.js so app modules import 'vendor/' instead of a deep file. |
 | [`BufferGeometryUtils.js`](BufferGeometryUtils.js) | [`BufferGeometryUtils.d.ts`](BufferGeometryUtils.d.ts) | `computeMikkTSpaceTangents`, `mergeGeometries`, `mergeAttributes`, `deepCloneAttribute`, `interleaveAttributes` | ← add first-line comment |
 | [`GLTFLoader.js`](GLTFLoader.js) | [`GLTFLoader.d.ts`](GLTFLoader.d.ts) | `GLTFRegistry`, `createDefaultMaterial`, `addUnknownExtensionsToUserData`, `assignExtrasToUserData`, `addMorphTargets` | ← add first-line comment |
 | [`cormorantgaramond-OFL.txt`](cormorantgaramond-OFL.txt) | — | — | ← add first-line comment |

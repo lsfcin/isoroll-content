@@ -2,8 +2,11 @@
 import * as THREE from './vendor/index.js';
 import { controls } from './controls.js';
 import { createToonPipeline } from './study-toon-shaders.js';
-import { buildToonScene, createAmbientParticles, groundHeightAt, isWalkableAt, LIGHT_POSITIONS } from './study-toon-scene.js';
-import { createToonActors, createToonVfx } from './study-toon-actors.js';
+import { buildToonScene } from './study-toon-scene.js';
+import { createAmbientParticles } from './toon-particles.js';
+import { groundHeightAt, isWalkableAt, LIGHT_POSITIONS } from './toon-terrain.js';
+import { createToonActors } from './study-toon-actors.js';
+import { createToonVfx } from './toon-vfx.js';
 import { createTelemetry, parseFreeze } from './npr-telemetry.js';
 import { createSizeSync } from './npr-viewport.js';
 import { createStageMats } from './study-toon-materials.js';

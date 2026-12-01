@@ -1,5 +1,5 @@
 // Study #2 initial state and URL query parsing (preset, stage, toggles, view, mobile, fire, dock).
-import { PALETTES } from './study-toon-shaders.js';
+import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, clamp, startSpell } from './study-toon-motion.js';
 
