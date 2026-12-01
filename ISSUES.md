@@ -14,10 +14,6 @@ Still over: `study-illus-shaders.js` (490), `tools/build_toon_assets.py` (871), 
 
 With `aa=1` (the default) the ~1 px ink outline nearly vanishes and floor texture and faces go soft, worst zoomed out (frieren s1, zoom 0.55 and 1.0, `aa=0` vs `aa=1`). Cause: the final FXAA pass runs on the composite after ink is drawn and its contrast threshold catches every 1 px line. MSAA covers only geometry edges, the edge G-buffer is not multisampled, and cel band/shadow edges were only smoothed by FXAA. Lucas confirmed 2026-11-30; finalists `aa=analytic` and `aa=ss15`: `[studies-npr-core]` (3). [src: agent 2026-11-30]
 
-## Sawtooth shadow on grazing surfaces (Lucas, 2026-11-30)
-
-Jagged triangle-like shadow bands appear on surfaces near-parallel to the sun: the Sentinel's yellow belt, Frieren's dress sides, and the stair-stepped edge of the stone block's cast shadow (frieren s1, zoomed in). Likely causes: one 1536² sun map covering the whole ~15 m scene (texels 3–5 px at zoom), constant depth bias (`0.0022` + `0.025` normal offset), and BackSide depth on thin SOLIDIFY shells. Slope bias and rot4 PCF were tried and rejected (ROADMAP); split mode's tight actor-only map is the fix in place. Acceptance: a golden shot of this case shows no stair-steps. [src: agent 2026-11-30]
-
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 
 Ten `isoroll/*` shortlinks in `refs/REFS.md` (and `../isoroll-module/refs/REFS.md`) resolve to HTTP 404 on `lucassf.pages.dev`. Their targets live in `code/wos/core/tools/links/links.txt` and are missing from root `core/tools/links/links.txt` (or unpublished via `cfpages build --push`). Reproduce with `curl -sI https://lucassf.pages.dev/isoroll/oil-paint`. [src: agent 2026-11-28]
