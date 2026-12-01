@@ -1,12 +1,10 @@
-// Study shadow proxies for the dynamic actor map: visible bounds, per-part capsules and ground blobs.
+// Study shadow proxies for the dynamic actor map: visible bounds and ground blobs.
 import * as THREE from './vendor/index.js';
 
-export const LAYER_PROXY = 2;
-const MIN_CAPSULE_EXTENT = 0.08;
 const BLOB_LIFT = 0.02;
 const _bb = new THREE.Box3();
 
-const isCaster = o => o.isMesh && !o.userData.isHull && !o.userData.isShadowProxy && !o.userData.noShadow;
+const isCaster = o => o.isMesh && !o.userData.isHull && !o.userData.noShadow;
 
 // World bounds of the visible casting meshes under root, accumulated into box.
 export function actorBounds(root, box) {
@@ -17,32 +15,6 @@ export function actorBounds(root, box) {
     box.union(_bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld));
   });
   return box;
-}
-
-// One capsule child per casting part, sized from the part's local bounds, so it follows the part's pose for free.
-export function ensureCapsules(roots) {
-  const parts = [];
-  for (const root of roots) root.traverse(o => { if (isCaster(o) && !o.userData.capsule) parts.push(o); });
-  const size = new THREE.Vector3(), center = new THREE.Vector3();
-  for (const part of parts) {
-    if (!part.geometry.boundingBox) part.geometry.computeBoundingBox();
-    part.geometry.boundingBox.getSize(size);
-    part.geometry.boundingBox.getCenter(center);
-    const dims = [size.x, size.y, size.z];
-    const axis = dims.indexOf(Math.max(...dims));
-    const len = dims[axis];
-    part.userData.capsule = true;
-    if (len < MIN_CAPSULE_EXTENT) continue;
-    const radius = Math.max(0.01, 0.45 * (dims.reduce((s, v) => s + v, 0) - len) / 2);
-    const cap = new THREE.Mesh(new THREE.CapsuleGeometry(radius, Math.max(0.001, len - 2 * radius), 3, 8));
-    if (axis === 0) cap.rotation.z = Math.PI / 2;
-    if (axis === 2) cap.rotation.x = Math.PI / 2;
-    cap.position.copy(center);
-    cap.layers.set(LAYER_PROXY);
-    cap.userData.isShadowProxy = true;
-    cap.userData.noOutline = true;
-    part.add(cap);
-  }
 }
 
 const BLOB_VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';

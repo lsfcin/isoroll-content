@@ -1,8 +1,8 @@
-// Study shadow system: static scenery sun map, fitted texel-snapped dynamic actor map, proxies and the shadow depth passes.
+// Study shadow system: static scenery sun map, fitted texel-snapped dynamic actor map, blob proxy and the shadow depth passes.
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
-import { LAYER_PROXY, actorBounds, ensureCapsules, createBlobs } from './npr-shadow-proxies.js';
+import { actorBounds, createBlobs } from './npr-shadow-proxies.js';
 
 export const PT_SHADOW_SIZE = 512;
 const LAYER_ACTOR = 1;
@@ -26,14 +26,13 @@ function drawTo(renderer, rt, scene, cam) {
   renderer.render(scene, cam);
 }
 
-// A square sun shadow map plus the uniform slots (texture, view-projection, texel, world texel size) the beauty shader reads.
+// A square sun shadow map plus the uniform slots (texture, view-projection, texel) the beauty shader reads.
 function createMap(size, slots) {
   const map = {
     size, rt: makeRT(size),
     bind() { slots.tex.value = map.rt.texture; slots.texel.value.set(1 / map.size, 1 / map.size); },
     sync(cam) {
       slots.vp.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-      slots.world.value = (cam.right - cam.left) / map.size;
     },
     resize(n) { if (n !== map.size) { map.size = n; map.rt.dispose(); map.rt = makeRT(n); map.bind(); } }
   };
@@ -67,10 +66,10 @@ function withDepthSwap(swapRoots, mats, geoFor, draw) {
   const hidden = [], swapped = [];
   for (const root of swapRoots) root.traverse(o => {
     if (!o.isMesh || !o.visible) return;
-    if (!o.userData.isShadowProxy && (o.userData.noShadow || o.userData.isHull)) { hidden.push(o); o.visible = false; return; }
+    if (o.userData.noShadow || o.userData.isHull) { hidden.push(o); o.visible = false; return; }
     swapped.push([o, o.material, o.geometry]);
     o.material = mats.forMesh(o);
-    const g = !o.userData.isShadowProxy && geoFor?.(o);
+    const g = geoFor?.(o);
     if (g) o.geometry = g;
   });
   draw();
@@ -83,18 +82,16 @@ export function createShadows(renderer) {
     tShadow: { value: null }, tDynShadow: { value: null },
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
-    uSunTexelWorld: { value: 0 }, uDynTexelWorld: { value: 0 },
-    uShDyn: { value: 0 }, uShSelf: { value: 1 }, uShPcf: { value: 0 }, uShBias: { value: 0 },
-    uShK: { value: new THREE.Vector3(0.002, 0.0008, 0.008) }
+    uShDyn: { value: 0 }, uShSelf: { value: 1 }
   };
-  const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel, world: u.uSunTexelWorld });
-  const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel, world: u.uDynTexelWorld });
+  const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel });
+  const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel });
   const dynCam = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 1, 30);
   const ptRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
-  const mats = { back: depthMaterials(THREE.BackSide), front: depthMaterials(THREE.FrontSide) };
+  const mats = depthMaterials(THREE.BackSide);
   const box = new THREE.Box3();
-  let blobs = null, lastKey = '';
+  let blobs = null, lastSplit = null;
 
   function renderStatic(scene, sunCam, opts, mat) {
     withDepthSwap([scene], mat, null, () => {
@@ -104,14 +101,13 @@ export function createShadows(renderer) {
     });
   }
 
-  function renderDynamic(scene, sunCam, roots, proxy, mat) {
+  function renderDynamic(scene, sunCam, roots, mat) {
     box.makeEmpty();
     roots.forEach(r => actorBounds(r, box));
     if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(), new THREE.Vector3());
     fitDynamicCamera(dynCam, sunCam, box, dyn.size);
     dyn.sync(dynCam);
-    dynCam.layers.set(proxy === 'capsules' ? LAYER_PROXY : LAYER_ACTOR);
-    if (proxy === 'capsules') ensureCapsules(roots);
+    dynCam.layers.set(LAYER_ACTOR);
     withDepthSwap(roots, mat, null, () => drawTo(renderer, dyn.rt, scene, dynCam));
   }
 
@@ -120,28 +116,23 @@ export function createShadows(renderer) {
     resize: cssW => sun.resize(sunSize(cssW)),
     // One frame of shadow work. opts.shadowDirty gates the static pass (legacy: everything, actors included).
     render(scene, sunCam, opts, shadowTint) {
-      const split = opts.shmode === 'split', slope = opts.shbias === 'slope';
-      const proxy = split ? opts.shproxy : 'full';
+      const split = opts.shmode === 'split', blob = split && opts.shproxy === 'blob';
       const roots = opts.actorRoots ?? [];
       const calls0 = renderer.info.render.calls;
-      for (const r of roots) r.traverse(o => { if (!o.userData.isShadowProxy) o.layers.set(LAYER_ACTOR); });
+      for (const r of roots) r.traverse(o => o.layers.set(LAYER_ACTOR));
       for (const cam of [sunCam, ...ptCams]) { cam.layers.set(0); if (!split) cam.layers.enable(LAYER_ACTOR); }
-      u.uShDyn.value = split && proxy !== 'blob' ? 1 : 0;
+      u.uShDyn.value = split && !blob ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
-      u.uShPcf.value = opts.pcf === 'rot4' ? 1 : 0;
-      u.uShBias.value = slope ? 1 : 0;
-      const mat = slope ? mats.front : mats.back;
-      const key = `${split}${slope}`;
-      if (opts.shadowDirty !== false || key !== lastKey) { lastKey = key; renderStatic(scene, sunCam, opts, mat); }
+      if (opts.shadowDirty !== false || split !== lastSplit) { lastSplit = split; renderStatic(scene, sunCam, opts, mats); }
       sun.sync(sunCam);
-      if (split && proxy !== 'blob') renderDynamic(scene, sunCam, roots, proxy, mat);
-      if (split && proxy === 'blob') blobs ??= createBlobs(scene, shadowTint);
-      blobs?.update(roots, opts.groundAt ?? (() => 0), split && proxy === 'blob');
+      if (split && !blob) renderDynamic(scene, sunCam, roots, mats);
+      if (blob) blobs ??= createBlobs(scene, shadowTint);
+      blobs?.update(roots, opts.groundAt ?? (() => 0), blob);
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {
       sun.rt.dispose(); dyn.rt.dispose(); ptRTs.forEach(rt => rt.dispose());
-      mats.back.dispose(); mats.front.dispose(); blobs?.dispose();
+      mats.dispose(); blobs?.dispose();
     }
   };
 }

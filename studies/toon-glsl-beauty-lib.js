@@ -7,9 +7,6 @@ export const BEAUTY_VERT = `
   attribute float aEmissive;
   uniform mat4 uLightVP;
   uniform mat4 uDynVP;
-  uniform float uShBias;
-  uniform float uSunTexelWorld;
-  uniform float uDynTexelWorld;
   uniform mat4 uPtVP0;
   uniform mat4 uPtVP1;
   uniform float uProxyStrength;
@@ -42,10 +39,8 @@ export const BEAUTY_VERT = `
     vViewShadeNorm = normalize(normalMatrix * shadeLocal);
     // Reduced normal bias to prevent light leaking while synced 12fps shadows prevent walking flicker
     vec4 biasedWp = vec4(wp.xyz + geoWorld * 0.025, 1.0);
-    // slope bias mode: normal offset is 1.5 world texels of the sampled sun map
-    bool slopeOn = uShBias > 0.5;
-    vLightClip = uLightVP * (slopeOn ? vec4(wp.xyz + geoWorld * 1.5 * uSunTexelWorld, 1.0) : biasedWp);
-    vDynClip = uDynVP * (slopeOn ? vec4(wp.xyz + geoWorld * 1.5 * uDynTexelWorld, 1.0) : biasedWp);
+    vLightClip = uLightVP * biasedWp;
+    vDynClip = uDynVP * biasedWp;
     vPtClip0 = uPtVP0 * biasedWp;
     vPtClip1 = uPtVP1 * biasedWp;
     gl_Position = projectionMatrix * viewMatrix * wp;

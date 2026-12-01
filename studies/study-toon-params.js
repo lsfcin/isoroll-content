@@ -4,11 +4,8 @@ import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, clamp, startSpell } from './study-toon-motion.js';
 import { parseAa } from './npr-aa.js';
 
-// Shadow variants (first value = default, today's behaviour); the dock buttons and the URL share these.
-export const SHADOW_PARAMS = {
-  shmode: ['legacy', 'split'], selfsh: ['1', '0'], shproxy: ['full', 'capsules', 'blob'],
-  pcf: ['cross5', 'rot4'], shbias: ['legacy', 'slope']
-};
+// Shadow variants kept as options (first value = default); the dock buttons and the URL share these.
+export const SHADOW_PARAMS = { shmode: ['split', 'legacy'], selfsh: ['1', '0'], shproxy: ['full', 'blob'] };
 
 export function createToonState() {
   const p = PALETTES.orbitals;
@@ -18,7 +15,7 @@ export function createToonState() {
     aa: 'legacy', bandaa: '0', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
-    shmode: 'legacy', selfsh: '1', shproxy: 'full', pcf: 'cross5', shbias: 'legacy'
+    shmode: 'split', selfsh: '1', shproxy: 'full'
   };
 }
 
