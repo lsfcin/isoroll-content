@@ -1,3 +1,7 @@
+export function createPass(quadGeo: any, uniforms: any, fragmentShader: any): {
+    scene: THREE.Scene;
+    mat: THREE.ShaderMaterial;
+};
 export function createPostPasses(targets: any, dummyTex: any, shared: any): {
     quadGeo: THREE.PlaneGeometry;
     orthoCam: THREE.OrthographicCamera;
@@ -71,21 +75,11 @@ export function createPostPasses(targets: any, dummyTex: any, shared: any): {
         uDpr: {
             value: number;
         };
-    };
-    compScene: THREE.Scene;
-    compMat: THREE.ShaderMaterial;
-    fxaaUniforms: {
-        tComp: {
-            value: any;
-        };
-        uTexel: {
-            value: THREE.Vector2;
-        };
-        uAaOn: {
+        uInkCov: {
             value: number;
         };
     };
-    fxaaScene: THREE.Scene;
-    fxaaMat: THREE.ShaderMaterial;
+    compScene: THREE.Scene;
+    compMat: THREE.ShaderMaterial;
 };
 import * as THREE from './vendor/index.js';
