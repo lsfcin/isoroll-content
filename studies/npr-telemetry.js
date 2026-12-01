@@ -54,9 +54,9 @@ function createGpuTimer(gl) {
   };
 }
 
-// opts: { renderer, el, freeze (seconds|null), gate (() => boolean, extra readiness) }.
+// opts: { renderer, el, freeze (seconds|null), gate (() => boolean, extra readiness), extra (() => object merged into __studyStats) }.
 // Call beginFrame() first in the frame and endFrame(nowMs, rawDeltaMs, countFps) last.
-export function createTelemetry({ renderer, el, freeze = null, gate = () => true }) {
+export function createTelemetry({ renderer, el, freeze = null, gate = () => true, extra = () => ({}) }) {
   renderer.info.autoReset = false;
   el.title = 'fps/p95: intervalo entre frames (vsync) · gpu: EXT_disjoint_timer_query, frame inteiro · draws/tris: frame inteiro';
   const gpu = createGpuTimer(renderer.getContext());
@@ -80,7 +80,7 @@ export function createTelemetry({ renderer, el, freeze = null, gate = () => true
     const tris = freeze !== null ? triHist[triHist.length - 1] : Math.round(mean(triHist));
     const gpuTxt = gpuMs === null ? 'gpu n/a' : `gpu ${gpuMs.toFixed(1)}ms`;
     el.textContent = `${fps} fps · p95 ${p95.toFixed(1)}ms · ${gpuTxt} · ${draws} draws · ${(tris / 1000).toFixed(1)}k tris`;
-    window.__studyStats = { fps, p95, gpuMs, gpuP95: gpuMs === null ? null : p95Of(gpu.samples), draws, tris };
+    window.__studyStats = { fps, p95, gpuMs, gpuP95: gpuMs === null ? null : p95Of(gpu.samples), draws, tris, ...extra() };
   }
 
   return {

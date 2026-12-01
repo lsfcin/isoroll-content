@@ -26,6 +26,7 @@ SHOTS = [
     ('toon-frieren-s1-nw', TOON, 'preset=frieren&stage=s1&actor=glb&view=NW', PC),
     ('toon-frieren-s1-top', TOON, 'preset=frieren&stage=s1&actor=glb&view=TOP', PC),
     ('toon-hades-s1-fire', TOON, 'preset=hades&stage=s1&actor=glb&fire=1', PC),
+    ('toon-frieren-s1-zoom', TOON, 'preset=frieren&stage=s1&actor=glb&zoom=2.0', PC),
     ('illus-pc', ILLUS, '', PC),
     ('illus-mobile', ILLUS, '', MOBILE),
 ]

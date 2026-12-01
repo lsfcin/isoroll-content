@@ -3,6 +3,12 @@ import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, clamp, startSpell } from './study-toon-motion.js';
 
+// Shadow variants (first value = default, today's behaviour); the dock buttons and the URL share these.
+export const SHADOW_PARAMS = {
+  shmode: ['legacy', 'split'], selfsh: ['1', '0'], shproxy: ['full', 'capsules', 'blob'],
+  pcf: ['cross5', 'rot4'], shbias: ['legacy', 'slope']
+};
+
 export function createToonState() {
   const p = PALETTES.orbitals;
   return {
@@ -10,7 +16,8 @@ export function createToonState() {
     lineScale: p.defaultLineScale, worldOutline: p.defaultWorldOutline, tintStrength: p.defaultTintStrength, bands: p.defaultBands,
     aaOn: true, hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
-    autoPatrol: true, overhead: false, zoom: 1.0
+    autoPatrol: true, overhead: false, zoom: 1.0,
+    shmode: 'legacy', selfsh: '1', shproxy: 'full', pcf: 'cross5', shbias: 'legacy'
   };
 }
 
@@ -34,6 +41,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   }
   if (has('term')) state.termOn = qs.get('term') === '1';
   if (has('particles')) { state.particlesOn = qs.get('particles') === '1'; particles.setVisible(state.particlesOn); }
+  for (const [key, values] of Object.entries(SHADOW_PARAMS)) if (values.includes(qs.get(key))) state[key] = qs.get(key);
   if (qs.get('vfx')) state.vfxMode = qs.get('vfx');
   if (qs.get('cadence') === '60') state.cadence12 = false;
   if (qs.get('guardian') === '0') { state.showGuardian = false; actors.setGuardianVisible(false); }

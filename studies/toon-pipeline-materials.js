@@ -1,21 +1,17 @@
-// Study #2 pipeline materials: shared uniforms, depth-pack, cached edge G-buffer, beauty surface and hull materials.
+// Study #2 pipeline materials: shared uniforms, cached edge G-buffer, beauty surface and hull materials.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
-import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG, EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.js';
+import { EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.js';
 import { BEAUTY_VERT, BEAUTY_FRAG } from './toon-glsl-beauty.js';
-import { PT_SHADOW_SIZE } from './toon-pipeline-targets.js';
+import { PT_SHADOW_SIZE } from './npr-shadows.js';
 
-export function createSharedUniforms(shadow) {
-  const { shadowRT, ptShadowRTs, shadowSize } = shadow;
-  const ptShadowSize = PT_SHADOW_SIZE;
+export function createSharedUniforms(shadows) {
   return {
-    tShadow: { value: shadowRT.texture },
-    tPtShadow0: { value: ptShadowRTs[0].texture },
-    tPtShadow1: { value: ptShadowRTs[1].texture },
+    ...shadows.uniforms,
+    tPtShadow0: { value: shadows.ptRTs[0].texture },
+    tPtShadow1: { value: shadows.ptRTs[1].texture },
     uInkCrush: { value: 0.0 },
-    uShadowTexel: { value: new THREE.Vector2(1.15 / shadowSize, 1.15 / shadowSize) },
-    uPtShadowTexel: { value: new THREE.Vector2(1.0 / ptShadowSize, 1.0 / ptShadowSize) },
-    uLightVP: { value: new THREE.Matrix4() },
+    uPtShadowTexel: { value: new THREE.Vector2(1.0 / PT_SHADOW_SIZE, 1.0 / PT_SHADOW_SIZE) },
     uPtVP0: { value: new THREE.Matrix4() },
     uPtVP1: { value: new THREE.Matrix4() },
     uSunDir: { value: new THREE.Vector3(-0.56, 0.74, 0.36).normalize() },
@@ -48,12 +44,6 @@ export function createSharedUniforms(shadow) {
     uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
     uTime: { value: 0.0 }
   };
-}
-
-export function createDepthMaterial() {
-  return new THREE.ShaderMaterial({
-    vertexShader: DEPTH_PACK_VERT, fragmentShader: DEPTH_PACK_FRAG, side: THREE.BackSide, toneMapped: false
-  });
 }
 
 export function createEdgeMatCache() {

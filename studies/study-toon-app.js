@@ -20,7 +20,10 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPrefer
 renderer.setClearColor(0x000000, 0);
 const FZ = parseFreeze(location.search);
 let glbLoaded = 0;
-const tele = createTelemetry({ renderer, el: document.querySelector('#telemetry'), freeze: FZ, gate: () => glbLoaded >= 4 });
+const tele = createTelemetry({
+  renderer, el: document.querySelector('#telemetry'), freeze: FZ, gate: () => glbLoaded >= 4,
+  extra: () => ({ shadowDraws: pipeline.getShadowDraws() })
+});
 
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-6, 6, 6, -6, 0.5, 60);
@@ -32,7 +35,7 @@ sunCam.updateMatrixWorld();
 const pipeline = createToonPipeline(renderer);
 pipeline.setLightPositions(LIGHT_POSITIONS);
 
-let shadowDirty = true;
+let shadowDirty = true, actorMoved = false; // shadowDirty = scene events (static map); actorMoved only matters in legacy mode
 const markShadowDirty = () => { shadowDirty = true; };
 
 const surfaceMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: false });
@@ -110,7 +113,7 @@ function tick(nowMs) {
   const gStep = state.cadence12 ? Math.floor(sim.gait * 3.8) / 3.8 : sim.gait;
   const y = groundHeightAt(x, z, state.stageMode, state.preset);
   if (tStep !== prevTStep || Math.abs(x - actorX) > 1e-4 || Math.abs(z - actorZ) > 1e-4 || Math.abs(heading - actorHeading) > 1e-4) {
-    shadowDirty = true;
+    actorMoved = true;
     prevTStep = tStep;
     actorX = x; actorZ = z; actorHeading = heading;
   }
@@ -128,11 +131,13 @@ function tick(nowMs) {
     localLightsOn: state.localLightsOn && !(state.preset === 'frieren' && state.stageMode === 's1'),
     normalOn: state.normalMapOn,
     time: simTime,
-    shadowDirty: shadowDirty || FZ !== null,
+    shadowDirty: state.shmode === 'split' ? shadowDirty : shadowDirty || actorMoved || FZ !== null,
+    actorRoots: actors.getRoots(),
+    groundAt: (gx, gz) => groundHeightAt(gx, gz, state.stageMode, state.preset),
     inkCrush: isHades ? 0.68 : 0.0,
     silBoost: isHades ? 1.0 : 0.0
   });
-  shadowDirty = false;
+  shadowDirty = actorMoved = false;
 
   tele.endFrame(nowMs, rawDeltaMs, !prevJuice.hitstopActive);
 }

@@ -1,21 +1,21 @@
 // Pure NPR ShaderMaterial v2 pipeline for Isolated Study #2: zero gradients, real shadowed local lights, MSAA+FXAA, continuous thin hierarchical outlines.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
-import { createShadowTargets, makeTargets, resizeRig, disposeTargets } from './toon-pipeline-targets.js';
+import { makeTargets, resizeRig, disposeTargets } from './toon-pipeline-targets.js';
+import { createShadows } from './npr-shadows.js';
 import {
-  createSharedUniforms, createDepthMaterial, createEdgeMatCache,
+  createSharedUniforms, createEdgeMatCache,
   createSurfaceMaterialFactory, createHullMaterialFactory
 } from './toon-pipeline-materials.js';
 import { createPostPasses } from './toon-pipeline-post.js';
 import { renderFrame } from './toon-pipeline-render.js';
 
 export function createToonPipeline(renderer) {
-  const shadow = createShadowTargets();
+  const shadows = createShadows(renderer);
   const dummyTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   dummyTex.needsUpdate = true;
 
-  const shared = createSharedUniforms(shadow);
-  const depthMat = createDepthMaterial();
+  const shared = createSharedUniforms(shadows);
   const { edgeMats, getEdgeMat } = createEdgeMatCache();
 
   const targets = makeTargets(960, 600, 0);
@@ -23,7 +23,7 @@ export function createToonPipeline(renderer) {
   const { compUniforms } = post;
 
   const rig = {
-    renderer, shared, depthMat, getEdgeMat, ...shadow, ...post,
+    renderer, shared, shadows, getEdgeMat, ...post,
     targets, currentSamples: 0, lastCssW: 960, lastCssH: 600, lastDpr: 1.0
   };
 
@@ -53,7 +53,7 @@ export function createToonPipeline(renderer) {
       if (!p) continue;
       const posU = i === 0 ? shared.uPtPos0 : shared.uPtPos1;
       const vpU = i === 0 ? shared.uPtVP0 : shared.uPtVP1;
-      const cam = rig.ptCams[i];
+      const cam = shadows.ptCams[i];
       posU.value.set(p.x, p.y + 0.35, p.z);
       cam.position.set(p.x, p.y + 0.35, p.z);
       cam.up.set(0, 0, -1);
@@ -75,9 +75,9 @@ export function createToonPipeline(renderer) {
 
   function dispose() {
     dummyTex.dispose();
-    rig.shadowRT.dispose(); rig.ptShadowRTs.forEach(rt => rt.dispose());
+    shadows.dispose();
     disposeTargets(rig.targets);
-    depthMat.dispose(); post.maskMat.dispose(); post.compMat.dispose(); post.fxaaMat.dispose(); post.quadGeo.dispose();
+    post.maskMat.dispose(); post.compMat.dispose(); post.fxaaMat.dispose(); post.quadGeo.dispose();
     for (const m of edgeMats.values()) m.dispose();
   }
 
@@ -87,6 +87,7 @@ export function createToonPipeline(renderer) {
     resize: (cssW, cssH, dpr) => resizeRig(rig, cssW, cssH, dpr),
     applyPalette, setLightPositions, setBackdropTexture,
     getSharedUniforms: () => shared,
+    getShadowDraws: () => shadows.draws,
     render: (scene, camera, sunCam, opts) => renderFrame(rig, scene, camera, sunCam, opts),
     dispose
   };

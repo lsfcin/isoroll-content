@@ -1,4 +1,4 @@
-// GLSL for the Study #2 beauty pass, part 1: vertex shader plus the fragment declarations, shadow sampling and point lights.
+// GLSL for the Study #2 beauty pass, part 1: vertex shader plus the fragment declarations and point lights.
 export const BEAUTY_VERT = `
   attribute vec3 color;
   attribute vec3 aProxyNormal;
@@ -6,6 +6,10 @@ export const BEAUTY_VERT = `
   attribute float aSpecMask;
   attribute float aEmissive;
   uniform mat4 uLightVP;
+  uniform mat4 uDynVP;
+  uniform float uShBias;
+  uniform float uSunTexelWorld;
+  uniform float uDynTexelWorld;
   uniform mat4 uPtVP0;
   uniform mat4 uPtVP1;
   uniform float uProxyStrength;
@@ -19,6 +23,7 @@ export const BEAUTY_VERT = `
   varying float vSpecMask;
   varying float vEmissive;
   varying vec4 vLightClip;
+  varying vec4 vDynClip;
   varying vec4 vPtClip0;
   varying vec4 vPtClip1;
   void main() {
@@ -37,17 +42,19 @@ export const BEAUTY_VERT = `
     vViewShadeNorm = normalize(normalMatrix * shadeLocal);
     // Reduced normal bias to prevent light leaking while synced 12fps shadows prevent walking flicker
     vec4 biasedWp = vec4(wp.xyz + geoWorld * 0.025, 1.0);
-    vLightClip = uLightVP * biasedWp;
+    // slope bias mode: normal offset is 1.5 world texels of the sampled sun map
+    bool slopeOn = uShBias > 0.5;
+    vLightClip = uLightVP * (slopeOn ? vec4(wp.xyz + geoWorld * 1.5 * uSunTexelWorld, 1.0) : biasedWp);
+    vDynClip = uDynVP * (slopeOn ? vec4(wp.xyz + geoWorld * 1.5 * uDynTexelWorld, 1.0) : biasedWp);
     vPtClip0 = uPtVP0 * biasedWp;
     vPtClip1 = uPtVP1 * biasedWp;
     gl_Position = projectionMatrix * viewMatrix * wp;
   }
 `;
 
-// BEAUTY_FRAG is these chunks concatenated in order (see toon-glsl-beauty.js); each cut falls on a line boundary
+// BEAUTY_FRAG is these chunks concatenated in order (see toon-glsl-beauty.js, sun sampling in toon-glsl-shadows.js); each cut falls on a line boundary
 export const BEAUTY_FRAG_DECLS = `
   precision highp float;
-  uniform sampler2D tShadow;
   uniform sampler2D tPtShadow0;
   uniform sampler2D tPtShadow1;
   uniform sampler2D tAlbedo;
@@ -62,7 +69,6 @@ export const BEAUTY_FRAG_DECLS = `
   uniform float uFaceLift;
   uniform float uInkCrush;
   uniform float uDappledOn;
-  uniform vec2 uShadowTexel;
   uniform vec2 uPtShadowTexel;
   uniform vec3 uSunDir;
   uniform vec3 uViewDir;
@@ -102,34 +108,13 @@ export const BEAUTY_FRAG_DECLS = `
   varying float vSpecMask;
   varying float vEmissive;
   varying vec4 vLightClip;
+  varying vec4 vDynClip;
   varying vec4 vPtClip0;
   varying vec4 vPtClip1;
 
 `;
 
-export const BEAUTY_FRAG_SHADOWS = `  float unpackDepth16(vec2 rg) { return rg.r + rg.g / 255.0; }
-
-  float sampleBinaryShadow(sampler2D map, vec2 texel, vec4 clip, float bias) {
-    if (clip.w <= 0.001) return 0.0;
-    vec3 proj = clip.xyz / clip.w * 0.5 + 0.5;
-    if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.995) return 0.0;
-    return step(proj.z - bias, unpackDepth16(texture2D(map, proj.xy).rg));
-  }
-
-  float sampleSunShadow(vec4 clip) {
-    vec3 proj = clip.xyz / max(clip.w, 0.0001) * 0.5 + 0.5;
-    if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.99) return 1.0;
-    float bias = 0.0022;
-    float lit = 0.0;
-    lit += step(proj.z - bias, unpackDepth16(texture2D(tShadow, proj.xy).rg));
-    lit += step(proj.z - bias, unpackDepth16(texture2D(tShadow, proj.xy + vec2(uShadowTexel.x, 0.0)).rg));
-    lit += step(proj.z - bias, unpackDepth16(texture2D(tShadow, proj.xy - vec2(uShadowTexel.x, 0.0)).rg));
-    lit += step(proj.z - bias, unpackDepth16(texture2D(tShadow, proj.xy + vec2(0.0, uShadowTexel.y)).rg));
-    lit += step(proj.z - bias, unpackDepth16(texture2D(tShadow, proj.xy - vec2(0.0, uShadowTexel.y)).rg));
-    return smoothstep(0.32, 0.68, lit / 5.0);
-  }
-
-  vec3 evalOnePointLight(sampler2D ptMap, vec4 ptClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
+export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, vec4 ptClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
     float dist = length(delta);
     if (dist >= uPtRad) return vec3(0.0);

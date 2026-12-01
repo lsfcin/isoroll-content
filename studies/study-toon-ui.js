@@ -2,9 +2,11 @@
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
 import { BEARINGS, PATROL, clamp } from './study-toon-motion.js';
+import { SHADOW_PARAMS } from './study-toon-params.js';
 
 const $ = s => document.querySelector(s);
 const all = s => [...document.querySelectorAll(s)];
+const SPLIT_ONLY = ['selfsh', 'shproxy'];
 
 export function createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell }) {
   const dock = $('#dock');
@@ -63,6 +65,14 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     setToggle('#particlesBtn', state.particlesOn, 'Partículas');
     $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
     $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
+
+    // Shadow variant buttons: active = current value; split-only groups are greyed out in legacy mode.
+    for (const key of Object.keys(SHADOW_PARAMS)) {
+      for (const b of all(`[data-${key}]`)) {
+        b.classList.toggle('active-toggle', b.dataset[key] === state[key]);
+        b.disabled = SPLIT_ONLY.includes(key) && state.shmode !== 'split';
+      }
+    }
   }
 
   function applyPreset(key, preserveTweaks = false) {
@@ -116,6 +126,10 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   groups.bands.forEach(b => { b.onclick = () => { state.bands = Number(b.dataset.bands); updateLabels(); }; });
   groups.vfx.forEach(b => { b.onclick = () => { state.vfxMode = b.dataset.vfx; updateLabels(); }; });
 
+  for (const key of Object.keys(SHADOW_PARAMS)) {
+    all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; markShadowDirty(); updateLabels(); }; });
+  }
+
   slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
   slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
   slider('#tintSlider', 'tintStrength', 0, 1, 100);
@@ -148,7 +162,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#phoneBtn').textContent = mobile ? 'Tela PC' : 'Celular 390px';
   };
   $('#exportBtn').onclick = async () => {
-    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aaOn} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} | ${$('#telemetry').textContent}`;
+    const msg = `Study #2 Phase 2 Toon | preset=${state.preset} actor=${state.actorMode} stage=${state.stageMode} normalMap=${state.normalMapOn} bands=${state.bands} outline=${state.outlineMode} line=${state.lineScale.toFixed(2)}px world=${Math.round(state.worldOutline * 100)}% tint=${Math.round(state.tintStrength * 100)}% aa=${state.aaOn} hier=${state.hierarchyOn} lights=${state.localLightsOn} vfx=${state.vfxMode} shadow=${['shmode', 'selfsh', 'shproxy', 'pcf', 'shbias'].map(k => state[k]).join('/')} | ${$('#telemetry').textContent}`;
     try { await navigator.clipboard.writeText(msg); $('#exportBtn').textContent = 'Copiado!'; setTimeout(() => { $('#exportBtn').textContent = 'Copiar veredito'; }, 1400); }
     catch { prompt('Copiar telemetria:', msg); }
   };

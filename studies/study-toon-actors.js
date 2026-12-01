@@ -93,6 +93,7 @@ export function createToonActors(scene, heroMat, sentinelMat, hullMat, pipeline 
   return {
     updateActors,
     getSentinelPos: () => sentinelRoot.position,
+    getRoots: () => [heroRoot, sentinelRoot],
     setGuardianVisible(v) { sentinelRoot.visible = v; },
     setActorMode(mode) { actorMode = mode === 'v2' ? 'v2' : 'glb'; syncVisibility(); },
     setHeroPreset(key) { heroPreset = key; syncVisibility(); },

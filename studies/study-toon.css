@@ -11,6 +11,7 @@ button:hover { background: #26484d; }
 button.gold { background: #cfb276; color: #122526; font-weight: 600; border-color: #e6cd97; }
 button.ghost { background: #13272ad9; }
 button.active-toggle { background: #2c4e53; border-color: var(--gold); color: var(--gold); }
+button:disabled { opacity: 0.38; cursor: not-allowed; }
 button.mini { padding: 3px 8px; min-height: 26px; font-size: 12px; }
 
 .topbar { display: flex; align-items: center; gap: 10px; padding: 7px 14px; background: #102225; border-bottom: 1px solid var(--line); flex-wrap: wrap; z-index: 20; }

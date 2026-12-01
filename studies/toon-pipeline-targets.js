@@ -1,22 +1,5 @@
-// Study #2 render targets: shadow maps, the beauty/edge/mask/comp stack, and their rebuild on resize or MSAA change.
+// Study #2 render targets: the beauty/edge/mask/comp stack, and their rebuild on resize or MSAA change.
 import * as THREE from './vendor/index.js';
-
-export const PT_SHADOW_SIZE = 512;
-
-function makeShadowTarget(size) {
-  return new THREE.WebGLRenderTarget(size, size, {
-    minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true
-  });
-}
-
-// Sun shadow map plus the two perspective point-light shadow maps and their cameras.
-export function createShadowTargets() {
-  const shadowSize = 1536;
-  const shadowRT = makeShadowTarget(shadowSize);
-  const ptShadowRTs = [0, 1].map(() => makeShadowTarget(PT_SHADOW_SIZE));
-  const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
-  return { shadowSize, shadowRT, ptShadowRTs, ptCams };
-}
 
 export function makeTargets(w, h, msaaSamples) {
   const beauty = new THREE.WebGLRenderTarget(w, h, {
@@ -59,14 +42,7 @@ export function rebuildTargets(rig, pw, ph, samples) {
 
 export function resizeRig(rig, cssW, cssH, dpr) {
   rig.lastCssW = cssW; rig.lastCssH = cssH; rig.lastDpr = dpr;
-  const nextShadow = cssW < 650 ? 1024 : 1536;
-  if (nextShadow !== rig.shadowSize) {
-    rig.shadowSize = nextShadow;
-    rig.shadowRT.dispose();
-    rig.shadowRT = makeShadowTarget(rig.shadowSize);
-    rig.shared.tShadow.value = rig.shadowRT.texture;
-    rig.shared.uShadowTexel.value.set(1.15 / rig.shadowSize, 1.15 / rig.shadowSize);
-  }
+  rig.shadows.resize(cssW);
   rig.compUniforms.uDpr.value = dpr;
   rig.maskUniforms.uDpr.value = dpr;
   const pw = Math.max(1, Math.round(cssW * dpr));

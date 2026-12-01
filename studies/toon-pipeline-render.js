@@ -1,4 +1,4 @@
-// Study #2 per-frame passes: shadow depth, beauty, edge G-buffer and mask, composite, FXAA.
+// Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, FXAA.
 import * as THREE from './vendor/index.js';
 import { rebuildTargets } from './toon-pipeline-targets.js';
 
@@ -15,7 +15,6 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
   shared.uNormalOn.value = opts.normalOn === false ? 0.0 : 1.0;
   shared.uTintStrength.value = opts.tintStrength;
   shared.uTime.value = opts.time;
-  shared.uLightVP.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse);
 
   camera.getWorldDirection(shared.uViewDir.value).negate().normalize();
 
@@ -38,33 +37,6 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
   compUniforms.uTime.value = opts.time;
 
   fxaaUniforms.uAaOn.value = opts.aaOn ? 1.0 : 0.0;
-}
-
-// Pass 1: Sun + local brazier shadow depth maps (throttled to 12fps/dirty when shadowDirty is provided)
-function renderShadowPass(rig, scene, sunCam, opts) {
-  const { renderer } = rig;
-  const hiddenSh = [];
-  const swappedSh = [];
-  scene.traverse(o => {
-    if (!o.isMesh || !o.visible) return;
-    if (o.userData.noShadow || o.userData.isHull) { hiddenSh.push(o); o.visible = false; }
-    else { swappedSh.push([o, o.material]); o.material = rig.depthMat; }
-  });
-  renderer.setRenderTarget(rig.shadowRT);
-  renderer.setClearColor(0xffffff, 1);
-  renderer.clear();
-  renderer.render(scene, sunCam);
-
-  if (opts.localLightsOn) {
-    for (let i = 0; i < 2; i++) {
-      renderer.setRenderTarget(rig.ptShadowRTs[i]);
-      renderer.setClearColor(0xffffff, 1);
-      renderer.clear();
-      renderer.render(scene, rig.ptCams[i]);
-    }
-  }
-  for (const [o, m] of swappedSh) o.material = m;
-  for (const o of hiddenSh) o.visible = true;
 }
 
 // Pass 3 & 4: Edge G-buffer + 1-pass Roberts Cross Edge Mask
@@ -112,7 +84,8 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
     if (o.isMesh && o.userData.isHull) o.visible = useHull && (o.parent?.visible ?? true);
   });
 
-  if (opts.shadowDirty !== false) renderShadowPass(rig, scene, sunCam, opts);
+  camera.layers.enable(1); // actors live on layer 1 so shadow cameras can include or skip them
+  rig.shadows.render(scene, sunCam, opts, rig.shared.uShadowTint);
 
   // Pass 2: Beauty Toon pass (with MSAA when enabled)
   renderer.setRenderTarget(rig.targets.beauty);
