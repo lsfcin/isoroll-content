@@ -80,7 +80,7 @@ export function createToonPipeline(renderer) {
     shadows.dispose();
     disposeTargets(rig.targets);
     post.maskMat.dispose(); post.compMat.dispose(); aaPasses.aaMats.forEach(m => m.dispose()); post.quadGeo.dispose();
-    for (const m of edgeMats.values()) m.dispose();
+    for (const v of edgeMats.values()) v.dispose();
   }
 
   return {

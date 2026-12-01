@@ -1,8 +1,33 @@
 // GLSL for the Study #2 depth-pack, edge G-buffer, inverted-hull and edge-mask passes.
+// Alpha cut-out: a material compiled with the ALPHA_CUTOUT define also samples tAlbedo and discards texels under ALPHA_CUT,
+// the same test as the beauty pass; materials without the define compile no texture read and no discard.
+export const ALPHA_CUT = 0.35;
+export const ALPHA_DECLS = `
+  #ifdef ALPHA_CUTOUT
+  uniform sampler2D tAlbedo;
+  varying vec2 vUv;
+  #endif
+`;
+export const ALPHA_TEST = `
+  #ifdef ALPHA_CUTOUT
+  if (texture2D(tAlbedo, vUv).a < ${ALPHA_CUT.toFixed(2)}) discard;
+  #endif
+`;
+const ALPHA_VARYING = `
+  #ifdef ALPHA_CUTOUT
+  varying vec2 vUv;
+  #endif
+`;
+const ALPHA_VUV = `
+    #ifdef ALPHA_CUTOUT
+    vUv = uv;
+    #endif
+`;
+
 // Shared depth packer that works identically for orthographic sun AND perspective point-light cameras
 export const DEPTH_PACK_VERT = `
-  varying vec2 vClipZW;
-  void main() {
+  varying vec2 vClipZW;${ALPHA_VARYING}
+  void main() {${ALPHA_VUV}
     vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     vClipZW = clip.zw;
     gl_Position = clip;
@@ -11,8 +36,8 @@ export const DEPTH_PACK_VERT = `
 
 export const DEPTH_PACK_FRAG = `
   precision highp float;
-  varying vec2 vClipZW;
-  void main() {
+  varying vec2 vClipZW;${ALPHA_DECLS}
+  void main() {${ALPHA_TEST}
     float ndcZ = vClipZW.x / max(vClipZW.y, 0.0001);
     float v = clamp(ndcZ * 0.5 + 0.5, 0.0, 1.0) * 255.0;
     gl_FragColor = vec4(floor(v) / 255.0, fract(v), 0.0, 1.0);
@@ -20,8 +45,8 @@ export const DEPTH_PACK_FRAG = `
 `;
 
 export const EDGE_VERT = `
-  varying vec3 vViewNorm;
-  void main() {
+  varying vec3 vViewNorm;${ALPHA_VARYING}
+  void main() {${ALPHA_VUV}
     vViewNorm = normalize(normalMatrix * normal);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -30,8 +55,8 @@ export const EDGE_VERT = `
 export const EDGE_FRAG = `
   precision highp float;
   uniform float uObjId;
-  varying vec3 vViewNorm;
-  void main() {
+  varying vec3 vViewNorm;${ALPHA_DECLS}
+  void main() {${ALPHA_TEST}
     gl_FragColor = vec4(normalize(vViewNorm) * 0.5 + 0.5, clamp(uObjId / 255.0, 0.0, 1.0));
   }
 `;

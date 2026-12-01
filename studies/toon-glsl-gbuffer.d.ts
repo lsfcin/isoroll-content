@@ -1,7 +1,10 @@
-export const DEPTH_PACK_VERT: "\n  varying vec2 vClipZW;\n  void main() {\n    vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n    vClipZW = clip.zw;\n    gl_Position = clip;\n  }\n";
-export const DEPTH_PACK_FRAG: "\n  precision highp float;\n  varying vec2 vClipZW;\n  void main() {\n    float ndcZ = vClipZW.x / max(vClipZW.y, 0.0001);\n    float v = clamp(ndcZ * 0.5 + 0.5, 0.0, 1.0) * 255.0;\n    gl_FragColor = vec4(floor(v) / 255.0, fract(v), 0.0, 1.0);\n  }\n";
-export const EDGE_VERT: "\n  varying vec3 vViewNorm;\n  void main() {\n    vViewNorm = normalize(normalMatrix * normal);\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n  }\n";
-export const EDGE_FRAG: "\n  precision highp float;\n  uniform float uObjId;\n  varying vec3 vViewNorm;\n  void main() {\n    gl_FragColor = vec4(normalize(vViewNorm) * 0.5 + 0.5, clamp(uObjId / 255.0, 0.0, 1.0));\n  }\n";
+export const ALPHA_CUT: 0.35;
+export const ALPHA_DECLS: "\n  #ifdef ALPHA_CUTOUT\n  uniform sampler2D tAlbedo;\n  varying vec2 vUv;\n  #endif\n";
+export const ALPHA_TEST: string;
+export const DEPTH_PACK_VERT: "\n  varying vec2 vClipZW;\n  #ifdef ALPHA_CUTOUT\n  varying vec2 vUv;\n  #endif\n\n  void main() {\n    #ifdef ALPHA_CUTOUT\n    vUv = uv;\n    #endif\n\n    vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n    vClipZW = clip.zw;\n    gl_Position = clip;\n  }\n";
+export const DEPTH_PACK_FRAG: string;
+export const EDGE_VERT: "\n  varying vec3 vViewNorm;\n  #ifdef ALPHA_CUTOUT\n  varying vec2 vUv;\n  #endif\n\n  void main() {\n    #ifdef ALPHA_CUTOUT\n    vUv = uv;\n    #endif\n\n    vViewNorm = normalize(normalMatrix * normal);\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n  }\n";
+export const EDGE_FRAG: string;
 export const HULL_VERT: "\n  attribute vec3 aSmoothNormal;\n  attribute vec3 color;\n  uniform float uHullWorldWidth;\n  varying vec3 vColor;\n  void main() {\n    vColor = color;\n    vec3 extrudeN = length(aSmoothNormal) > 0.01 ? normalize(aSmoothNormal) : normalize(normal);\n    vec3 displaced = position + extrudeN * uHullWorldWidth;\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);\n  }\n";
 export const HULL_FRAG: "\n  precision highp float;\n  uniform vec3 uInkColor;\n  uniform float uTintStrength;\n  varying vec3 vColor;\n  void main() {\n    vec3 satTint = clamp(pow(max(vColor, vec3(0.01)), vec3(1.15)) * 0.52, 0.0, 1.0);\n    gl_FragColor = vec4(mix(uInkColor, satTint, uTintStrength), 1.0);\n  }\n";
 export const FULLSCREEN_VERT: "\n  varying vec2 vUv;\n  void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }\n";

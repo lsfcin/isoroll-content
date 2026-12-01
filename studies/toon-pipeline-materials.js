@@ -4,6 +4,7 @@ import { PALETTES } from './toon-palettes.js';
 import { EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.js';
 import { BEAUTY_VERT, BEAUTY_FRAG } from './toon-glsl-beauty.js';
 import { PT_SHADOW_SIZE } from './npr-shadows.js';
+import { createCutoutVariants } from './toon-cutout.js';
 
 export function createSharedUniforms(shadows) {
   return {
@@ -47,20 +48,24 @@ export function createSharedUniforms(shadows) {
   };
 }
 
+// Edge G-buffer materials: one cut-out variant set per (object id, side); getEdgeMat(mesh) reads id, side and alpha map off the mesh.
 export function createEdgeMatCache() {
   const edgeMats = new Map();
-  const getEdgeMat = (objId, doubleSide = false) => {
+  const getEdgeMat = mesh => {
+    const objId = mesh.userData.objId ?? 50;
+    const doubleSide = mesh.material?.side === THREE.DoubleSide;
     const key = `${objId}_${doubleSide ? 1 : 0}`;
-    let m = edgeMats.get(key);
-    if (!m) {
-      m = new THREE.ShaderMaterial({
-        uniforms: { uObjId: { value: objId } },
+    let variants = edgeMats.get(key);
+    if (!variants) {
+      variants = createCutoutVariants(map => new THREE.ShaderMaterial({
+        uniforms: { uObjId: { value: objId }, tAlbedo: { value: map } },
+        defines: map ? { ALPHA_CUTOUT: 1 } : {},
         vertexShader: EDGE_VERT, fragmentShader: EDGE_FRAG,
         side: doubleSide ? THREE.DoubleSide : THREE.FrontSide, toneMapped: false
-      });
-      edgeMats.set(key, m);
+      }));
+      edgeMats.set(key, variants);
     }
-    return m;
+    return variants.forMesh(mesh);
   };
   return { edgeMats, getEdgeMat };
 }
@@ -79,7 +84,9 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
       normTex.colorSpace = THREE.NoColorSpace;
       normTex.needsUpdate = true;
     }
-    return new THREE.ShaderMaterial({
+    const cutout = Boolean(opts.alphaCutout && tex); // only meshes with an alpha map compile the discard
+    const mat = new THREE.ShaderMaterial({
+      defines: cutout ? { ALPHA_CUTOUT: 1 } : {},
       uniforms: {
         ...shared,
         tAlbedo: { value: tex || dummyTex },
@@ -89,7 +96,6 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
         uNormalScale: { value: opts.normalScale ?? 1.0 },
         uParallax: { value: opts.parallax ?? 0.0 },
         uAntiRepeat: { value: opts.antiRepeat ? 1.0 : 0.0 },
-        uAlphaCutout: { value: opts.alphaCutout ? 1.0 : 0.0 },
         uFaceLift: { value: opts.faceLift ?? 0.0 },
         uDappledOn: { value: opts.dappledOn ? 1.0 : 0.0 },
         uIsWater: { value: isWater ? 1.0 : 0.0 },
@@ -100,6 +106,8 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
       side: opts.doubleSide || isWater ? THREE.DoubleSide : THREE.FrontSide,
       transparent: isWater, depthWrite: !isWater, toneMapped: false
     });
+    if (cutout) mat.userData.cutoutMap = tex; // read by the depth and edge passes (toon-cutout.js)
+    return mat;
   };
 }
 

@@ -65,7 +65,6 @@ export const BEAUTY_FRAG_DECLS = `
   uniform float uNormalOn;
   uniform float uParallax;
   uniform float uAntiRepeat;
-  uniform float uAlphaCutout;
   uniform float uFaceLift;
   uniform float uInkCrush;
   uniform float uDappledOn;

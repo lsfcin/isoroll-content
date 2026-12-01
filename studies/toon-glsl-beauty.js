@@ -2,6 +2,7 @@
 import { BEAUTY_FRAG_DECLS, BEAUTY_FRAG_POINT } from './toon-glsl-beauty-lib.js';
 import { SHADOW_FRAG } from './toon-glsl-shadows.js';
 import { BAND_AA_FRAG } from './npr-aa-glsl.js';
+import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
 
 const BEAUTY_FRAG_SURFACE = `  void main() {
     vec2 uvEff = vUv;
@@ -13,7 +14,9 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
     }
 
     vec4 albTex = uHasAlbedo > 0.5 ? texture2D(tAlbedo, uvEff) : vec4(1.0);
-    if (uAlphaCutout > 0.5 && albTex.a < 0.35) discard;
+#ifdef ALPHA_CUTOUT
+    if (albTex.a < ${ALPHA_CUT.toFixed(2)}) discard;
+#endif
     vec3 texLin = pow(max(albTex.rgb, vec3(0.0001)), vec3(2.2));
     vec3 baseAlb = vColor * mix(vec3(1.0), texLin, uHasAlbedo);
 

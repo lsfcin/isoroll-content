@@ -1,6 +1,7 @@
 // Study shadow system: static scenery sun map, fitted texel-snapped dynamic actor map, proxies and the shadow depth passes.
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
+import { createCutoutVariants } from './toon-cutout.js';
 import { LAYER_PROXY, actorBounds, ensureCapsules, createBlobs } from './npr-shadow-proxies.js';
 
 export const PT_SHADOW_SIZE = 512;
@@ -12,9 +13,11 @@ const makeRT = size => new THREE.WebGLRenderTarget(size, size, {
   minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true
 });
 
-const depthMaterial = side => new THREE.ShaderMaterial({
+// Depth materials for one cull side: the plain one, plus one cut-out variant per alpha map so cut-out texels cast no shadow.
+const depthMaterials = side => createCutoutVariants(map => new THREE.ShaderMaterial({
+  uniforms: { tAlbedo: { value: map } }, defines: map ? { ALPHA_CUTOUT: 1 } : {},
   vertexShader: DEPTH_PACK_VERT, fragmentShader: DEPTH_PACK_FRAG, side, toneMapped: false
-});
+}));
 
 function drawTo(renderer, rt, scene, cam) {
   renderer.setRenderTarget(rt);
@@ -59,14 +62,14 @@ function fitDynamicCamera(cam, sunCam, box, size) {
   cam.updateMatrixWorld();
 }
 
-// Swaps depth material (and optionally geometry) onto casters under swapRoots, runs draw(), then restores everything.
-function withDepthSwap(swapRoots, mat, geoFor, draw) {
+// Swaps depth material (mats.forMesh) and optionally geometry onto casters under swapRoots, runs draw(), then restores everything.
+function withDepthSwap(swapRoots, mats, geoFor, draw) {
   const hidden = [], swapped = [];
   for (const root of swapRoots) root.traverse(o => {
     if (!o.isMesh || !o.visible) return;
     if (!o.userData.isShadowProxy && (o.userData.noShadow || o.userData.isHull)) { hidden.push(o); o.visible = false; return; }
     swapped.push([o, o.material, o.geometry]);
-    o.material = mat;
+    o.material = mats.forMesh(o);
     const g = !o.userData.isShadowProxy && geoFor?.(o);
     if (g) o.geometry = g;
   });
@@ -89,7 +92,7 @@ export function createShadows(renderer) {
   const dynCam = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 1, 30);
   const ptRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
-  const mats = { back: depthMaterial(THREE.BackSide), front: depthMaterial(THREE.FrontSide) };
+  const mats = { back: depthMaterials(THREE.BackSide), front: depthMaterials(THREE.FrontSide) };
   const box = new THREE.Box3();
   let blobs = null, lastKey = '';
 

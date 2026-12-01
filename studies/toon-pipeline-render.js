@@ -1,5 +1,4 @@
 // Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, then the AA passes of npr-aa.js.
-import * as THREE from './vendor/index.js';
 import { applyAa, renderBeautyAa, renderFinal } from './npr-aa.js';
 
 const OUTLINE_CODE = { tinted: 0.0, hull: 1.0, dark: 2.0, off: 3.0 };
@@ -47,7 +46,7 @@ function renderEdgePass(rig, scene, camera) {
     if (o.userData.noOutline || o.userData.isHull) { hiddenEdge.push(o); o.visible = false; }
     else {
       swappedEdge.push([o, o.material]);
-      o.material = rig.getEdgeMat(o.userData.objId ?? 50, o.material?.side === THREE.DoubleSide);
+      o.material = rig.getEdgeMat(o);
     }
   });
   renderer.setRenderTarget(targets.edge);
