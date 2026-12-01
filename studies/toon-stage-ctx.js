@@ -28,7 +28,7 @@ export function createStageCtx(scene, surfaceMat, waterMat, stageMats) {
     crystal.position.set(lp.x, lp.y + lift, lp.z);
     root.add(crystal);
     slots.push({ mesh: crystal, role: 'brazierCrystal' });
-    crystalMeshes.push({ mesh: crystal, baseY: lp.y + lift, phase: idx * Math.PI });
+    crystalMeshes.push({ mesh: crystal, base: crystal.position.clone(), phase: idx * Math.PI });
   };
 
   function clearSlots() {

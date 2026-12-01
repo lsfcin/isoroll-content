@@ -80,6 +80,20 @@ const syncSize = createSizeSync({ camera, renderer, pipeline, state, getPitch: (
 let prevMs = performance.now();
 let prevJuice = { hitFlash: 0, hitstopActive: false, shakeX: 0, shakeY: 0, recoil: 0 };
 const camTarget = new THREE.Vector3(0, 0.78, 0);
+const lightPos = LIGHT_POSITIONS.map(p => p.clone()), nextPos = new THREE.Vector3();
+
+// The brazier lights follow their crystals (bob and, with ptorbit=1, the orbit); with ptorbit=0 they stay on their rest points.
+// Returns true when a light moved, which is when the static brazier shadow maps need a redraw.
+function followLamps(offsets, orbit) {
+  let moved = false;
+  LIGHT_POSITIONS.forEach((rest, i) => {
+    nextPos.copy(rest);
+    if (orbit && offsets[i]) nextPos.add(offsets[i]);
+    if (!nextPos.equals(lightPos[i])) { lightPos[i].copy(nextPos); moved = true; }
+  });
+  if (moved) pipeline.setLightPositions(lightPos);
+  return moved;
+}
 
 function tick(nowMs) {
   requestAnimationFrame(tick);
@@ -108,7 +122,8 @@ function tick(nowMs) {
   prevJuice = vfx.update(sim.spellActive, vfxP, state.vfxMode, x, y, z, heading);
   actors.setHitFlash(prevJuice.hitFlash);
   actors.updateActors(x, y, z, heading, gStep, weight, tStep, vfxP, prevJuice.recoil);
-  diorama.update(tStep);
+  const orbit = state.ptorbit === '1';
+  const lightsMoved = followLamps(diorama.update(tStep, orbit), orbit);
   particles.update(simTime);
 
   const isHades = state.preset === 'hades';
@@ -119,6 +134,7 @@ function tick(nowMs) {
     time: simTime,
     timePass: tele.timePass,
     shadowDirty,
+    lightsMoved,
     actorRoots: actors.getRoots(),
     groundAt: groundHeightAt,
     inkCrush: isHades ? 0.68 : 0.0,

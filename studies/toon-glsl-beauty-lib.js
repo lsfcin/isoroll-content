@@ -120,21 +120,28 @@ export const BEAUTY_FRAG_DECLS = `
 
 `;
 
-export const BEAUTY_FRAG_POINT = `  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
+// N.L of a point light in the sun's bands (same edges as celBands in toon-glsl-beauty.js): 2 bands = one step, 3 bands = two half steps.
+export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
+    float fw = bandWidth(L);
+    if (uBands < 2.5) return bandStep(L, 0.05, fw);
+    return 0.5 * (bandStep(L, -0.08, fw) + bandStep(L, 0.38, fw));
+  }
+
+  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
     float dist = length(delta);
-    if (dist >= uPtRad) return vec3(0.0);
     vec3 Ldir = delta / max(dist, 0.0001);
+    float ndl = pointBands(dot(shadeN, Ldir)); // before any return: screen derivatives need every pixel of the quad
+    if (dist >= uPtRad) return vec3(0.0);
     // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
     if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
     float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, 0.0040);
     if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
     if (ptSh <= 0.01) return vec3(0.0);
 
-    float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0);
+    float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0); // the falloff stays smooth: only the facing term is banded
     float smoothAtt = att * att * (3.0 - 2.0 * att);
     float pool = smoothAtt * 0.78 + pow(att, 3.0) * 0.32;
-    float ndl = smoothstep(0.0, 0.38, dot(shadeN, Ldir));
     return ptCol * pool * ptSh * ndl * uPtLightStrength * (0.45 + 0.55 * baseAlb);
   }
 

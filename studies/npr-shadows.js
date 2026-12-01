@@ -112,9 +112,10 @@ export function createShadows(renderer) {
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
 
-  function renderStatic(scene, sunCam, opts, mat) {
+  // Static scenery depth: the sun map (`withSun`) and the two brazier maps. A moving brazier light redraws only its own maps.
+  function renderStatic(scene, sunCam, opts, mat, withSun) {
     withDepthSwap([scene], mat, () => {
-      drawTo(renderer, sun.rt, scene, sunCam);
+      if (withSun) drawTo(renderer, sun.rt, scene, sunCam);
       if (!opts.localLightsOn) return;
       for (let i = 0; i < 2; i++) drawTo(renderer, ptRTs[i], scene, ptCams[i]);
     });
@@ -154,7 +155,7 @@ export function createShadows(renderer) {
   return {
     uniforms: u, ptRTs, ptDynRTs, ptCams, draws: 0,
     resize: cssW => sun.resize(sunSize(cssW)),
-    // One frame of shadow work. opts.shadowDirty gates the static pass; actors are redrawn every frame.
+    // One frame of shadow work. opts.shadowDirty gates the static pass, opts.lightsMoved only its brazier maps; actors are redrawn every frame.
     render(scene, sunCam, opts) {
       const roots = opts.actorRoots ?? [];
       const calls0 = renderer.info.render.calls;
@@ -164,7 +165,7 @@ export function createShadows(renderer) {
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
       u.uShSize.value = opts.shsize ?? SH_SIZE_DEFAULT;
-      if (opts.shadowDirty !== false) renderStatic(scene, sunCam, opts, mats);
+      if (opts.shadowDirty !== false || opts.lightsMoved) renderStatic(scene, sunCam, opts, mats, opts.shadowDirty !== false);
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.sun);
       const drawTop = (cam, rt) => withDepthSwap([scene], groundMats, () => drawTo(renderer, rt, scene, cam));

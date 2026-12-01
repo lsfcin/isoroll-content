@@ -26,6 +26,7 @@ export function stepSim(sim: any, state: any, dt: any, readInput: any, hitstop: 
 export const BEARINGS: string[];
 export const PATROL: number[][];
 export function clamp(v: any, lo: any, hi: any): number;
+export function lampOffset(t: any, phase: any, orbit: any, out: any): any;
 export function bearingYaw(i: any, shiftDeg: any): number;
 export const YAW_SHIFT_ON: 22.5;
 export function yawShiftFor(deg: any): 0 | 22.5;

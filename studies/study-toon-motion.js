@@ -8,6 +8,13 @@ export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG = Math.PI / 180;
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
+// Floating lamp crystal (and the light that rides it): a bob, plus with `orbit` a slow circle around its rest point, lamps half a turn apart.
+const LAMP = { bob: 0.08, bobRate: 2.6, orbitRadius: 0.25, orbitPeriod: 8 }; // m, rad/s, m, s
+export const lampOffset = (t, phase, orbit, out) => {
+  const a = 2 * Math.PI * t / LAMP.orbitPeriod + phase;
+  return out.set(orbit ? Math.cos(a) * LAMP.orbitRadius : 0, Math.sin(t * LAMP.bobRate + phase) * LAMP.bob, orbit ? Math.sin(a) * LAMP.orbitRadius : 0);
+};
+
 // Mutable simulation state shared by the app, the UI and the query-param parser.
 export function createSim(freeze) {
   return {

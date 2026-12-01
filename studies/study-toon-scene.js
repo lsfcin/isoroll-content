@@ -1,4 +1,6 @@
 // Study #2 stage facade: builds the S0 sanctuary or an S1 reference stage per preset, plus the pennant flag and brazier crystals.
+import * as THREE from './vendor/index.js';
+import { lampOffset } from './study-toon-motion.js';
 import { PALETTES } from './toon-palettes.js';
 import { createStageCtx } from './toon-stage-ctx.js';
 import { createToonFlag } from './toon-flag.js';
@@ -32,12 +34,15 @@ export function buildToonScene(scene, surfaceMat, waterMat, stageMats = {}) {
     populate();
   }
 
-  function update(timeStepped) {
+  // Moves the flag and the lamp crystals (orbit: they also circle their rest point). Returns each lamp's offset from rest, in lamp order.
+  const lampOffsets = [new THREE.Vector3(), new THREE.Vector3()];
+  function update(timeStepped, orbit = false) {
     flag.update(timeStepped);
-    for (const c of ctx.crystalMeshes) {
-      c.mesh.position.y = c.baseY + Math.sin(timeStepped * 2.6 + c.phase) * 0.08;
+    ctx.crystalMeshes.forEach((c, i) => {
+      c.mesh.position.copy(c.base).add(lampOffset(timeStepped, c.phase, orbit, lampOffsets[i]));
       c.mesh.rotation.y = timeStepped * 1.1 + c.phase;
-    }
+    });
+    return lampOffsets.slice(0, ctx.crystalMeshes.length);
   }
 
   return { setPalette, setStageMode, update };
