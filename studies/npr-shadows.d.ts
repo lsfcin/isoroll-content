@@ -33,6 +33,18 @@ export function createShadows(renderer: any): {
         uShEdge: {
             value: number;
         };
+        uSunBias: {
+            value: number;
+        };
+        uDynBias: {
+            value: THREE.Vector2;
+        };
+        uPtDynBias: {
+            value: THREE.Vector2;
+        };
+        uPtDepthK: {
+            value: number;
+        };
     };
     ptRTs: THREE.WebGLRenderTarget[];
     ptDynRTs: THREE.WebGLRenderTarget[];
