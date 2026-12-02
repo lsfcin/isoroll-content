@@ -10,7 +10,7 @@ import { createToonVfx } from './toon-vfx.js';
 import { createTelemetry, parseFreeze, parseProf } from './npr-telemetry.js';
 import { createSizeSync, createGroundPicker, clampZoom } from './npr-viewport.js';
 import { createStageMats } from './study-toon-materials.js';
-import { createSim, startSpell, stepSim, clamp } from './study-toon-motion.js';
+import { createSim, startSpell, stepSim, snapQuarterTurn, clamp } from './study-toon-motion.js';
 import { createToonUi } from './study-toon-ui.js';
 import { createToonState, applyQueryParams } from './study-toon-params.js';
 
@@ -22,7 +22,7 @@ const FZ = parseFreeze(location.search);
 let glbLoaded = 0;
 const tele = createTelemetry({
   renderer, el: document.querySelector('#telemetry'), freeze: FZ, prof: parseProf(location.search), gate: () => glbLoaded >= 4,
-  extra: () => ({ shadowDraws: pipeline.getShadowDraws() })
+  extra: () => ({ shadowDraws: pipeline.getShadowDraws(), actor: [sim.x, sim.z] })
 });
 
 const scene = new THREE.Scene();
@@ -58,10 +58,11 @@ const pickGround = createGroundPicker(canvas, camera, groundHeightAt);
 
 const ui = createToonUi({ state, sim, pipeline, diorama, actors, particles, vfx, stageWrap, markShadowDirty, triggerSpell });
 
+const compass = document.querySelector('#compass');
 const input = controls({
   canvas,
-  turn: d => { sim.targetYaw += d * Math.PI / 4; ui.updateLabels(); },
-  top: () => { state.overhead = !state.overhead; ui.updateLabels(); return state.overhead; },
+  turn: d => { sim.targetYaw += d * Math.PI / (state.overhead ? 2 : 4); ui.updateLabels(); },
+  top: () => { if (!state.overhead) snapQuarterTurn(sim); state.overhead = !state.overhead; ui.updateLabels(); return state.overhead; },
   zoom: d => { state.zoom = clampZoom(state.zoom * d, stageWrap); ui.updateLabels(); },
   walk: (sx, sy) => {
     const hit = pickGround(sx, sy);
@@ -106,6 +107,7 @@ function tick(nowMs) {
   const rect = canvas.getBoundingClientRect();
   syncSize(Math.max(1, Math.round(rect.width)), Math.max(1, Math.round(rect.height)));
 
+  compass.style.setProperty('--yaw', (sim.yaw * 180 / Math.PI).toFixed(1)); // N sits at the world -z direction
   const a = Math.sin(sim.yaw), b = Math.cos(sim.yaw), pitch = sim.pitch;
   camTarget.set(prevJuice.shakeX, 0.78 + prevJuice.shakeY, 0);
   camera.position.set(22 * a * Math.cos(pitch), 0.78 + 22 * Math.sin(pitch), 22 * b * Math.cos(pitch));

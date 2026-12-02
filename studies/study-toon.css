@@ -60,7 +60,10 @@ dialog#refDialog::backdrop { background: #000b; }
 dialog#refDialog img { max-width: 84vw; max-height: 76vh; border-radius: 8px; display: block; }
 .dialog-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 12px; }
 
-#refOverlay { position: absolute; top: 12px; right: 12px; z-index: 9; width: min(320px, 44vw); background: #0d1d20eb; border: 1px solid var(--gold); border-radius: 10px; padding: 6px; box-shadow: 0 12px 32px #000a; display: none; flex-direction: column; gap: 4px; }
+#compass { position: absolute; top: 12px; right: 12px; z-index: 7; width: 52px; height: 52px; border-radius: 50%; background: #102427b0; border: 1px solid var(--line); pointer-events: none; font: 12px/1 Title, Georgia, serif; color: var(--muted); }
+#compass i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px; text-align: center; font-style: normal; --a: calc(var(--yaw, 0) + var(--k)); transform: rotate(calc(var(--a) * 1deg)) translateY(-18px) rotate(calc(var(--a) * -1deg)); }
+#compass i:first-child { color: var(--gold); font-size: 16px; font-weight: 700; }
+#refOverlay { position: absolute; top: 72px; right: 12px; z-index: 9; width: min(320px, 44vw); background: #0d1d20eb; border: 1px solid var(--gold); border-radius: 10px; padding: 6px; box-shadow: 0 12px 32px #000a; display: none; flex-direction: column; gap: 4px; }
 #refOverlay.open { display: flex; }
 #refOverlay .ref-ov-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--gold); }
 #refOverlay img { width: 100%; height: auto; max-height: 210px; object-fit: contain; border-radius: 6px; background: #070a0d; }

@@ -1,7 +1,7 @@
 // Study #2 initial state and URL query parsing (preset, stage, toggles, view, mobile, fire, dock).
 import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
-import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, startSpell } from './study-toon-motion.js';
+import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, snapQuarterTurn, startSpell } from './study-toon-motion.js';
 import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
 import { SH_SIZE_DEFAULT } from './npr-shadows.js';
@@ -86,6 +86,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particle
   const view = (qs.get('view') ?? '').toUpperCase();
   if (view === 'TOP') { state.overhead = true; sim.pitch = 1.48; }
   syncYawShift(sim, state, true); // always: the sim starts unshifted
+  if (state.overhead) snapQuarterTurn(sim, true);
   if (BEARINGS.includes(view)) sim.yaw = sim.targetYaw = bearingYaw(BEARINGS.indexOf(view), state.yawshift);
   if (qs.get('mobile') === '1') {
     stageWrap.classList.add('phone-frame');

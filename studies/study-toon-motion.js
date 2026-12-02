@@ -6,6 +6,7 @@ export const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
 export const PATROL = [[0.0, 0.85], [1.35, 0.25], [1.10, -1.65], [0.0, -1.85], [-1.10, -1.65], [-1.35, 1.05], [0.0, 1.65]];
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DEG = Math.PI / 180;
+const QUARTER = Math.PI / 4;
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 // Floating lamp crystal (and the light that rides it): a bob, plus with `orbit` a slow circle around its rest point, lamps half a turn apart.
@@ -55,12 +56,28 @@ export function startSpell(sim, startAge = 0) {
   sim.spellAge = startAge;
 }
 
+// Grid walking: a screen-space input (keys, joystick) becomes one of the 8 world grid directions, magnitude kept. The input is first
+// quantized to 8 screen sectors; the world angle is the sector minus the camera yaw. When that lands exactly between two grid directions
+// (yaw shift 22.5), a cardinal input (one key) takes the nearest world axis and a diagonal input (two keys) the nearest world diagonal.
+export function snapGridDir(sx, sy, yaw) {
+  const mag = Math.hypot(sx, sy);
+  if (!mag) return [0, 0];
+  const sector = Math.round(Math.atan2(sy, sx) / QUARTER), u = sector - yaw / QUARTER, f = Math.floor(u);
+  const n = Math.abs(u - f - 0.5) < 0.01 ? ((f & 1) === (sector & 1) ? f : f + 1) : Math.round(u);
+  return [Math.cos(n * QUARTER) * mag, Math.sin(n * QUARTER) * mag];
+}
+
+// Rounds the camera to a whole quarter turn (N/E/S/W) of the octagon, which is what the top view steps by.
+export function snapQuarterTurn(sim, snap = false) {
+  const shift = sim.shiftDeg * DEG, q = Math.PI / 2;
+  sim.targetYaw = Math.round((sim.targetYaw - shift) / q) * q + shift;
+  if (snap) sim.yaw = sim.targetYaw;
+}
+
 function walk(sim, state, dt, [sx, sy]) {
   let vx = 0, vz = 0;
   if (sx || sy) {
-    const cy = Math.cos(sim.yaw), siny = Math.sin(sim.yaw);
-    vx = (sx * cy + sy * siny) * 2.0;
-    vz = (-sx * siny + sy * cy) * 2.0;
+    [vx, vz] = snapGridDir(sx, sy, sim.yaw).map(v => v * 2.0);
   } else {
     if (state.autoPatrol && sim.targetX === null) {
       sim.wp = (sim.wp + 1) % PATROL.length;
