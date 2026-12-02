@@ -10,7 +10,9 @@ export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther
 const EDGE_MODES = { off: -1, hard: 0, soft: 1 }; // shedge URL param -> uShEdge (off: no shadow, to measure their cost)
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
 // Depth bias and receiver normal offset in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
-const BIAS_M = { staticSun: 0.015, staticNoff: 0.025, staticPt: 0.015, dynScenery: 0.008, dynActor: 0.02, ptDynScenery: 0.01, ptDynActor: 0.04 };
+// Static sun 0/0: the mid-surface maps hold depth inside each object, so the sun needs no bias (Lucas 2026-12-02, no acne on the 3 presets).
+// The static brazier map still needs 1.5 cm: at 0 the floor shadows itself and the point light vanishes from it.
+const BIAS_M = { staticSun: 0, staticNoff: 0, staticPt: 0.015, dynScenery: 0.008, dynActor: 0.02, ptDynScenery: 0.01, ptDynActor: 0.04 };
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
 
 const ORIGIN_BOX = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); // stands in for the actors' bounds when there are none
