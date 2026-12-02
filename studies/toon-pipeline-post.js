@@ -2,14 +2,18 @@
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { FULLSCREEN_VERT, MASK_FRAG } from './toon-glsl-gbuffer.js';
-import { COMP_FRAG } from './toon-glsl-post.js';
+import { COMP_FRAG, COMP_FLAT_FRAG } from './toon-glsl-post.js';
 
-export function createPass(quadGeo, uniforms, fragmentShader) {
-  const scene = new THREE.Scene();
-  const mat = new THREE.ShaderMaterial({
+function createPostMaterial(uniforms, fragmentShader) {
+  return new THREE.ShaderMaterial({
     uniforms, vertexShader: FULLSCREEN_VERT, fragmentShader,
     depthTest: false, depthWrite: false, toneMapped: false
   });
+}
+
+export function createPass(quadGeo, uniforms, fragmentShader) {
+  const scene = new THREE.Scene();
+  const mat = createPostMaterial(uniforms, fragmentShader);
   scene.add(new THREE.Mesh(quadGeo, mat));
   return { scene, mat };
 }
@@ -47,10 +51,14 @@ export function createPostPasses(targets, shared) {
     uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) }
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
+  const compFlatMat = createPostMaterial(compUniforms, COMP_FLAT_FRAG);
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('dbg') === 'compflat') {
+    comp.scene.children[0].material = compFlatMat;
+  }
 
   return {
     quadGeo, orthoCam,
     maskUniforms, maskScene: mask.scene, maskMat: mask.mat,
-    compUniforms, compScene: comp.scene, compMat: comp.mat
+    compUniforms, compScene: comp.scene, compMat: comp.mat, compFlatMat
   };
 }

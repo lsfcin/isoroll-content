@@ -7,7 +7,7 @@
 
 | File | Interface | API | Description |
 |------|-----------|-----|-------------|
-| [`bench_studies.py`](bench_studies.py) | [`bench_studies.pyi`](bench_studies.pyi) | `matrix`, `run_state`, `run_once`, `fmt`, `table` | Benchmark Study #2: per-pass GPU ms for a matrix of page states |
+| [`bench_studies.py`](bench_studies.py) | [`bench_studies.pyi`](bench_studies.pyi) | `matrix`, `parse_zooms`, `expand_zooms`, `run_state`, `run_once` | Benchmark Study #2: per-pass GPU ms for a matrix of page states |
 | [`build_toon_assets.py`](build_toon_assets.py) | [`build_toon_assets.pyi`](build_toon_assets.pyi) | — | Build the 4 Study #2 GLB characters in Blender 5.0.1: `blender -b -P build_toon_assets.py` (TOON_BUILD_OUT=<dir> redirects the output). |
 | [`floor_tex_kit.py`](floor_tex_kit.py) | [`floor_tex_kit.pyi`](floor_tex_kit.pyi) | `height_to_normal_rgba`, `gaussian`, `periodic_grid`, `Canvas`, `line` | Shared canvas for the floor texture generators: wrapped (seamless) drawing + height-to-normal save. |
 | [`gen_orbitals_deck.py`](gen_orbitals_deck.py) | [`gen_orbitals_deck.pyi`](gen_orbitals_deck.pyi) | — | ← add first-line comment |

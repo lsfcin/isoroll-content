@@ -2,6 +2,23 @@
 import { OLGAP_COMP } from './toon-glsl-olgap.js';
 import { VIGNETTE_COMP } from './toon-glsl-vignette.js';
 import { SUNRIM_COMP } from './toon-glsl-sunrim.js';
+const TO_SRGB = `
+  vec3 toSRGB(vec3 c) {
+    vec3 x = clamp(c, 0.0, 1.0);
+    return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
+  }
+`;
+
+export const COMP_FLAT_FRAG = `
+  precision highp float;
+  uniform sampler2D tBeauty;
+  varying vec2 vUv;
+  ${TO_SRGB}
+  void main() {
+    gl_FragColor = vec4(toSRGB(texture2D(tBeauty, vUv).rgb), 1.0);
+  }
+`;
+
 export const COMP_FRAG = `
   precision highp float;
   uniform sampler2D tBeauty;
@@ -18,10 +35,7 @@ export const COMP_FRAG = `
   ${OLGAP_COMP}
   ${VIGNETTE_COMP}
   ${SUNRIM_COMP}
-  vec3 toSRGB(vec3 c) {
-    vec3 x = clamp(c, 0.0, 1.0);
-    return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
-  }
+  ${TO_SRGB}
 
   void main() {
     vec4 b = texture2D(tBeauty, vUv);

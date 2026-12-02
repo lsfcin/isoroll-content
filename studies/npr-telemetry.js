@@ -67,16 +67,24 @@ export function parseProf(search) {
   return new URLSearchParams(search).get('prof') === '1';
 }
 
-// opts: { renderer, el, freeze (seconds|null), prof (bool, per-pass GPU timing), gate (() => boolean, extra readiness), extra (() => object merged into __studyStats) }.
+// `?sync=1`: force GPU completion with a 1x1 readPixels and record true frame wall time.
+export function parseSync(search) {
+  return new URLSearchParams(search).get('sync') === '1';
+}
+
+// opts: { renderer, el, freeze (seconds|null), prof (bool, per-pass GPU timing), sync (bool, readPixels GPU sync), gate (() => boolean, extra readiness), extra (() => object merged into __studyStats) }.
 // Call beginFrame() first in the frame and endFrame(nowMs, rawDeltaMs, countFps) last.
-export function createTelemetry({ renderer, el, freeze = null, prof = false, gate = () => true, extra = () => ({}) }) {
+export function createTelemetry({ renderer, el, freeze = null, prof = false, sync = typeof location !== 'undefined' && parseSync(location.search), gate = () => true, extra = () => ({}) }) {
   renderer.info.autoReset = false;
   el.title = 'fps/p95: intervalo entre frames (vsync) · gpu: EXT_disjoint_timer_query, frame inteiro (prof=1: soma dos passes) · draws/tris: frame inteiro';
-  const gpu = createGpuTimer(renderer.getContext(), prof ? 64 : 4);
+  const gl = renderer.getContext();
+  const gpu = createGpuTimer(gl, prof ? 64 : 4);
   const frameTimes = [];
+  const syncTimes = [];
+  const syncBuf = sync ? new Uint8Array(4) : null;
   const drawHist = [];
   const triHist = [];
-  let lastReport = 0, warmup = 6, busy = false, calm = 0, ready = false;
+  let lastReport = 0, warmup = 6, busy = false, calm = 0, ready = false, frameStartMs = 0;
 
   // Loading manager: textures and GLB items hold readiness back until they all finished.
   const mgr = THREE.DefaultLoadingManager;
@@ -95,9 +103,11 @@ export function createTelemetry({ renderer, el, freeze = null, prof = false, gat
     const gpuMs = !hasGpu ? null : prof ? passSum : mean(frameSamples);
     const draws = freeze !== null ? drawHist[drawHist.length - 1] : Math.round(mean(drawHist));
     const tris = freeze !== null ? triHist[triHist.length - 1] : Math.round(mean(triHist));
+    const syncMs = sync && syncTimes.length > 0 ? mean(syncTimes) : null;
+    const syncP95 = sync && syncTimes.length > 0 ? p95Of(syncTimes) : null;
     const gpuTxt = gpuMs === null ? 'gpu n/a' : `gpu ${gpuMs.toFixed(1)}ms`;
     el.textContent = `${fps} fps · p95 ${p95.toFixed(1)}ms · ${gpuTxt} · ${draws} draws · ${(tris / 1000).toFixed(1)}k tris`;
-    window.__studyStats = { fps, p95, gpuMs, gpuP95: gpuMs === null || prof ? null : p95Of(frameSamples), passes, p50: p50Of(frameTimes), draws, tris, ...extra() };
+    window.__studyStats = { fps, p95, gpuMs, gpuP95: gpuMs === null || prof ? null : p95Of(frameSamples), syncMs, syncP95, passes, p50: p50Of(frameTimes), draws, tris, ...extra() };
   }
 
   return {
@@ -109,11 +119,18 @@ export function createTelemetry({ renderer, el, freeze = null, prof = false, gat
       return r;
     } : (name, fn) => fn(),
     beginFrame() {
+      if (sync) frameStartMs = performance.now();
       renderer.info.reset();
       if (!prof) gpu.begin();
     },
     endFrame(nowMs, rawDeltaMs, countFps = true) {
       if (!prof) gpu.end();
+      let syncMsVal = 0;
+      if (sync) {
+        renderer.setRenderTarget(null);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, syncBuf);
+        syncMsVal = performance.now() - frameStartMs;
+      }
       gpu.poll();
       drawHist.push(renderer.info.render.calls);
       triHist.push(renderer.info.render.triangles);
@@ -122,6 +139,10 @@ export function createTelemetry({ renderer, el, freeze = null, prof = false, gat
       else if (countFps) {
         frameTimes.push(rawDeltaMs);
         if (frameTimes.length > WINDOW) frameTimes.shift();
+        if (sync) {
+          syncTimes.push(syncMsVal);
+          if (syncTimes.length > WINDOW) syncTimes.shift();
+        }
       }
       if (!ready && !busy && gate()) {
         if (++calm >= READY_FRAMES) { ready = true; window.__studyReady = true; report(nowMs); }

@@ -78,5 +78,6 @@ export function createPostPasses(targets: any, shared: any): {
     };
     compScene: THREE.Scene;
     compMat: THREE.ShaderMaterial;
+    compFlatMat: THREE.ShaderMaterial;
 };
 import * as THREE from './vendor/index.js';

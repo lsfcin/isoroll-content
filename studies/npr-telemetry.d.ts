@@ -8,11 +8,13 @@ export function createGpuTimer(gl: any, maxPending?: number): {
     means: () => any;
 };
 export function parseProf(search: any): boolean;
-export function createTelemetry({ renderer, el, freeze, prof, gate, extra }: {
+export function parseSync(search: any): boolean;
+export function createTelemetry({ renderer, el, freeze, prof, sync, gate, extra }: {
     renderer: any;
     el: any;
     freeze?: null | undefined;
     prof?: boolean | undefined;
+    sync?: boolean | undefined;
     gate?: (() => boolean) | undefined;
     extra?: (() => {}) | undefined;
 }): {
