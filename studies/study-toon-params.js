@@ -25,6 +25,7 @@ export const DOCK_ROWS = [
   dockSlider('luz', 'cloudspeed', 'Velocidade', 0, 1, 0.168, s => s.cloudsh === '1', { unit: ' m/s' }),
   // Sombra projetada
   dockButtons('sombra', 'shedge', [['soft', 'suave'], ['hard', 'dura'], ['off', 'desligada']], { dirty: true, title: 'Borda da sombra' }),
+  dockButtons('sombra', 'shfilt', [['old', 'Filtro de sombra: atual'], ['table', 'Filtro de sombra: tabela'], ['hw', 'Filtro de sombra: tabela + hardware']], { uniform: 'uShFilt', def: 'old' }),
   dockSlider('sombra', 'shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
   dockButtons('sombra', 'selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
   dockButtons('sombra', 'shwarm', [['1', 'Sombra projetada quente: sim', 1], ['0', 'Sombra projetada quente: não', 0]], { uniform: 'uShWarm', def: '0' }),
