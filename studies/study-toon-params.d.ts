@@ -1,10 +1,9 @@
 export function createToonState(): any;
-export function applyQueryParams(qs: any, { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell }: {
+export function applyQueryParams(qs: any, { state, sim, ui, actors, particles, stageWrap, triggerSpell }: {
     state: any;
     sim: any;
     ui: any;
     actors: any;
-    diorama: any;
     particles: any;
     stageWrap: any;
     triggerSpell: any;

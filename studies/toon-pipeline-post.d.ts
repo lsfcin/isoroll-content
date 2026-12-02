@@ -18,9 +18,6 @@ export function createPostPasses(targets: any, shared: any): {
         uDpr: {
             value: number;
         };
-        uOutlineMode: {
-            value: number;
-        };
         uWorldOutline: {
             value: number;
         };
@@ -54,11 +51,10 @@ export function createPostPasses(targets: any, shared: any): {
         uLineScale: {
             value: number;
         };
-        uOutlineMode: {
+        uOutlineOn: {
             value: number;
         };
-        uTintStrength: any;
-        uWorldOutline: {
+        uTintStrength: {
             value: number;
         };
         uDpr: {
@@ -71,7 +67,9 @@ export function createPostPasses(targets: any, shared: any): {
         tDepth: {
             value: any;
         };
-        uSpecColor: any;
+        uSpecColor: {
+            value: THREE.Color;
+        };
         uSunRim: any;
         uSunRimW: any;
         uSunScr: {

@@ -1,12 +1,8 @@
-export function createStageCtx(scene: any, surfaceMat: any, waterMat: any, stageMats: any): {
-    root: THREE.Group;
-    slots: any[];
+export function createStageCtx(scene: any, surfaceMat: any, stageMats: any): {
     crystalMeshes: any[];
-    addTagged: (role: any, objId: any, buildFn: any, mat?: any, cast?: boolean) => THREE.Mesh;
+    addTagged: (role: any, objId: any, buildFn: any, mat?: any) => void;
     addBrazierCrystal: (idx: any, lp: any, coreHex: any, octa: any, lift: any) => void;
     clearSlots: () => void;
     surfaceMat: any;
-    waterMat: any;
     stageMats: any;
 };
-import * as THREE from './vendor/index.js';

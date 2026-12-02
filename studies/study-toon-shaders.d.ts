@@ -1,6 +1,5 @@
 export function createToonPipeline(renderer: any): {
     createSurfaceMaterial: (opts?: {}) => THREE.ShaderMaterial;
-    createHullMaterial: () => THREE.ShaderMaterial;
     resize: (cssW: any, cssH: any, dpr: any) => void;
     applyPalette: (key: any) => void;
     setLightPositions: (positions: any) => void;
