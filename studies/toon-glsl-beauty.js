@@ -49,8 +49,6 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
     }
     float sh = sampleSunShadow(vLightClip, vDynClip, geoN);
     if (uCloudSh > 0.5) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
-    float faceLift = uFaceLift * (1.0 - uFaceDark); // uFaceDark 1: the face shades like the body
-    float shEff = mix(sh, max(sh, 0.72), faceLift);
 
     vec3 ptAcc = vec3(0.0);
     if (uLocalLightsOn > 0.5) {
@@ -67,14 +65,27 @@ const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShad
     return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, shadeCut(L, 0.05, fw)), lit);
   }
 
+  // The cel colour and lit amount with the face lift at \`lift\` (0 = shaded like the body); shadowShade comes out for the relief.
+  vec4 celLit(float ndotl, float sh, float lift, vec3 baseAlb, out vec3 shadowShade) {
+    float shEff = mix(sh, max(sh, 0.72), lift);
+    float ndotlEff = mix(ndotl, max(ndotl, -0.05), lift * 0.45);
+    shadowShade = warmShade(mix(uShadowTint, uShadowTint * 0.42, uInkCrush), castShare(shEff, ndotlEff));
+    return celBands(min(ndotlEff, mix(-0.32, 1.0, shEff)), baseAlb, shadowShade);
+  }
+
 `;
 
 const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float ndotl = dot(nShade, sun);
-    float ndotlEff = mix(ndotl, max(ndotl, -0.05), faceLift * 0.45);
-    float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
-    vec3 shadowShade = warmShade(mix(uShadowTint, uShadowTint * 0.42, uInkCrush), castShare(shEff, ndotlEff));
-    vec4 cel = celBands(L, baseAlb, shadowShade); // rgb = colour, a = lit
+    // facedark mixes the body's shading and the lifted face's as colours, so the slider darkens the whole face gradually
+    // (lerping the lift itself only slid the band edge across the face). Only heads (uFaceLift > 0) pay the second evaluation.
+    vec3 shadowShade;
+    vec4 cel = celLit(ndotl, sh, 0.0, baseAlb, shadowShade); // rgb = colour, a = lit
+    if (uFaceLift > 0.0 && uFaceDark < 1.0) {
+      vec3 faceShade;
+      cel = mix(celLit(ndotl, sh, uFaceLift, baseAlb, faceShade), cel, uFaceDark);
+      shadowShade = mix(faceShade, shadowShade, uFaceDark);
+    }
     vec3 col = cel.rgb;
     float lit = cel.a;
 
