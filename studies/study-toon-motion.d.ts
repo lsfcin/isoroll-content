@@ -22,6 +22,8 @@ export function createSim(freeze: any): {
 export function syncYawShift(sim: any, state: any, snap?: boolean): void;
 export function setYawShift(sim: any, state: any, key: any, deg: any, snap?: boolean): void;
 export function startSpell(sim: any, startAge?: number): void;
+export function snapGridDir(sx: any, sy: any, yaw: any): number[];
+export function snapQuarterTurn(sim: any, snap?: boolean): void;
 export function stepSim(sim: any, state: any, dt: any, readInput: any, hitstop: any, onSpell: any): void;
 export const BEARINGS: string[];
 export const PATROL: number[][];
