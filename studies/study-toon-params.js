@@ -30,14 +30,12 @@ export const DOCK_ROWS = [
   dockButtons('cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { group: 'look', uniform: 'uCloudSh' }),
   dockSlider('cloudshcover', 'Cobertura', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudShCover' }),
   dockSlider('cloudsize', 'Tamanho', 10, 120, 56, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudSize', unit: ' m' }), // one 2:1 mask tile, width in metres
-  dockButtons('olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { group: 'look', uniform: 'uOlGap' }),
-  dockSlider('olk', 'Largura', 0, 5, 0.5, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 0.5: widest line 1.5x
-  dockButtons('vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { group: 'look', uniform: 'uVignette' }),
-  dockSlider('vigamt', 'Força', 0, 1, 0.5, s => s.vignette === '1', { group: 'look', uniform: 'uVigAmt' }),
-  dockButtons('sunrim', [['0', 'Contorno de luz do lado do sol: não'], ['1', 'Contorno de luz do lado do sol: sim']], { group: 'look', uniform: 'uSunRim', def: '1' }),
-  dockSlider('sunrimw', 'Largura', 1, 10, 3, s => s.sunrim === '1', { group: 'look', uniform: 'uSunRimW', unit: ' px' }),
-  dockButtons('ilm', [['0', 'Limiares por vértice (ILM): não'], ['1', 'Limiares por vértice (ILM): sim']], { group: 'look', uniform: 'uIlmOn' }),
-  dockSlider('ilmamt', 'Força', 0, 1.8, 0.3, s => s.ilm === '1', { group: 'look', uniform: 'uIlmAmt' }),
+  dockButtons('olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { group: 'look', uniform: 'uOlGap', def: '1' }),
+  dockSlider('olk', 'Largura', 0, 5, 1, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 1: widest line 2x
+  dockButtons('vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { group: 'look', uniform: 'uVignette', def: '1' }),
+  dockSlider('vigamt', 'Força', 0, 1, 0.2, s => s.vignette === '1', { group: 'look', uniform: 'uVigAmt' }),
+  dockButtons('sunrim', [['0', 'Contorno de luz do sol: não'], ['1', 'Contorno de luz do sol: sempre'], ['dim', 'Contorno de luz do sol: fraco na sombra'], ['lit', 'Contorno de luz do sol: só na luz']], { group: 'look', uniform: 'uSunRim', def: '1' }),
+  dockSlider('sunrimw', 'Largura', 1, 10, 3, s => s.sunrim !== '0', { group: 'look', uniform: 'uSunRimW', unit: ' px' }),
   dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);

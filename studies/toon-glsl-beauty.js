@@ -6,7 +6,6 @@ import { WARM_FRAG } from './toon-glsl-warm.js';
 import { CLOUDSH_FRAG } from './toon-glsl-cloudsh.js';
 import { GROUND_LOOKUP } from './toon-glsl-ground.js';
 import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
-import { ILM_FRAG } from './toon-glsl-ilm.js';
 
 const BEAUTY_FRAG_SURFACE = `  void main() {
     vec2 uvEff = vUv;
@@ -94,7 +93,7 @@ const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShad
 `;
 
 const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
-    float ndotl = dot(nShade, sun) + ilmShift(); // ILM: shifts the cel edge per vertex (spec stays gated by vSpecMask and lit)
+    float ndotl = dot(nShade, sun);
     float ndotlEff = mix(ndotl, max(ndotl, -0.05), faceLift * 0.45);
     float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
     float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
@@ -152,9 +151,9 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 
     // 5-step hit-juice white flash on struck target
     col = mix(col, vec3(1.20, 1.16, 1.08), uHitFlash);
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col, 1.0 - (1.0 - lit) * (1.0 / 255.0)); // alpha 1 = sun-lit, 254/255 = shadowed (flag for sunrim=dim|lit; the sky blend ignores 1/255)
   }
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + ILM_FRAG + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + SHADOW_FRAG + CLOUDSH_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + SHADOW_FRAG + CLOUDSH_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

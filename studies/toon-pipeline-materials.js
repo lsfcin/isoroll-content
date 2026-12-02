@@ -50,11 +50,10 @@ export function createSharedUniforms(shadows) {
     uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
     uTime: { value: 0.0 },
     // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
-    uOlGap: { value: 0.0 }, uOlK: { value: 0.5 }, // wider ink at depth jumps, read by the mask and composite passes
-    uVignette: { value: 0.0 }, uVigAmt: { value: 0.5 }, // frame darkening, read by the composite pass (toon-glsl-vignette.js)
+    uOlGap: { value: 1.0 }, uOlK: { value: 1.0 }, // wider ink at depth jumps, read by the mask and composite passes
+    uVignette: { value: 1.0 }, uVigAmt: { value: 0.2 }, // frame darkening, read by the composite pass (toon-glsl-vignette.js)
     tCloud: { value: makeCloudTexture() }, uCloudSh: { value: 0.0 }, uCloudShCover: { value: 0.35 }, uCloudSize: { value: 56 }, // ground cloud shadows (toon-glsl-cloudsh.js)
     uSunRim: { value: 1.0 }, uSunRimW: { value: 3 }, // sun-side silhouette rim (toon-glsl-sunrim.js)
-    uIlmOn: { value: 0.0 }, uIlmAmt: { value: 0.3 }, // per-vertex threshold bias on the sun N.L (toon-glsl-ilm.js)
     uFaceDark: { value: 1.0 }, uPtAlb: { value: 0.0 }, // face lift fade (toon-glb.js faceLift), brazier light tinted by the albedo
     uShRad: { value: 16 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
   };
@@ -118,7 +117,6 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
       side: opts.doubleSide || isWater ? THREE.DoubleSide : THREE.FrontSide,
       transparent: isWater, depthWrite: !isWater, toneMapped: false
     });
-    mat.defaultAttributeValues.aIlm = [0]; // meshes without the measured cavity (scenery, primitives): only their aAo counts
     if (cutout) mat.userData.cutoutMap = tex; // read by the depth and edge passes (toon-cutout.js)
     return mat;
   };

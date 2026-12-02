@@ -1,6 +1,5 @@
 // Study #2 GLB actors: wires a loaded glTF hierarchy to toon materials, attributes and hulls, and loads the character files.
 import * as THREE from './vendor/index.js';
-import { addIlm } from './toon-glb-ilm.js';
 
 export function prepGlbHierarchy(gltfScene, pipeline, hullMat, isSentinel, matList) {
   const parts = {};
@@ -20,7 +19,6 @@ export function prepGlbHierarchy(gltfScene, pipeline, hullMat, isSentinel, matLi
     if (o.isMesh) meshes.push(o);
   });
 
-  addIlm(gltfScene, meshes); // per-vertex ILM cavity (ilm=1), measured once
   for (const o of meshes) {
     const geo = o.geometry;
     const count = geo.attributes.position.count;
