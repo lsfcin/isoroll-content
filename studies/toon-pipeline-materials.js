@@ -7,6 +7,7 @@ import { withObjectSpace } from './toon-glsl-style.js';
 import { PT_SHADOW_SIZE, PT_LIGHT_RADIUS } from './npr-shadows.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { UNTAGGED_ID } from './toon-mesh.js';
+import { makeCloudTexture } from './toon-skycloud-tex.js';
 
 const BEAUTY_VERT_OBJ = withObjectSpace(BEAUTY_VERT); // + the mesh-space varyings the brush style reads
 
@@ -50,7 +51,10 @@ export function createSharedUniforms(shadows) {
     uTime: { value: 0.0 },
     // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
     uOlGap: { value: 0.0 }, uOlK: { value: 0.5 }, // wider ink at depth jumps, read by the mask and composite passes
+    uInkBoil: { value: 0.0 }, uInkAmp: { value: 0.8 }, // 12 fps line wobble, read by the composite pass
     uSkyCloud: { value: 0.0 }, uCloudCover: { value: 0.35 }, // read by the composite pass (toon-pipeline-post.js)
+    tCloud: { value: makeCloudTexture() }, uCloudSh: { value: 0.0 }, uCloudShCover: { value: 0.35 }, // one mask for the sky pass and the ground shadows (toon-glsl-cloudsh.js)
+    uTerrace: { value: 0.0 }, uTerraceN: { value: 4 }, // terraced shade normals (toon-glsl-terrace.js)
     uShRad: { value: 16 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
   };
 }

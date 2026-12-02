@@ -3,7 +3,6 @@ import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { FULLSCREEN_VERT, MASK_FRAG } from './toon-glsl-gbuffer.js';
 import { COMP_FRAG } from './toon-glsl-post.js';
-import { makeCloudTexture } from './toon-skycloud-tex.js';
 
 export function createPass(quadGeo, uniforms, fragmentShader) {
   const scene = new THREE.Scene();
@@ -44,8 +43,8 @@ export function createPostPasses(targets, shared) {
     uTintStrength: shared.uTintStrength,
     uWorldOutline: { value: PALETTES.orbitals.defaultWorldOutline },
     uDpr: { value: 1.0 },
-    uOlGap: shared.uOlGap, uOlK: shared.uOlK,
-    tCloud: { value: makeCloudTexture() }, uSkyCloud: shared.uSkyCloud, uCloudCover: shared.uCloudCover, uTime: shared.uTime
+    uOlGap: shared.uOlGap, uOlK: shared.uOlK, uInkBoil: shared.uInkBoil, uInkAmp: shared.uInkAmp,
+    tCloud: shared.tCloud, uSkyCloud: shared.uSkyCloud, uCloudCover: shared.uCloudCover, uTime: shared.uTime
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
 

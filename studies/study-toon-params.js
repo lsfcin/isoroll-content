@@ -27,8 +27,14 @@ export const DOCK_ROWS = [
   dockSlider('shwarmamt', 'Calor da sombra projetada', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),
   dockButtons('skycloud', [['0', 'Nuvens no céu: não'], ['1', 'Nuvens no céu: sim']], { group: 'look', uniform: 'uSkyCloud' }),
   dockSlider('cloudcover', 'Cobertura de nuvens', 0.1, 0.9, 0.35, s => s.skycloud === '1', { group: 'look', uniform: 'uCloudCover' }),
+  dockButtons('cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { group: 'look', uniform: 'uCloudSh' }),
+  dockSlider('cloudshcover', 'Cobertura da sombra de nuvens', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudShCover' }),
   dockButtons('olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { group: 'look', uniform: 'uOlGap' }),
   dockSlider('olk', 'Largura extra do contorno (k)', 0, 2, 0.5, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 0.5: widest line 1.5x
+  dockButtons('inkboil', [['0', 'Traço tremido (12 fps): não'], ['1', 'Traço tremido (12 fps): sim']], { group: 'look', uniform: 'uInkBoil' }),
+  dockSlider('inkamp', 'Amplitude do tremido', 0.2, 2, 0.8, s => s.inkboil === '1', { group: 'look', uniform: 'uInkAmp', unit: ' px' }), // 0.5-1 px reads as hand-drawn, 2 as shaky
+  dockButtons('terrace', [['0', 'Normais em degraus: não'], ['1', 'Normais em degraus: sim']], { group: 'look', uniform: 'uTerrace' }),
+  dockSlider('terrsteps', 'Degraus por quarto de volta', 3, 12, 4, s => s.terrace === '1', { group: 'look', uniform: 'uTerraceN' }),
   dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);
