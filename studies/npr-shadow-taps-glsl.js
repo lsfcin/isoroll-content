@@ -19,10 +19,17 @@ export const SOFT_SHADOW = `  const int SOFT_TAPS = 12;
 
   float softRot() { return 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); } // per-pixel disk turn (interleaved gradient noise)
 
+  // Early out: tap 0 (near the centre) and the 3 outermost taps are read first; when all 4 agree the pixel sits inside the light or the
+  // shadow and the other 8 taps are skipped, so only edge pixels pay 12. A shadow thin enough to slip between those 4 covers under
+  // half the disk, which the cel band cut drops anyway.
   float softShadowLit(sampler2D map, vec2 uv, float z, vec2 texel, float bias, float radiusTexels) {
     float rot = softRot();
-    float lit = 0.0;
-    for (int i = 0; i < SOFT_TAPS; i++) lit += depthLit(map, uv + vogelTap(i, SOFT_TAPS, 0.5, rot) * radiusTexels * texel, z, bias);
+    vec2 r = radiusTexels * texel;
+    float early = depthLit(map, uv + vogelTap(0, SOFT_TAPS, 0.5, rot) * r, z, bias);
+    for (int i = SOFT_TAPS - 3; i < SOFT_TAPS; i++) early += depthLit(map, uv + vogelTap(i, SOFT_TAPS, 0.5, rot) * r, z, bias);
+    if (early < 0.5 || early > 3.5) return early * 0.25;
+    float lit = early;
+    for (int i = 1; i < SOFT_TAPS - 3; i++) lit += depthLit(map, uv + vogelTap(i, SOFT_TAPS, 0.5, rot) * r, z, bias);
     return smoothstep(0.0, 1.0, lit / float(SOFT_TAPS));
   }
 `;
