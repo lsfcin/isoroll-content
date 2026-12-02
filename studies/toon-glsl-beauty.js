@@ -47,8 +47,15 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
         nShade = normalize(nShade + vec3(nmXY.x * 0.45, nmXY.y * 0.45, 0.0));
       }
     }
-    float sh = sampleSunShadow(vLightClip, vDynClip, geoN);
-    if (uCloudSh > 0.5 && (uCloudTaps < 0.5 || sh > 0.01)) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
+    vec3 sun = normalize(uSunDir);
+    float ndotl = dot(nShade, sun);
+    float stroke = brushAmt() < 0.001 ? 0.0 : surfaceStroke();
+    float maxNdotl = (uFaceLift > 0.0 && uFaceDark < 1.0) ? mix(ndotl, max(ndotl, -0.05), uFaceLift * 0.45) : ndotl;
+    float sh = 0.0;
+    if (uDappledOn > 0.5 || maxNdotl > -0.32) {
+      sh = sampleSunShadow(vLightClip, vDynClip, geoN, stroke);
+      if (uCloudSh > 0.5 && (uCloudTaps < 0.5 || sh > 0.01)) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
+    }
 
     vec3 ptAcc = vec3(0.0);
     if (uLocalLightsOn > 0.5) {
@@ -59,31 +66,29 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
 `;
 
 // The colour follows shadeCut's shadow style; the lit amount stays a plain step so later effects follow the band edge.
-const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShade) {
+const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShade, float stroke) {
     float fw = bandWidth(L);
     float lit = bandStep(L, 0.05, fw);
-    return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, shadeCut(L, 0.05, fw)), lit);
+    return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, shadeCut(L, 0.05, fw, stroke)), lit);
   }
 
   // The cel colour and lit amount with the face lift at \`lift\` (0 = shaded like the body); shadowShade comes out for the relief.
-  vec4 celLit(float ndotl, float sh, float lift, vec3 baseAlb, out vec3 shadowShade) {
+  vec4 celLit(float ndotl, float sh, float lift, vec3 baseAlb, out vec3 shadowShade, float stroke) {
     float shEff = mix(sh, max(sh, 0.72), lift);
     float ndotlEff = mix(ndotl, max(ndotl, -0.05), lift * 0.45);
     shadowShade = warmShade(mix(uShadowTint, uShadowTint * 0.42, uInkCrush), castShare(shEff, ndotlEff));
-    return celBands(min(ndotlEff, mix(-0.32, 1.0, shEff)), baseAlb, shadowShade);
+    return celBands(min(ndotlEff, mix(-0.32, 1.0, shEff)), baseAlb, shadowShade, stroke);
   }
 
 `;
 
-const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
-    float ndotl = dot(nShade, sun);
-    // facedark mixes the body's shading and the lifted face's as colours, so the slider darkens the whole face gradually
+const BEAUTY_FRAG_CEL = `    // facedark mixes the body's shading and the lifted face's as colours, so the slider darkens the whole face gradually
     // (lerping the lift itself only slid the band edge across the face). Only heads (uFaceLift > 0) pay the second evaluation.
     vec3 shadowShade;
-    vec4 cel = celLit(ndotl, sh, 0.0, baseAlb, shadowShade); // rgb = colour, a = lit
+    vec4 cel = celLit(ndotl, sh, 0.0, baseAlb, shadowShade, stroke); // rgb = colour, a = lit
     if (uFaceLift > 0.0 && uFaceDark < 1.0) {
       vec3 faceShade;
-      cel = mix(celLit(ndotl, sh, uFaceLift, baseAlb, faceShade), cel, uFaceDark);
+      cel = mix(celLit(ndotl, sh, uFaceLift, baseAlb, faceShade, stroke), cel, uFaceDark);
       shadowShade = mix(faceShade, shadowShade, uFaceDark);
     }
     vec3 col = cel.rgb;

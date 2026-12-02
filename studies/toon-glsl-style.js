@@ -40,20 +40,20 @@ export const STYLE_FRAG = `  uniform float uBrushWorld; // brushworld: brush str
   float brushAmt() { return mix(uBrushWorld, uBrushActor, uIsActor); }
 
   // Brush: shifts the sun-map lookup by a stroke, so a shadow edge follows strokes too (uvPerMetre: the map's uv span of a metre).
-  vec2 brushShadowOffset(float uvPerMetre) {
+  vec2 brushShadowOffset(float uvPerMetre, float stroke) {
     float a = brushAmt();
     if (a < 0.001) return vec2(0.0);
-    return vec2(0.7071) * (surfaceStroke() - 0.5) * 2.0 * BRUSH_SHADOW_M * (uIsActor > 0.5 ? BRUSH_ACTOR_SCALE : 1.0) * uvPerMetre * a;
+    return vec2(0.7071) * (stroke - 0.5) * 2.0 * BRUSH_SHADOW_M * (uIsActor > 0.5 ? BRUSH_ACTOR_SCALE : 1.0) * uvPerMetre * a;
   }
 
   // Brush: signed wobble of the band threshold. On an actor the wobble is 0 where N.L does not change across the surface (a flat face
   // would flip as one blotch): there the band has no edge to break up, and grows to full where N.L bends (round parts, tilted bevels).
-  float brushWobble(float L) {
+  float brushWobble(float L, float stroke) {
     float a = brushAmt();
     if (a < 0.001) return 0.0;
     float amp = BRUSH_LIGHT * a;
     if (uIsActor > 0.5) amp *= smoothstep(0.0, BRUSH_GRADIENT, fwidth(L) / max(length(fwidth(vWorldPos)), 0.0001));
-    return (surfaceStroke() - 0.5) * amp;
+    return (stroke - 0.5) * amp;
   }
 
   float bandStep(float L, float edge, float fw) { return smoothstep(edge - fw, edge + fw, L); }
@@ -62,8 +62,8 @@ export const STYLE_FRAG = `  uniform float uBrushWorld; // brushworld: brush str
   float bandWidth(float L) { return clamp(fwidth(L) * 1.15, 0.008, 0.032); }
 
   // The lit share across the shadow/lit band edge at light L: the step with its threshold moved by one stroke scaled by brushAmt().
-  float shadeCut(float L, float edge, float fw) {
-    return bandStep(L + brushWobble(L), edge, fw);
+  float shadeCut(float L, float edge, float fw, float stroke) {
+    return bandStep(L + brushWobble(L, stroke), edge, fw);
   }
 
 `;

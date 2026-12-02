@@ -53,19 +53,20 @@ ${SHADOW_TAPS}${SOFT_SHADOW}
   }
 
   // Sun map: 1 = lit, also outside the map.
-  float sampleSunMap(sampler2D map, vec4 ms, vec4 clip, vec2 texel, float bias) {
+  float sampleSunMap(sampler2D map, vec4 ms, vec4 clip, vec2 texel, float bias, float stroke) {
     vec3 proj = clip.xyz / max(clip.w, 0.0001) * 0.5 + 0.5;
     if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.99) return 1.0;
-    return shadowEdge(map, proj.xy + brushShadowOffset(ms.z), proj.z, texel, bias, true);
+    return shadowEdge(map, proj.xy + brushShadowOffset(ms.z, stroke), proj.z, texel, bias, true);
   }
 
   // Sun visibility: static scenery map, min'ed with the dynamic actor map (unless an actor skips self-shadow).
-  float sampleSunShadow(vec4 sClip, vec4 dClip, vec3 geoN) {
+  float sampleSunShadow(vec4 sClip, vec4 dClip, vec3 geoN, float stroke) {
     if (uShEdge < -0.5) return 1.0;
-    float s = sampleSunMap(tShadow, uSunMap, sClip, uSunTexel, uSunBias);
+    float s = sampleSunMap(tShadow, uSunMap, sClip, uSunTexel, uSunBias, stroke);
+    if (s == 0.0) return 0.0;
     float d = 1.0;
     float dynBias = uIsActor > 0.5 ? uDynBias.y : uDynBias.x;
-    if (uIsActor < 0.5 || uShSelf > 0.5) d = sampleSunMap(tDynShadow, uDynMap, dClip, uDynTexel, dynBias);
+    if (uIsActor < 0.5 || uShSelf > 0.5) d = sampleSunMap(tDynShadow, uDynMap, dClip, uDynTexel, dynBias, stroke);
     return min(s, d);
   }
 
