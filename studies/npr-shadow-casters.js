@@ -1,11 +1,6 @@
-// Study #2 static shadow casters (shcast): which scenery faces the sun and brazier maps hold, and the depth bias that goes with each choice.
+// Study #2 static shadow casters (Woo's midpoint map): two depth draws (front and back faces), merged to their mean depth.
 import * as THREE from './vendor/index.js';
 import { withDepthSwap } from './npr-shadow-proxies.js';
-
-// back: today's maps, the faces where light leaves an object; near its base they sit a few cm off the floor, so the floor there and under
-// the object reads lit (the shadow starts away from the object). front: the faces where light enters, so the footprint is in shadow.
-// mid: the mean depth of both (Woo's midpoint map): two depth draws per map, merged by one full-screen pass.
-const BACK_BIAS = { sunM: 0.064, noffM: 0.025, ptM: -1 }; // today's constants, kept as the reference; ptM < 0 = the brazier maps' fixed 0.004
 
 // Packed depth of the light-entry and light-exit faces -> their mean. A texel no back face reached (cleared to white) keeps the front depth.
 const MERGE_FRAG = `
@@ -65,17 +60,9 @@ export function createStaticCasters(renderer, mats, makeRT, drawTo) {
   }
 
   return {
-    // Draws the scenery casters into each [target, camera] job the way mode (shcast) says.
-    draw(mode, scene, jobs) {
-      if (!jobs.length) return;
-      if (mode === 'mid') drawMid(scene, jobs);
-      else drawAll(scene, jobs, mode === 'back' ? mats.back : mats.front, rt => rt);
-    },
-    // Metres for the static maps: sun depth bias, receiver normal offset, brazier depth bias (front and mid: the dock sliders, in cm).
-    bias(opts) {
-      if (opts.shcast === 'back') return BACK_BIAS;
-      const sunM = (opts.shbias ?? 1.5) / 100;
-      return { sunM, noffM: (opts.shnoff ?? 2.5) / 100, ptM: sunM };
+    // Draws the scenery casters into each [target, camera] job using Woo's midpoint map.
+    draw(scene, jobs) {
+      if (jobs.length) drawMid(scene, jobs);
     },
     dispose() {
       merge.dispose();

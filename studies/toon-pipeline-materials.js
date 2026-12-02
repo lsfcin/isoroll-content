@@ -52,10 +52,10 @@ export function createSharedUniforms(shadows) {
     // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
     uOlGap: { value: 1.0 }, uOlK: { value: 1.0 }, // wider ink at depth jumps, read by the mask and composite passes
     uVignette: { value: 1.0 }, uVigAmt: { value: 0.2 }, // frame darkening, read by the composite pass (toon-glsl-vignette.js)
-    tCloud: { value: makeCloudTexture() }, uCloudSh: { value: 0.0 }, uCloudShCover: { value: 0.35 }, uCloudSize: { value: 56 }, // ground cloud shadows (toon-glsl-cloudsh.js)
+    tCloud: { value: makeCloudTexture() }, uCloudSh: { value: 0.0 }, uCloudShCover: { value: 0.35 }, uCloudSize: { value: 30 }, uCloudDrift: { value: 0.0 }, // ground cloud shadows (toon-glsl-cloudsh.js)
     uSunRim: { value: 1.0 }, uSunRimW: { value: 3 }, // sun-side silhouette rim (toon-glsl-sunrim.js)
     uFaceDark: { value: 1.0 }, uPtAlb: { value: 0.0 }, // face lift fade (toon-glb.js faceLift), brazier light tinted by the albedo
-    uShRad: { value: 16 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
+    uShRad: { value: 16 }, uBrushWorld: { value: 1.0 }, uBrushActor: { value: 1.0 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
   };
 }
 

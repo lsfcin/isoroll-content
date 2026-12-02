@@ -76,6 +76,9 @@ const input = controls({
 
 applyQueryParams(new URLSearchParams(location.search), { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell });
 
+const shared = pipeline.getSharedUniforms();
+let cloudDrift = (FZ ?? 0) * state.cloudspeed;
+
 const syncSize = createSizeSync({ camera, renderer, pipeline, state, getPitch: () => sim.pitch, onResize: markShadowDirty });
 
 let prevMs = performance.now();
@@ -127,6 +130,8 @@ function tick(nowMs) {
   const orbit = state.ptorbit === '1';
   const lightsMoved = followLamps(diorama.update(tStep, orbit), orbit);
   particles.update(simTime);
+  if (FZ === null) cloudDrift += state.cloudspeed * dt;
+  shared.uCloudDrift.value = cloudDrift;
 
   const isHades = state.preset === 'hades';
   pipeline.render(scene, camera, sunCam, {

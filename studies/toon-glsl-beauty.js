@@ -4,7 +4,6 @@ import { SHADOW_FRAG } from './toon-glsl-shadows.js';
 import { STYLE_FRAG } from './toon-glsl-style.js';
 import { WARM_FRAG } from './toon-glsl-warm.js';
 import { CLOUDSH_FRAG } from './toon-glsl-cloudsh.js';
-import { GROUND_LOOKUP } from './toon-glsl-ground.js';
 import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
 
 const BEAUTY_FRAG_SURFACE = `  void main() {
@@ -156,4 +155,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + SHADOW_FRAG + CLOUDSH_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + STYLE_FRAG + WARM_FRAG + SHADOW_FRAG + CLOUDSH_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

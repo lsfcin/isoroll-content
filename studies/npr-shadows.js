@@ -3,16 +3,14 @@ import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { actorBounds, withDepthSwap, LAYER_ACTOR } from './npr-shadow-proxies.js';
-import { createGroundShadow, GROUND_SIZE } from './npr-ground-shadow.js';
 import { createStaticCasters } from './npr-shadow-casters.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
-const EDGE_MODES = { off: -1, hard: 0, soft: 1, ch: 2 }; // shedge URL param -> uShEdge (off: no shadow, to measure their cost)
-export const SH_SIZE_DEFAULT = 0.8; // light size in m (shsize), picked by eye: a boot stays crisp, a head shadow is 2-3x softer than soft
+const EDGE_MODES = { off: -1, hard: 0, soft: 1 }; // shedge URL param -> uShEdge (off: no shadow, to measure their cost)
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
-// Depth bias in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
-const BIAS_M = { dynScenery: 0.008, dynActor: 0.02, ptDynScenery: 0.01, ptDynActor: 0.04 };
+// Depth bias and receiver normal offset in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
+const BIAS_M = { staticSun: 0.015, staticNoff: 0.025, staticPt: 0.015, dynScenery: 0.008, dynActor: 0.02, ptDynScenery: 0.01, ptDynActor: 0.04 };
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
 
 const ORIGIN_BOX = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); // stands in for the actors' bounds when there are none
@@ -39,7 +37,7 @@ function drawTo(renderer, rt, scene, cam) {
 }
 
 // A square sun shadow map plus the uniform slots (texture, view-projection, texel, geometry) the beauty shader reads.
-// geo = (depth range in m, 0, uv per metre, 0): how CH_CHAIN turns depth and distance into metres for an orthographic map.
+// geo = (depth range in m, 0, uv per metre, 0): uv per metre for an orthographic map.
 function createMap(size, slots) {
   const map = {
     size, rt: makeRT(size),
@@ -80,7 +78,7 @@ function fitDynamicCamera(cam, sunCam, box, size) {
 // A world-unit depth bias as the normalised depth of an orthographic map (its depth is linear between near and far).
 const orthoBias = (cam, metres) => metres / (cam.far - cam.near);
 
-// ms for a perspective map (CH_CHAIN): metres = x / (y - depth), a metre spans 1 / (w * distance) of uv; x is also the normalised depth per metre x / distance^2.
+// ms for a perspective map: x = far * near / (far - near), normalised depth per metre is x / distance^2.
 function setBrazierMapGeometry(ms, cam) {
   const span = cam.far - cam.near;
   ms.set(cam.far * cam.near / span, cam.far / span, 0, 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
@@ -92,12 +90,11 @@ export function createShadows(renderer) {
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
     uSunMap: { value: new THREE.Vector4() }, uDynMap: { value: new THREE.Vector4() }, uPtMap: { value: new THREE.Vector4() },
-    uShSize: { value: SH_SIZE_DEFAULT }, tGround: { value: null }, uGroundOn: { value: 0 },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
     uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
-    uShNoff: { value: 0.025 }, uPtBiasM: { value: -1 } // static maps (shcast): receiver normal offset in m; brazier depth bias in m (< 0: fixed 0.004)
+    uShNoff: { value: BIAS_M.staticNoff }, uPtBiasM: { value: BIAS_M.staticPt } // static maps: receiver normal offset in m; brazier depth bias in m
   };
   const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel, geo: u.uSunMap });
   const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel, geo: u.uDynMap });
@@ -109,17 +106,16 @@ export function createShadows(renderer) {
   const ptCams = [0, 1].map(() => new THREE.PerspectiveCamera(150, 1.0, 0.25, 7.2));
   setBrazierMapGeometry(u.uPtMap.value, ptCams[0]);
   const mats = depthMaterials(THREE.BackSide);
-  const groundMats = depthMaterials(THREE.FrontSide); // the ground bake sees the surfaces seen from above
-  const ground = createGroundShadow(renderer, u, makeRT(GROUND_SIZE));
+  const frontMats = depthMaterials(THREE.FrontSide);
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
-  const casters = createStaticCasters(renderer, { back: mats, front: groundMats }, makeRT, (rt, scene, cam) => drawTo(renderer, rt, scene, cam));
+  const casters = createStaticCasters(renderer, { back: mats, front: frontMats }, makeRT, (rt, scene, cam) => drawTo(renderer, rt, scene, cam));
 
-  // Static scenery depth: the sun map (`withSun`) and the two brazier maps, faces picked by shcast. A moving brazier light redraws only its own maps.
+  // Static scenery depth: the sun map (`withSun`) and the two brazier maps. A moving brazier light redraws only its own maps.
   function renderStatic(scene, sunCam, opts, withSun) {
     const jobs = withSun ? [[sun.rt, sunCam]] : [];
     if (opts.localLightsOn) for (let i = 0; i < 2; i++) jobs.push([ptRTs[i], ptCams[i]]);
-    casters.draw(opts.shcast, scene, jobs);
+    casters.draw(scene, jobs);
   }
 
   // Actors-only depth into the two brazier maps: same cameras as ptRTs (same view-projection), actor layer only.
@@ -165,20 +161,14 @@ export function createShadows(renderer) {
       u.uPtDyn.value = opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
-      u.uShSize.value = opts.shsize ?? SH_SIZE_DEFAULT;
       if (opts.shadowDirty !== false || opts.lightsMoved) renderStatic(scene, sunCam, opts, opts.shadowDirty !== false);
       sun.sync(sunCam);
-      const bias = casters.bias(opts);
-      u.uSunBias.value = orthoBias(sunCam, bias.sunM);
-      u.uShNoff.value = bias.noffM;
-      u.uPtBiasM.value = bias.ptM;
-      const drawTop = (cam, rt) => withDepthSwap([scene], groundMats, () => drawTo(renderer, rt, scene, cam));
-      u.uGroundOn.value = ground.update(opts.shedge === 'ch', opts.shadowDirty !== false, drawTop);
+      u.uSunBias.value = orthoBias(sunCam, BIAS_M.staticSun);
       renderDynamic(scene, sunCam, roots, mats, opts);
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {
-      sun.rt.dispose(); dyn.rt.dispose(); ground.dispose(); groundMats.dispose();
+      sun.rt.dispose(); dyn.rt.dispose(); frontMats.dispose();
       for (const rt of [...ptRTs, ...ptDynRTs]) rt.dispose();
       mats.dispose(); casters.dispose();
     }

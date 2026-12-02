@@ -1,7 +1,7 @@
-// GLSL for the Study #2 shadow-band style (shstyle = flat | dots | brush, dotpitch) and the cel band edges.
-// Declares their uniforms; read by the sun-map lookup and the cel bands. flat = today's hard-edged look.
-export const STYLE_FRAG = `  uniform float uShStyle; // shstyle: 0 flat, 1 dots (halftone), 2 brush (stroke-noise threshold)
-  uniform float uStylePitch; // dotpitch: halftone cell in m
+// GLSL for the Study #2 brush shadow-band style (brushworld, brushactor) and the cel band edges.
+// Declares their uniforms; read by the sun-map lookup and the cel bands. 0 = flat hard-edged look, 1 = full brush strokes.
+export const STYLE_FRAG = `  uniform float uBrushWorld; // brushworld: brush strength on scenery, 0..1
+  uniform float uBrushActor; // brushactor: brush strength on actors, 0..1
   varying vec3 vObjPos; // mesh-local position, in metres (see withObjectSpace)
   varying vec3 vObjNorm; // mesh-local normal
 
@@ -37,25 +37,21 @@ export const STYLE_FRAG = `  uniform float uShStyle; // shstyle: 0 flat, 1 dots 
          + w.z * strokeNoise(vObjPos.xy + 23.9, BRUSH_ACTOR_SCALE);
   }
 
+  float brushAmt() { return mix(uBrushWorld, uBrushActor, uIsActor); }
+
   // Brush: shifts the sun-map lookup by a stroke, so a shadow edge follows strokes too (uvPerMetre: the map's uv span of a metre).
   vec2 brushShadowOffset(float uvPerMetre) {
-    return uShStyle > 1.5 ? vec2(0.7071) * (surfaceStroke() - 0.5) * 2.0 * BRUSH_SHADOW_M * (uIsActor > 0.5 ? BRUSH_ACTOR_SCALE : 1.0) * uvPerMetre : vec2(0.0);
-  }
-
-  // Halftone mask (1 = ink): dots on a 45 degree lattice of pitch uStylePitch m in surface space; the dot grows with the shade amount
-  // (0 none, 1 solid: its radius reaches the cell corner plus the anti-aliasing width, so no pinholes).
-  float halftone(float shade, vec2 uv) {
-    vec2 q = vec2(uv.x + uv.y, uv.y - uv.x) * 0.7071 / uStylePitch;
-    float d = length(fract(q) - 0.5);
-    float w = clamp(fwidth(d), 0.01, 0.2);
-    float r = (0.7071 + 2.0 * w) * sqrt(clamp(shade, 0.0, 1.0));
-    return (1.0 - smoothstep(r - w, r + w, d)) * smoothstep(0.0, 0.04, shade);
+    float a = brushAmt();
+    if (a < 0.001) return vec2(0.0);
+    return vec2(0.7071) * (surfaceStroke() - 0.5) * 2.0 * BRUSH_SHADOW_M * (uIsActor > 0.5 ? BRUSH_ACTOR_SCALE : 1.0) * uvPerMetre * a;
   }
 
   // Brush: signed wobble of the band threshold. On an actor the wobble is 0 where N.L does not change across the surface (a flat face
   // would flip as one blotch): there the band has no edge to break up, and grows to full where N.L bends (round parts, tilted bevels).
   float brushWobble(float L) {
-    float amp = BRUSH_LIGHT;
+    float a = brushAmt();
+    if (a < 0.001) return 0.0;
+    float amp = BRUSH_LIGHT * a;
     if (uIsActor > 0.5) amp *= smoothstep(0.0, BRUSH_GRADIENT, fwidth(L) / max(length(fwidth(vWorldPos)), 0.0001));
     return (surfaceStroke() - 0.5) * amp;
   }
@@ -65,14 +61,8 @@ export const STYLE_FRAG = `  uniform float uShStyle; // shstyle: 0 flat, 1 dots 
   // Half-width of a band edge at light L: the screen-pixel anti-aliasing.
   float bandWidth(float L) { return clamp(fwidth(L) * 1.15, 0.008, 0.032); }
 
-  // The lit share across the shadow/lit band edge at light L, drawn in the shadow style. flat: the step. dots: halftone whose dot size
-  // is the shade amount (solid at the shadow's L = -0.32, gone past the edge). brush: the step with its threshold moved by one stroke.
+  // The lit share across the shadow/lit band edge at light L: the step with its threshold moved by one stroke scaled by brushAmt().
   float shadeCut(float L, float edge, float fw) {
-    if (uShStyle < 0.5) return bandStep(L, edge, fw);
-    if (uShStyle < 1.5) {
-      float shade = 1.0 - smoothstep(-0.32, edge + 0.45, L);
-      return 1.0 - halftone(shade, surfaceUv(vWorldPos, normalize(vGeoNorm)));
-    }
     return bandStep(L + brushWobble(L), edge, fw);
   }
 
