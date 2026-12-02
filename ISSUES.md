@@ -6,17 +6,17 @@
 
 Its character builder chooses a coded model by player index. Its lightweight renderer reads baked images of those same models. A player can bring a finished portrait but cannot select it as their character. Reproduce by joining a room and looking for a way to use a new image. Follow [art-direction] in ROADMAP.md to test identity, hidden views and the cost of adding another asset. [src: agent 2026-11-28]
 
-## `studies/` entered git over the size cap (`--no-verify`, Lucas OK 2026-11-30)
+## `studies/vendor/` has no vendored-code exemption
 
-Still over: `study-illus-shaders.js` (490), `tools/build_toon_assets.py` (871), `tools/generate_floor_textures.py` (336); a commit that stages one is refused. Study #2 toon went under the cap 2026-11-30 (`a1e1e45`); `[studies-npr-core]` (5) cuts the rest. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]
+Every authored `studies/` file is under the cap since 2026-12-01. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]
 
 ## Study #2 is over budget on the Intel iGPU (the GPU we test on, by Lucas's choice)
 
-Hades s1 desktop, `aa=ss15c`: ~18 ms GPU on the Intel UHD (budget 16.7), ~0.6 ms on the RTX 3050. Beauty is ~54%; `aa=off` saves ~9 ms (it also drops the 1.5x supersample), `outline=off` ~8 ms, zoom 2 costs +12 ms. The iGPU is shared, so absolute numbers drift 2–5x between windows: compare interleaved runs by their minimum, never medians from separate windows. Reproduce: `studies/tools/bench_studies.py --flat-out --launch "--use-angle=gl --enable-gpu --ignore-gpu-blocklist" --states hades-s1-ss15c-desktop`. `[studies-npr-core]` (2). [src: agent 2026-12-01]
+Hades s1 desktop, `aa=ss15c`: ~18 ms GPU on the Intel UHD (budget 16.7), ~0.6 ms on the RTX 3050. Beauty is ~54%; `aa=off` saves ~9 ms (it also drops the 1.5x supersample), `outline=off` ~8 ms, zoom 2 costs +12 ms. The iGPU is shared, so absolute numbers drift 2–5x between windows: compare interleaved runs by their minimum, never medians from separate windows. Reproduce: `studies/tools/bench_studies.py --flat-out --launch "--use-angle=gl --enable-gpu --ignore-gpu-blocklist" --states hades-s1-ss15c-desktop`. Fixed in `[studies-npr-stress]` (S3). [src: agent 2026-12-01]
 
-## Lucas saw the HUD's p95 grow during the 2026-12-01 session (unconfirmed)
+## Study #2 desktop got ~4 ms slower during the 2026-12-01 morning session
 
-The HUD's p95 is the frame-to-frame interval (GPU + CPU + vsync), not CPU time. Headless benches were running on the same Intel iGPU while he looked, which alone inflates it. Settle it with an interleaved A/B by minimum between `7945905` (session start) and the session's last commit, no other GPU load. [src: agent 2026-12-01]
+Interleaved A/B by minimum on the Intel iGPU, Hades s1 `ss15c` (10 rounds): `7945905` → `d3b878a` desktop +4.4 ms (B slower in 8 of 10), mostly beauty +2.4 and edge +1.5; mobile +0.7 (not clear). The HUD costs nothing measurable. Option costs at `27b7576` (desktop / mobile Δ by min): `shedge=soft` +4.6 / +1.1, `shedge=ch` +6.5 / +0.3, `shstyle=brush` +1.8, `shstyle=dots` ~0, `ptorbit` ~0 frozen, `aa=off` −14.3 / −4.1. Absolute ms drifted 2× within a window (desktop min ~40 ms vs ~14 ms in the morning), so only deltas count. Find the beauty/edge commit and fix it in `[studies-npr-stress]` (S3). [src: agent 2026-12-01]
 
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 
