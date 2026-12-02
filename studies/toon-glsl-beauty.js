@@ -1,4 +1,4 @@
-// GLSL for the Study #2 beauty pass, part 2: fragment main (albedo, normals, water, cel shading) joined into BEAUTY_FRAG.
+// GLSL for the Study #2 beauty pass, part 2: fragment main (albedo, normals, cel shading) joined into BEAUTY_FRAG.
 import { BEAUTY_FRAG_DECLS, BEAUTY_FRAG_POINT } from './toon-glsl-beauty-lib.js';
 import { SHADOW_FRAG } from './toon-glsl-shadows.js';
 import { STYLE_FRAG } from './toon-glsl-style.js';
@@ -58,35 +58,13 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
       ptAcc += evalOnePointLight(tPtShadow1, tPtDyn1, vPtClip1, vPtDynClip1, uPtPos1, uPtCol1, geoN, nShade, baseAlb);
     }
 
-    if (uIsWater > 0.5) {
-      vec3 wBase = mix(uWaterColor * uShadowTint * 1.45, uWaterColor * uLitTint, mix(0.35, 1.0, sh));
-      wBase += ptAcc * 0.65;
-      float r = length(vWorldPos.xz);
-      float wCell = floor(vWorldPos.z * 0.90);
-      float wShift = fract(wCell * 0.41) * 3.0;
-      float lineX = fract(vWorldPos.x * 0.36 + wShift + uTime * 0.08);
-      float lineZ = abs(fract(vWorldPos.z * 0.90) - 0.5);
-      float ripple = step(0.16, lineX) * step(lineX, 0.42) * (1.0 - smoothstep(0.025, 0.055, lineZ));
-      float shore = 1.0 - smoothstep(0.05, 0.21, vAo);
-      vec3 wc = mix(wBase, uWaterFoam, max(shore * 0.88, ripple * 0.34));
-      float horizonFade = 1.0 - smoothstep(7.4, 14.5, r);
-      gl_FragColor = vec4(wc, horizonFade);
-      return;
-    }
-
 `;
 
-// Cel bands of the beauty pass: the colour and lit amount of a surface whose light reads L (2 or 3 bands, uBands). The colour cuts at the shadow
-// band edge in the shadow style (shadeCut, toon-glsl-style.js); the lit amount (alpha) stays the plain step, which later effects are gated by.
+// The colour follows shadeCut's shadow style; the lit amount stays a plain step so later effects follow the band edge.
 const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShade) {
     float fw = bandWidth(L);
-    if (uBands < 2.5) {
-      float lit = bandStep(L, 0.05, fw);
-      return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, shadeCut(L, 0.05, fw)), lit);
-    }
-    float b0 = bandStep(L, -0.08, fw);
-    float b1 = bandStep(L, 0.38, fw);
-    return vec4(mix(baseAlb * shadowShade, mix(baseAlb * uMidTint, baseAlb * uLitTint, b1), shadeCut(L, -0.08, fw)), b0);
+    float lit = bandStep(L, 0.05, fw);
+    return vec4(mix(baseAlb * shadowShade, baseAlb * uLitTint, shadeCut(L, 0.05, fw)), lit);
   }
 
 `;
@@ -95,7 +73,6 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float ndotl = dot(nShade, sun);
     float ndotlEff = mix(ndotl, max(ndotl, -0.05), faceLift * 0.45);
     float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
-    float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
     vec3 shadowShade = warmShade(mix(uShadowTint, uShadowTint * 0.42, uInkCrush), castShare(shEff, ndotlEff));
     vec4 cel = celBands(L, baseAlb, shadowShade); // rgb = colour, a = lit
     vec3 col = cel.rgb;
@@ -127,10 +104,6 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float aoFloor = mix(0.76, 0.36, uInkCrush);
     col *= mix(aoFloor, 1.0, smoothstep(0.32 - aoFw, 0.32 + aoFw, vAo));
 
-    // Hard-stepped narrow terminator strip (zero smooth Gaussian fade)
-    float termBand = smoothstep(-0.02 - fw, -0.02 + fw, L) * (1.0 - smoothstep(0.07 - fw, 0.07 + fw, L)) * step(0.25, shEff);
-    col = mix(col, col * uTermColor * 1.22 + uTermColor * 0.14, termBand * mix(0.22, 0.78, uIsActor) * uTermOn);
-
     // Real shadowed quantized cel local point lights
     col += ptAcc;
 
@@ -140,13 +113,6 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float rimFw = clamp(fwidth(fres) * 1.2, 0.01, 0.04);
     float rimMask = smoothstep(uRimThresh - rimFw, uRimThresh + rimFw, fres);
     col = mix(col, max(col, uRimColor), rimMask * lit * mix(0.10, 0.85, uIsActor) * uRimOn);
-
-    // Hard stepped cel specular
-    vec3 H = normalize(sun + normalize(uViewDir));
-    float sp = pow(max(dot(nShade, H), 0.0), 18.0);
-    float spFw = clamp(fwidth(sp) * 1.2, 0.01, 0.04);
-    float specStep = smoothstep(0.74 - spFw, 0.74 + spFw, sp) * step(0.35, vSpecMask) * lit * uSpecOn;
-    col += uSpecColor * specStep * 0.65;
 
     // 5-step hit-juice white flash on struck target
     col = mix(col, vec3(1.20, 1.16, 1.08), uHitFlash);

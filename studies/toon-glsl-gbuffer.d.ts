@@ -5,7 +5,5 @@ export const DEPTH_PACK_VERT: "\n  varying vec2 vClipZW;\n  #ifdef ALPHA_CUTOUT\
 export const DEPTH_PACK_FRAG: string;
 export const EDGE_VERT: "\n  varying vec3 vViewNorm;\n  #ifdef ALPHA_CUTOUT\n  varying vec2 vUv;\n  #endif\n\n  void main() {\n    #ifdef ALPHA_CUTOUT\n    vUv = uv;\n    #endif\n\n    vViewNorm = normalize(normalMatrix * normal);\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);\n  }\n";
 export const EDGE_FRAG: string;
-export const HULL_VERT: "\n  attribute vec3 aSmoothNormal;\n  attribute vec3 color;\n  uniform float uHullWorldWidth;\n  varying vec3 vColor;\n  void main() {\n    vColor = color;\n    vec3 extrudeN = length(aSmoothNormal) > 0.01 ? normalize(aSmoothNormal) : normalize(normal);\n    vec3 displaced = position + extrudeN * uHullWorldWidth;\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);\n  }\n";
-export const HULL_FRAG: "\n  precision highp float;\n  uniform vec3 uInkColor;\n  uniform float uTintStrength;\n  varying vec3 vColor;\n  void main() {\n    vec3 satTint = clamp(pow(max(vColor, vec3(0.01)), vec3(1.15)) * 0.52, 0.0, 1.0);\n    gl_FragColor = vec4(mix(uInkColor, satTint, uTintStrength), 1.0);\n  }\n";
 export const FULLSCREEN_VERT: "\n  varying vec2 vUv;\n  void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }\n";
 export const MASK_FRAG: string;

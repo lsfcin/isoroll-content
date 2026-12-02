@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Isoroll · Estudo Isolado #2 Fase 2 — Toon Avançado (GLB + Texturas + Palcos S0/S1)</title>
+<title>Isoroll · Estudo Isolado #2 Fase 2 — Toon Avançado (GLB + Texturas + Palcos S1)</title>
 <link rel="stylesheet" href="study-toon.css">
 </head>
 <body>
@@ -81,15 +81,7 @@
     </section>
 
     <section class="panel-group">
-      <span class="group-label">A/B Fase 2: Ator + Palco + Acabamento</span>
-      <div class="btn-row">
-        <button data-actor="glb" class="mini active-toggle">Ator: GLB Fase 2</button>
-        <button data-actor="v2" class="mini">Ator: Primitivas v2</button>
-      </div>
-      <div class="btn-row">
-        <button data-stage="s1" class="mini active-toggle">Palco Alvo (S1)</button>
-        <button data-stage="s0" class="mini">Santuário (S0)</button>
-      </div>
+      <span class="group-label">Acabamento</span>
       <div class="btn-row">
         <button id="normalMapBtn" class="mini active-toggle">Normal + Relevo (Alpha): ON</button>
       </div>
@@ -98,10 +90,8 @@
     <section class="panel-group">
       <span class="group-label">Contorno Fino Contínuo</span>
       <div class="btn-row">
-        <button data-outline="dark" class="mini active-toggle">2-Pass Escuro</button>
-        <button data-outline="tinted" class="mini">2-Pass Tingido</button>
-        <button data-outline="hull" class="mini">Inverted Hull</button>
-        <button data-outline="off" class="mini">Sem Contorno</button>
+        <button data-outline="on" class="mini active-toggle">Contorno: 2 passes</button>
+        <button data-outline="off" class="mini">Sem contorno</button>
       </div>
       <label class="slider-row">
         <span>Espessura</span>
@@ -115,8 +105,8 @@
       </label>
       <label class="slider-row">
         <span>Tingimento</span>
-        <input id="tintSlider" type="range" min="0" max="100" step="5" value="35">
-        <em id="tintLbl">35%</em>
+        <input id="tintSlider" type="range" min="0" max="100" step="5" value="0">
+        <em id="tintLbl">0%</em>
       </label>
       <div class="btn-row">
         <button id="hierBtn" class="mini active-toggle">Hierarquia: ON</button>
@@ -134,22 +124,10 @@
     <section class="panel-group">
       <span class="group-label">Sombreamento Hard + Luz Real</span>
       <div class="btn-row">
-        <button data-bands="2" class="mini active-toggle">2 Faixas (Hard)</button>
-        <button data-bands="3" class="mini">3 Faixas (Hard)</button>
-      </div>
-      <div class="btn-row">
         <button id="lightsBtn" class="mini active-toggle">Luzes Ocluídas: ON</button>
-        <button id="proxyBtn" class="mini active-toggle">Proxy Normal: ON</button>
         <button id="rimBtn" class="mini active-toggle">Rim Orto: ON</button>
-        <button id="specBtn" class="mini active-toggle">Specular Hard: ON</button>
-        <button id="termBtn" class="mini">Terminador: OFF</button>
         <button id="particlesBtn" class="mini">Partículas: OFF</button>
       </div>
-      <label class="slider-row">
-        <span>Força Proxy</span>
-        <input id="proxySlider" type="range" min="0" max="100" step="5" value="100">
-        <em id="proxyLbl">100%</em>
-      </label>
     </section>
 
     <section class="panel-group">

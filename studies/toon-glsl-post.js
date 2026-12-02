@@ -11,9 +11,8 @@ export const COMP_FRAG = `
   uniform vec3 uSkyBot;
   uniform vec3 uInkColor;
   uniform float uLineScale;
-  uniform float uOutlineMode; // 0:tinted, 1:hull, 2:dark, 3:off
+  uniform float uOutlineOn;
   uniform float uTintStrength;
-  uniform float uWorldOutline;
   uniform float uDpr;
   varying vec2 vUv;
   ${OLGAP_COMP}
@@ -29,10 +28,9 @@ export const COMP_FRAG = `
     vec3 sky = mix(uSkyBot, uSkyTop, smoothstep(0.06, 0.94, vUv.y));
     vec3 base = b.rgb + sky * (1.0 - b.a);
 
-    float needPostEdge = (uOutlineMode < 0.5 || abs(uOutlineMode - 2.0) < 0.25 || (abs(uOutlineMode - 1.0) < 0.25 && uWorldOutline > 0.015)) ? 1.0 : 0.0;
     vec3 outCol = base;
 
-    if (needPostEdge > 0.5) {
+    if (uOutlineOn > 0.5) {
       vec2 s1 = uTexel * clamp(uDpr, 1.0, 1.5);
       if (uSunRim > 0.5) base = sunRimComp(base, vUv, s1); // under the ink line: the outline stays on top of the rim
       // Constant screen-space thickness across all zoom levels (zoomThin removed per v2 eyeball)
@@ -73,7 +71,7 @@ export const COMP_FRAG = `
       if (uOlGap > 0.5) ink = olgapInk(tMask, vUv, uTexel, ink, bestTapUv, bestOff, bestActor);
 
       vec3 inkCol = uInkColor;
-      if (uOutlineMode < 0.5) {
+      if (uTintStrength > 0.001) {
         // Hue-preserving anime outline tint (clearly visible across 0..100%)
         vec2 fgUv = clamp(bestTapUv + bestOff * s1, vec2(0.001), vec2(0.999));
         vec4 fgSample = texture2D(tBeauty, fgUv);

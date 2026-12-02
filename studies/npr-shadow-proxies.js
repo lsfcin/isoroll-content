@@ -4,7 +4,7 @@ import * as THREE from './vendor/index.js';
 export const LAYER_ACTOR = 1; // actors live on this layer so shadow cameras can include or skip them
 const _bb = new THREE.Box3();
 
-const isCaster = o => o.isMesh && !o.userData.isHull && !o.userData.noShadow;
+const isCaster = o => o.isMesh && !o.userData.noShadow;
 
 // World bounds of the visible casting meshes under root, accumulated into box.
 export function actorBounds(root, box) {
@@ -22,7 +22,7 @@ export function withDepthSwap(swapRoots, mats, draw) {
   const hidden = [], swapped = [];
   for (const root of swapRoots) root.traverse(o => {
     if (!o.isMesh || !o.visible) return;
-    if (o.userData.noShadow || o.userData.isHull) { hidden.push(o); o.visible = false; return; }
+    if (o.userData.noShadow) { hidden.push(o); o.visible = false; return; }
     swapped.push([o, o.material]);
     o.material = mats.forMesh(o);
   });

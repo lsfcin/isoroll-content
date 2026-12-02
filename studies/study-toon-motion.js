@@ -1,5 +1,5 @@
 // Study #2 motion: patrol, input walking, spell timing and yaw/pitch smoothing (frozen-mode aware).
-import { isWaterAt, isWalkableAt } from './toon-terrain.js';
+import { isWalkableAt } from './toon-terrain.js';
 import { PITCH_OBLIQUE, easeToward, easePitch } from './npr-viewport.js';
 
 export const BEARINGS = ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'];
@@ -113,7 +113,7 @@ export function stepSim(sim, state, dt, readInput, hitstop, onSpell) {
   }
   if (state.autoPatrol) {
     sim.spellTimer -= dt;
-    if (sim.spellTimer <= 0 && !sim.spellActive && !isWaterAt(sim.x, sim.z)) {
+    if (sim.spellTimer <= 0 && !sim.spellActive) {
       onSpell(0); sim.spellTimer = 4.2;
     }
   }

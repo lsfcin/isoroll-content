@@ -1,7 +1,7 @@
-// Study #2 pipeline materials: shared uniforms, cached edge G-buffer, beauty surface and hull materials.
+// Study #2 pipeline materials: shared uniforms, cached edge G-buffer and beauty surface materials.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
-import { EDGE_VERT, EDGE_FRAG, HULL_VERT, HULL_FRAG } from './toon-glsl-gbuffer.js';
+import { EDGE_VERT, EDGE_FRAG } from './toon-glsl-gbuffer.js';
 import { BEAUTY_VERT, BEAUTY_FRAG } from './toon-glsl-beauty.js';
 import { withObjectSpace } from './toon-glsl-style.js';
 import { PT_SHADOW_SIZE, PT_LIGHT_RADIUS } from './npr-shadows.js';
@@ -23,15 +23,10 @@ export function createSharedUniforms(shadows) {
     uSunDir: { value: new THREE.Vector3(-0.56, 0.74, 0.36).normalize() },
     uViewDir: { value: new THREE.Vector3(0.6, 0.5, 0.6).normalize() },
     uLitTint: { value: new THREE.Color(PALETTES.orbitals.litTint) },
-    uMidTint: { value: new THREE.Color(PALETTES.orbitals.midTint) },
     uShadowTint: { value: new THREE.Color(PALETTES.orbitals.shadowTint) },
     uBounceTint: { value: new THREE.Color(PALETTES.orbitals.bounceTint) },
-    uTermColor: { value: new THREE.Color(PALETTES.orbitals.termColor) },
     uRimColor: { value: new THREE.Color(PALETTES.orbitals.rimColor) },
     uRimThresh: { value: PALETTES.orbitals.rimThresh },
-    uSpecColor: { value: new THREE.Color(PALETTES.orbitals.specColor) },
-    uWaterColor: { value: new THREE.Color(PALETTES.orbitals.water) },
-    uWaterFoam: { value: new THREE.Color(PALETTES.orbitals.waterFoam) },
     uInkColor: { value: new THREE.Color(PALETTES.orbitals.ink) },
     uPtPos0: { value: new THREE.Vector3(-1.85, 1.08, -0.68) },
     uPtPos1: { value: new THREE.Vector3(1.85, 1.08, -0.68) },
@@ -40,15 +35,8 @@ export function createSharedUniforms(shadows) {
     uPtRad: { value: PT_LIGHT_RADIUS },
     uPtLightStrength: { value: PALETTES.orbitals.ptLightStrength },
     uNormalOn: { value: 1.0 },
-    uBands: { value: PALETTES.orbitals.defaultBands },
-    uProxyStrength: { value: 1.0 },
-    uTermOn: { value: 0.0 },
     uRimOn: { value: 1.0 },
-    uSpecOn: { value: 1.0 },
     uLocalLightsOn: { value: 1.0 },
-    uHullWorldWidth: { value: 0.020 },
-    uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
-    uTime: { value: 0.0 },
     // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
     uOlGap: { value: 1.0 }, uOlK: { value: 1.0 }, // wider ink at depth jumps, read by the mask and composite passes
     uVignette: { value: 1.0 }, uVigAmt: { value: 0.2 }, // frame darkening, read by the composite pass (toon-glsl-vignette.js)
@@ -83,7 +71,6 @@ export function createEdgeMatCache() {
 
 export function createSurfaceMaterialFactory(shared, dummyTex) {
   return function createSurfaceMaterial(opts = {}) {
-    const isWater = Boolean(opts.isWater);
     const isActor = Boolean(opts.isActor);
     const tex = opts.map || null;
     const normTex = opts.normalMap || null;
@@ -109,29 +96,13 @@ export function createSurfaceMaterialFactory(shared, dummyTex) {
         uAntiRepeat: { value: opts.antiRepeat ? 1.0 : 0.0 },
         uFaceLift: { value: opts.faceLift ?? 0.0 },
         uDappledOn: { value: opts.dappledOn ? 1.0 : 0.0 },
-        uIsWater: { value: isWater ? 1.0 : 0.0 },
         uIsActor: { value: isActor ? 1.0 : 0.0 },
         uHitFlash: { value: 0.0 }
       },
       vertexShader: BEAUTY_VERT_OBJ, fragmentShader: BEAUTY_FRAG,
-      side: opts.doubleSide || isWater ? THREE.DoubleSide : THREE.FrontSide,
-      transparent: isWater, depthWrite: !isWater, toneMapped: false
+      toneMapped: false
     });
     if (cutout) mat.userData.cutoutMap = tex; // read by the depth and edge passes (toon-cutout.js)
     return mat;
-  };
-}
-
-export function createHullMaterialFactory(shared) {
-  return function createHullMaterial() {
-    return new THREE.ShaderMaterial({
-      uniforms: {
-        uInkColor: shared.uInkColor,
-        uTintStrength: shared.uTintStrength,
-        uHullWorldWidth: shared.uHullWorldWidth
-      },
-      vertexShader: HULL_VERT, fragmentShader: HULL_FRAG,
-      side: THREE.BackSide, toneMapped: false
-    });
   };
 }

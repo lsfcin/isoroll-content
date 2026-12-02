@@ -1,4 +1,4 @@
-// Study #2 initial state and URL query parsing (preset, stage, toggles, view, mobile, fire, dock).
+// Study #2 initial state and URL query parsing (preset, toggles, view, mobile, fire, dock).
 import { PALETTES } from './toon-palettes.js';
 import { FROZEN_SPELL_AGE } from './npr-telemetry.js';
 import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, snapQuarterTurn, startSpell } from './study-toon-motion.js';
@@ -39,9 +39,9 @@ export const SLIDERS = DOCK_ROWS.filter(r => r.min !== undefined);
 export function createToonState() {
   const p = PALETTES.orbitals;
   return {
-    preset: 'orbitals', actorMode: 'glb', stageMode: 's1', normalMapOn: true, outlineMode: 'dark',
-    lineScale: p.defaultLineScale, worldOutline: p.defaultWorldOutline, tintStrength: p.defaultTintStrength, bands: p.defaultBands,
-    aa: 'ss15c', rscale: '1', rsup: 'linear', hierarchyOn: true, proxyOn: true, proxyStrength: 1.0, termOn: false, rimOn: true, specOn: true,
+    preset: 'orbitals', normalMapOn: true, outlineMode: 'on',
+    lineScale: p.defaultLineScale, worldOutline: p.defaultWorldOutline, tintStrength: p.defaultTintStrength,
+    aa: 'ss15c', rscale: '1', rsup: 'linear', hierarchyOn: true, rimOn: true,
     localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
     ...Object.fromEntries(TOGGLES.map(t => [t.key, t.def ?? t.options[0][0]])), ...Object.fromEntries(SLIDERS.map(r => [r.key, r.def])),
@@ -50,24 +50,19 @@ export function createToonState() {
 }
 
 // Applies `?param=value` overrides in the order the page always did. `ui` is createToonUi's result.
-export function applyQueryParams(qs, { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell }) {
+export function applyQueryParams(qs, { state, sim, ui, actors, particles, stageWrap, triggerSpell }) {
   const frozen = sim.freeze !== null;
   const has = k => qs.get(k) !== null;
   ui.applyPreset(qs.get('preset') || 'orbitals');
-  if (qs.get('actor')) { state.actorMode = qs.get('actor') === 'v2' ? 'v2' : 'glb'; actors.setActorMode(state.actorMode); }
-  if (qs.get('stage')) { state.stageMode = qs.get('stage') === 's0' ? 's0' : 's1'; diorama.setStageMode(state.stageMode); }
   if (has('normalMap')) state.normalMapOn = qs.get('normalMap') !== '0';
   if (qs.get('ref') === '1') document.querySelector('#refOverlay').classList.add('open');
-  if (qs.get('outline')) state.outlineMode = qs.get('outline');
+  state.outlineMode = qs.get('outline') === 'off' ? 'off' : 'on';
   if (qs.get('line')) state.lineScale = clamp(Number(qs.get('line')), 0.60, 1.50);
-  if (qs.get('bands')) state.bands = Number(qs.get('bands')) === 3 ? 3 : 2;
   if (has('worldOutline')) state.worldOutline = clamp(Number(qs.get('worldOutline')), 0, 1);
   if (has('tint')) state.tintStrength = clamp(Number(qs.get('tint')), 0, 1);
-  if (has('proxyStrength')) state.proxyStrength = clamp(Number(qs.get('proxyStrength')), 0, 1);
-  for (const [param, key] of [['hier', 'hierarchyOn'], ['proxy', 'proxyOn'], ['rim', 'rimOn'], ['spec', 'specOn'], ['lights', 'localLightsOn']]) {
+  for (const [param, key] of [['hier', 'hierarchyOn'], ['rim', 'rimOn'], ['lights', 'localLightsOn']]) {
     if (has(param)) state[key] = qs.get(param) !== '0';
   }
-  if (has('term')) state.termOn = qs.get('term') === '1';
   if (has('particles')) { state.particlesOn = qs.get('particles') === '1'; particles.setVisible(state.particlesOn); }
   for (const t of TOGGLES) if (t.options.some(o => o[0] === qs.get(t.key))) state[t.key] = qs.get(t.key);
   for (const r of SLIDERS) if (has(r.key)) state[r.key] = clamp(Number(qs.get(r.key)), r.min, r.max);

@@ -50,7 +50,7 @@ export function buildStageS1(ctx, pal, key) {
     // Gold recessed weapon-pedestal squares along the back courtyard edge (echoing hades-test.png)
     addTagged('weaponTrim', 40, ({ box }) => {
       for (const px of [-2.15, -0.75, 0.75, 2.15]) {
-        box(1.02, 0.05, 0.88, px, 0.02, -1.62, '#c97b2c', { aoBot: 1.0, aoTop: 1.0, specMask: 0.6 });
+        box(1.02, 0.05, 0.88, px, 0.02, -1.62, '#c97b2c', { aoBot: 1.0, aoTop: 1.0 });
         box(0.82, 0.06, 0.68, px, 0.025, -1.62, '#592334', { aoBot: 1.0, aoTop: 1.0 });
       }
     });
@@ -78,7 +78,7 @@ export function buildStageS1(ctx, pal, key) {
         cyl(0.20, 0.26, 0.62, 8, lp.x, 0.49, lp.z, '#c7b8d4');
       }, stoneMat);
       addTagged('brazierTrim', 48 + idx, ({ box }) => {
-        box(0.44, 0.12, 0.44, lp.x, 0.84, lp.z, '#b88238', { specMask: 0.7 });
+        box(0.44, 0.12, 0.44, lp.x, 0.84, lp.z, '#b88238');
       });
       ctx.addBrazierCrystal(idx, lp, coreHex, [0.22, 0.9, 1.55, 0.9], 0.14);
     }
@@ -100,11 +100,10 @@ export function buildStageS1(ctx, pal, key) {
     addTagged('trunk', 50 + idx * 2, ({ cyl }) => {
       cyl(0.16 * sc, 0.26 * sc, 2.1 * sc, 10, tx, 1.0 * sc, tz, pal.wood, { aoBot: 0.85, aoTop: 1.0, slab: 'block', margin: 0.35 });
     });
-    const pc = [tx, 2.35 * sc, tz];
     addTagged('canopy', 51 + idx * 2, ({ sphere }) => {
-      const pOpts = { proxyMode: 'sphere', proxyCenter: pc, proxyBlend: 0.82, aoBot: 1.0, aoTop: 1.0 };
-      sphere(0.88 * sc, 1.25, 0.85, 1.15, tx, 2.35 * sc, tz, pal.foliage, pOpts);
-      sphere(0.62 * sc, 1.15, 0.80, 1.10, tx + 0.35 * sc, 2.55 * sc, tz - 0.12 * sc, pal.foliageHi, pOpts);
+      const ao = { aoBot: 1.0, aoTop: 1.0 };
+      sphere(0.88 * sc, 1.25, 0.85, 1.15, tx, 2.35 * sc, tz, pal.foliage, ao);
+      sphere(0.62 * sc, 1.15, 0.80, 1.10, tx + 0.35 * sc, 2.55 * sc, tz - 0.12 * sc, pal.foliageHi, ao);
     });
   }
 }

@@ -47,7 +47,6 @@ export function resizeRig(rig, cssW, cssH, dpr) {
   rig.lastCssW = cssW; rig.lastCssH = cssH; rig.lastDpr = dpr;
   rig.shadows.resize(cssW);
   const px = dpr * (rig.inkSs ?? rig.ss); // ink pixels per CSS pixel (ss15c and rscale scale it); ink width is 1 of these
-  rig.px = px;
   rig.compUniforms.uDpr.value = px;
   rig.maskUniforms.uDpr.value = px;
   const size = k => [Math.max(1, Math.round(cssW * dpr * k)), Math.max(1, Math.round(cssH * dpr * k))];

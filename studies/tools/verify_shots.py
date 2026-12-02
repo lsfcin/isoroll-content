@@ -18,15 +18,14 @@ ILLUS = 'study-illustrative.html'
 
 # name, page, query (before FREEZE), viewport
 SHOTS = [
-    ('toon-orbitals-s1-pc', TOON, 'preset=orbitals&stage=s1&actor=glb', PC),
-    ('toon-hades-s1-pc', TOON, 'preset=hades&stage=s1&actor=glb', PC),
-    ('toon-frieren-s1-pc', TOON, 'preset=frieren&stage=s1&actor=glb', PC),
-    ('toon-hades-s0-pc', TOON, 'preset=hades&stage=s0&actor=glb', PC),
-    ('toon-orbitals-s1-mobile', TOON, 'preset=orbitals&stage=s1&actor=glb', MOBILE),
-    ('toon-frieren-s1-nw', TOON, 'preset=frieren&stage=s1&actor=glb&view=NW', PC),
-    ('toon-frieren-s1-top', TOON, 'preset=frieren&stage=s1&actor=glb&view=TOP', PC),
-    ('toon-hades-s1-fire', TOON, 'preset=hades&stage=s1&actor=glb&fire=1', PC),
-    ('toon-frieren-s1-zoom', TOON, 'preset=frieren&stage=s1&actor=glb&zoom=2.0', PC),
+    ('toon-orbitals-s1-pc', TOON, 'preset=orbitals', PC),
+    ('toon-hades-s1-pc', TOON, 'preset=hades', PC),
+    ('toon-frieren-s1-pc', TOON, 'preset=frieren', PC),
+    ('toon-orbitals-s1-mobile', TOON, 'preset=orbitals', MOBILE),
+    ('toon-frieren-s1-nw', TOON, 'preset=frieren&view=NW', PC),
+    ('toon-frieren-s1-top', TOON, 'preset=frieren&view=TOP', PC),
+    ('toon-hades-s1-fire', TOON, 'preset=hades&fire=1', PC),
+    ('toon-frieren-s1-zoom', TOON, 'preset=frieren&zoom=2.0', PC),
     ('illus-pc', ILLUS, '', PC),
     ('illus-mobile', ILLUS, '', MOBILE),
 ]

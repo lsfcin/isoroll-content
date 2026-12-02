@@ -1,15 +1,12 @@
 // GLSL for the Study #2 beauty pass, part 1: vertex shader plus the fragment declarations and point lights.
 export const BEAUTY_VERT = `
   attribute vec3 color;
-  attribute vec3 aProxyNormal;
   attribute float aAo;
-  attribute float aSpecMask;
   attribute float aEmissive;
   uniform mat4 uLightVP;
   uniform mat4 uDynVP;
   uniform mat4 uPtVP0;
   uniform mat4 uPtVP1;
-  uniform float uProxyStrength;
   uniform float uIsActor;
   uniform float uShNoff; // static maps' receiver normal offset in m
   varying vec3 vColor;
@@ -19,7 +16,6 @@ export const BEAUTY_VERT = `
   varying vec3 vShadeNorm;
   varying vec3 vViewShadeNorm;
   varying float vAo;
-  varying float vSpecMask;
   varying float vEmissive;
   varying vec4 vLightClip;
   varying vec4 vDynClip;
@@ -31,13 +27,11 @@ export const BEAUTY_VERT = `
     vColor = color;
     vUv = uv;
     vAo = aAo;
-    vSpecMask = aSpecMask;
     vEmissive = aEmissive;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     vec3 geoWorld = normalize((modelMatrix * vec4(normal, 0.0)).xyz);
-    vec3 proxyLocal = length(aProxyNormal) > 0.01 ? normalize(aProxyNormal) : normal;
-    vec3 shadeLocal = normalize(mix(normalize(normal), proxyLocal, uProxyStrength));
+    vec3 shadeLocal = normalize(normal);
     vGeoNorm = geoWorld;
     vShadeNorm = normalize((modelMatrix * vec4(shadeLocal, 0.0)).xyz);
     vViewShadeNorm = normalize(normalMatrix * shadeLocal);
@@ -80,30 +74,20 @@ export const BEAUTY_FRAG_DECLS = `
   uniform vec3 uSunDir;
   uniform vec3 uViewDir;
   uniform vec3 uLitTint;
-  uniform vec3 uMidTint;
   uniform vec3 uShadowTint;
   uniform vec3 uBounceTint;
-  uniform vec3 uTermColor;
   uniform vec3 uRimColor;
   uniform float uRimThresh;
-  uniform vec3 uSpecColor;
-  uniform vec3 uWaterColor;
-  uniform vec3 uWaterFoam;
   uniform vec3 uPtPos0;
   uniform vec3 uPtPos1;
   uniform vec3 uPtCol0;
   uniform vec3 uPtCol1;
   uniform float uPtRad;
   uniform float uPtLightStrength;
-  uniform float uBands;
-  uniform float uTermOn;
   uniform float uRimOn;
-  uniform float uSpecOn;
   uniform float uLocalLightsOn;
-  uniform float uIsWater;
   uniform float uIsActor;
   uniform float uHitFlash;
-  uniform float uTime;
 
   varying vec3 vColor;
   varying vec2 vUv;
@@ -112,7 +96,6 @@ export const BEAUTY_FRAG_DECLS = `
   varying vec3 vShadeNorm;
   varying vec3 vViewShadeNorm;
   varying float vAo;
-  varying float vSpecMask;
   varying float vEmissive;
   varying vec4 vLightClip;
   varying vec4 vDynClip;
@@ -123,11 +106,9 @@ export const BEAUTY_FRAG_DECLS = `
 
 `;
 
-// N.L of a point light in the sun's bands (same edges as celBands in toon-glsl-beauty.js): 2 bands = one step, 3 bands = two half steps.
+// Point lights step at the same band edge as the sun.
 export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
-    float fw = bandWidth(L);
-    if (uBands < 2.5) return bandStep(L, 0.05, fw);
-    return 0.5 * (bandStep(L, -0.08, fw) + bandStep(L, 0.38, fw));
+    return bandStep(L, 0.05, bandWidth(L));
   }
 
   const float PT_ALB_GAIN = 3.6; // ptalb=1 keeps the pool near today's brightness: the stage floors are dark (albedo ~0.2-0.3), so the albedo-only tint alone is ~3x dimmer

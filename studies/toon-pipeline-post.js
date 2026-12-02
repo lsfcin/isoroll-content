@@ -23,7 +23,6 @@ export function createPostPasses(targets, shared) {
     tDepth: { value: targets.depth },
     uTexel: { value: new THREE.Vector2(1 / 960, 1 / 600) },
     uDpr: { value: 1.0 },
-    uOutlineMode: { value: 2.0 },
     uWorldOutline: { value: PALETTES.orbitals.defaultWorldOutline },
     uHierarchyOn: { value: 1.0 },
     uSilBoost: { value: 0.0 },
@@ -39,12 +38,13 @@ export function createPostPasses(targets, shared) {
     uSkyBot: { value: new THREE.Color(PALETTES.orbitals.skyBot) },
     uInkColor: shared.uInkColor,
     uLineScale: { value: PALETTES.orbitals.defaultLineScale },
-    uOutlineMode: { value: 2.0 },
-    uTintStrength: shared.uTintStrength,
-    uWorldOutline: { value: PALETTES.orbitals.defaultWorldOutline },
+    uOutlineOn: { value: 1.0 },
+    uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
     uDpr: { value: 1.0 },
     uOlGap: shared.uOlGap, uOlK: shared.uOlK, uVignette: shared.uVignette, uVigAmt: shared.uVigAmt,
-    tDepth: maskUniforms.tDepth, uSpecColor: shared.uSpecColor, uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) } // sun-side rim (toon-glsl-sunrim.js); the depth texture is swapped on resize through the shared uniform object
+    tDepth: maskUniforms.tDepth, // shared with the mask so the rim reads the resized depth texture
+    uSpecColor: { value: new THREE.Color(PALETTES.orbitals.sunRimColor) }, // colour uniform read by toon-glsl-sunrim.js
+    uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) }
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
 

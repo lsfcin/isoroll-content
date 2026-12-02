@@ -1,4 +1,4 @@
-// Standalone engine + UI wiring for Isolated Study #2 Phase 2 (GLB actors, UV textures, S0/S1 stages, 12fps shadow throttling).
+// Standalone engine + UI wiring for Isolated Study #2 Phase 2 (GLB actors, UV textures, S1 stages, 12fps shadow throttling).
 import * as THREE from './vendor/index.js';
 import { controls } from './controls.js';
 import { createToonPipeline } from './study-toon-shaders.js';
@@ -38,16 +38,12 @@ pipeline.setLightPositions(LIGHT_POSITIONS);
 let shadowDirty = true; // scene events: the static shadow maps are redrawn; actors are redrawn every frame
 const markShadowDirty = () => { shadowDirty = true; };
 
-const surfaceMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: false });
-const waterMat = pipeline.createSurfaceMaterial({ isWater: true, isActor: false });
-const heroMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: true });
-const sentinelMat = pipeline.createSurfaceMaterial({ isWater: false, isActor: true });
-const hullMat = pipeline.createHullMaterial();
+const surfaceMat = pipeline.createSurfaceMaterial();
 
 const stageMats = createStageMats(pipeline, markShadowDirty);
-const diorama = buildToonScene(scene, surfaceMat, waterMat, stageMats);
+const diorama = buildToonScene(scene, surfaceMat, stageMats);
 const particles = createAmbientParticles(scene);
-const actors = createToonActors(scene, heroMat, sentinelMat, hullMat, pipeline, () => { glbLoaded++; markShadowDirty(); });
+const actors = createToonActors(scene, pipeline, () => { glbLoaded++; markShadowDirty(); });
 const vfx = createToonVfx(scene);
 
 const state = createToonState();
@@ -74,7 +70,7 @@ const input = controls({
   cancel: () => { state.autoPatrol = false; sim.targetX = sim.targetZ = null; ui.updateLabels(); }
 });
 
-applyQueryParams(new URLSearchParams(location.search), { state, sim, ui, actors, diorama, particles, stageWrap, triggerSpell });
+applyQueryParams(new URLSearchParams(location.search), { state, sim, ui, actors, particles, stageWrap, triggerSpell });
 
 const shared = pipeline.getSharedUniforms();
 let cloudDrift = (FZ ?? 0) * state.cloudspeed;
@@ -136,9 +132,8 @@ function tick(nowMs) {
   const isHades = state.preset === 'hades';
   pipeline.render(scene, camera, sunCam, {
     ...state,
-    localLightsOn: state.localLightsOn && !(state.preset === 'frieren' && state.stageMode === 's1'),
+    localLightsOn: state.localLightsOn && state.preset !== 'frieren',
     normalOn: state.normalMapOn,
-    time: simTime,
     timePass: tele.timePass,
     shadowDirty,
     lightsMoved,

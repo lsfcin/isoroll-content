@@ -1,31 +1,20 @@
 // Clean 0-UV diorama builder for Isolated Study #1: stepped terrace, ruin arch, smooth trees, pier & water.
 import * as THREE from './vendor/index.js';
 import { PALETTES } from './study-illus-palettes.js';
+import { transformedPoints } from './npr-mesh-points.js';
 
 const TAU = Math.PI * 2;
 
 // Merge geometries with per-vertex color & contact AO while assigning a discrete Object-ID.
 export function buildPartMesh(material, objId, buildFn, isShadowCaster = true) {
   const pos = [], nrm = [], col = [], ao = [];
-  const c = new THREE.Color(), v = new THREE.Vector3(), n = new THREE.Vector3();
+  const c = new THREE.Color(), n = new THREE.Vector3();
 
   function pushGeo(geo, hex, aoBot = 1.0, aoTop = 1.0, tr = null) {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    const pAttr = g.attributes.position;
+    const { g, pts, count, minY, span, nMat } = transformedPoints(geo, tr);
     const nAttr = g.attributes.normal;
-    let minY = Infinity, maxY = -Infinity;
-    const nMat = tr ? new THREE.Matrix3().getNormalMatrix(tr) : null;
-    const pts = [];
-    for (let i = 0; i < pAttr.count; i++) {
-      v.fromBufferAttribute(pAttr, i);
-      if (tr) v.applyMatrix4(tr);
-      if (v.y < minY) minY = v.y;
-      if (v.y > maxY) maxY = v.y;
-      pts.push(v.x, v.y, v.z);
-    }
-    const span = Math.max(0.001, maxY - minY);
     c.set(hex);
-    for (let i = 0; i < pAttr.count; i++) {
+    for (let i = 0; i < count; i++) {
       const y = pts[i * 3 + 1];
       pos.push(pts[i * 3], y, pts[i * 3 + 2]);
       n.fromBufferAttribute(nAttr, i);

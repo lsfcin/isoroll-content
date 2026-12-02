@@ -3,27 +3,14 @@ import { Vector3 } from './vendor/index.js';
 import { applyAa, renderFinal } from './npr-aa.js';
 
 const SUN_VIEW = new Vector3();
-const OUTLINE_CODE = { tinted: 0.0, hull: 1.0, dark: 2.0, off: 3.0 };
-
-function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
+function syncFrameUniforms(rig, camera, opts, outlineOn) {
   const { shared, maskUniforms, compUniforms } = rig;
-  shared.uBands.value = opts.bands;
-  shared.uProxyStrength.value = opts.proxyOn ? opts.proxyStrength : 0.0;
-  shared.uTermOn.value = opts.termOn ? 1.0 : 0.0;
   shared.uRimOn.value = opts.rimOn ? 1.0 : 0.0;
-  shared.uSpecOn.value = opts.specOn ? 1.0 : 0.0;
   shared.uLocalLightsOn.value = opts.localLightsOn ? 1.0 : 0.0;
   shared.uNormalOn.value = opts.normalOn === false ? 0.0 : 1.0;
-  shared.uTintStrength.value = opts.tintStrength;
-  shared.uTime.value = opts.time;
 
   camera.getWorldDirection(shared.uViewDir.value).negate().normalize();
 
-  const orthoSpan = Math.max(1.0, camera.top - camera.bottom);
-  const pxH = Math.max(1.0, rig.targets.ih / Math.max(1.0, rig.px));
-  shared.uHullWorldWidth.value = opts.lineScale * 1.10 * (orthoSpan / pxH);
-
-  maskUniforms.uOutlineMode.value = modeCode;
   maskUniforms.uWorldOutline.value = opts.worldOutline;
   maskUniforms.uHierarchyOn.value = opts.hierarchyOn ? 1.0 : 0.0;
   maskUniforms.uSilBoost.value = opts.silBoost ?? 0.0;
@@ -36,8 +23,8 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
     compUniforms.uSunScr.value.set(SUN_VIEW.x, SUN_VIEW.y).normalize();
   }
   compUniforms.uLineScale.value = opts.lineScale;
-  compUniforms.uOutlineMode.value = modeCode;
-  compUniforms.uWorldOutline.value = opts.worldOutline;
+  compUniforms.uOutlineOn.value = outlineOn ? 1.0 : 0.0;
+  compUniforms.uTintStrength.value = opts.tintStrength;
 }
 
 // Pass 3 & 4: Edge G-buffer + 1-pass Roberts Cross Edge Mask
@@ -47,7 +34,7 @@ function renderEdgePass(rig, scene, camera, timed) {
   const swappedEdge = [];
   scene.traverse(o => {
     if (!o.isMesh || !o.visible) return;
-    if (o.userData.noOutline || o.userData.isHull) { hiddenEdge.push(o); o.visible = false; }
+    if (o.userData.noOutline) { hiddenEdge.push(o); o.visible = false; }
     else {
       swappedEdge.push([o, o.material]);
       o.material = rig.getEdgeMat(o);
@@ -74,14 +61,8 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   const { renderer } = rig;
   const aa = applyAa(rig, opts);
 
-  const modeCode = OUTLINE_CODE[opts.outlineMode] ?? 2.0;
-  const useHull = modeCode === 1.0;
-
-  syncFrameUniforms(rig, camera, sunCam, opts, modeCode);
-
-  scene.traverse(o => {
-    if (o.isMesh && o.userData.isHull) o.visible = useHull && (o.parent?.visible ?? true);
-  });
+  const outlineOn = opts.outlineMode !== 'off';
+  syncFrameUniforms(rig, camera, opts, outlineOn);
 
   camera.layers.enable(1); // actors live on layer 1 so shadow cameras can include or skip them
   const timed = opts.timePass ?? ((name, fn) => fn()); // GPU timing per pass, only with ?prof=1
@@ -96,8 +77,7 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   });
   const sceneDraws = renderer.info.render.calls;
 
-  const needEdgePass = modeCode === 0.0 || modeCode === 2.0 || (modeCode === 1.0 && opts.worldOutline > 0.015);
-  if (needEdgePass) renderEdgePass(rig, scene, camera, timed);
+  if (outlineOn) renderEdgePass(rig, scene, camera, timed);
 
   // Pass 5: Composite + sub-pixel continuous outline -> compRT
   timed('comp', () => {

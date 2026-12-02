@@ -1,4 +1,4 @@
-// GLSL for the Study #2 depth-pack, edge G-buffer, inverted-hull and edge-mask passes.
+// GLSL for the Study #2 depth-pack, edge G-buffer and edge-mask passes.
 import { OLGAP_MASK } from './toon-glsl-olgap.js';
 // Alpha cut-out: a material compiled with the ALPHA_CUTOUT define also samples tAlbedo and discards texels under ALPHA_CUT,
 // the same test as the beauty pass; materials without the define compile no texture read and no discard.
@@ -62,30 +62,6 @@ export const EDGE_FRAG = `
   }
 `;
 
-export const HULL_VERT = `
-  attribute vec3 aSmoothNormal;
-  attribute vec3 color;
-  uniform float uHullWorldWidth;
-  varying vec3 vColor;
-  void main() {
-    vColor = color;
-    vec3 extrudeN = length(aSmoothNormal) > 0.01 ? normalize(aSmoothNormal) : normalize(normal);
-    vec3 displaced = position + extrudeN * uHullWorldWidth;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);
-  }
-`;
-
-export const HULL_FRAG = `
-  precision highp float;
-  uniform vec3 uInkColor;
-  uniform float uTintStrength;
-  varying vec3 vColor;
-  void main() {
-    vec3 satTint = clamp(pow(max(vColor, vec3(0.01)), vec3(1.15)) * 0.52, 0.0, 1.0);
-    gl_FragColor = vec4(mix(uInkColor, satTint, uTintStrength), 1.0);
-  }
-`;
-
 // Shared by the mask, composite and FXAA full-screen passes (byte-identical in all three originals)
 export const FULLSCREEN_VERT = `
   varying vec2 vUv;
@@ -98,7 +74,6 @@ export const MASK_FRAG = `
   uniform sampler2D tDepth;
   uniform vec2 uTexel;
   uniform float uDpr;
-  uniform float uOutlineMode; // 0:tinted, 1:hull, 2:dark, 3:off
   uniform float uWorldOutline;
   uniform float uHierarchyOn;
   uniform float uSilBoost;
@@ -146,9 +121,8 @@ export const MASK_FRAG = `
       edge = max(depthEdge, max(idEdge, normalEdge * 0.72) * intMul) * uWorldOutline;
     } else {
       // Actors: zero internal normal creases; outer depth silhouette stronger than interior part seams
-      float actorAllowed = abs(uOutlineMode - 1.0) < 0.25 ? 0.0 : 1.0;
       float outerEdge = depthEdge * (1.0 + uSilBoost * 0.35);
-      edge = max(outerEdge, idEdge * (uHierarchyOn > 0.5 ? 0.68 : 1.0)) * actorAllowed;
+      edge = max(outerEdge, idEdge * (uHierarchyOn > 0.5 ? 0.68 : 1.0));
     }
 
     gl_FragColor = vec4(clamp(edge, 0.0, 1.0), olgapActorChannel(step(1.5, tier), d00, d10, d01, d11), fgOff.x, fgOff.y);

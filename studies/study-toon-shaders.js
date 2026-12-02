@@ -3,10 +3,7 @@ import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { makeTargets, resizeRig, disposeTargets } from './toon-pipeline-targets.js';
 import { createShadows } from './npr-shadows.js';
-import {
-  createSharedUniforms, createEdgeMatCache,
-  createSurfaceMaterialFactory, createHullMaterialFactory
-} from './toon-pipeline-materials.js';
+import { createSharedUniforms, createEdgeMatCache, createSurfaceMaterialFactory } from './toon-pipeline-materials.js';
 import { createPostPasses } from './toon-pipeline-post.js';
 import { createAaPasses } from './npr-aa.js';
 import { renderFrame } from './toon-pipeline-render.js';
@@ -32,21 +29,17 @@ export function createToonPipeline(renderer) {
   function applyPalette(key) {
     const p = PALETTES[key] || PALETTES.orbitals;
     shared.uLitTint.value.set(p.litTint);
-    shared.uMidTint.value.set(p.midTint);
     shared.uShadowTint.value.set(p.shadowTint);
     shared.uBounceTint.value.set(p.bounceTint);
-    shared.uTermColor.value.set(p.termColor);
     shared.uRimColor.value.set(p.rimColor);
     shared.uRimThresh.value = p.rimThresh;
-    shared.uSpecColor.value.set(p.specColor);
-    shared.uWaterColor.value.set(p.water);
-    shared.uWaterFoam.value.set(p.waterFoam);
     shared.uInkColor.value.set(p.ink);
     shared.uPtCol0.value.set(p.brazierLight0);
     shared.uPtCol1.value.set(p.brazierLight1);
     shared.uPtLightStrength.value = p.ptLightStrength;
     compUniforms.uSkyTop.value.set(p.skyTop);
     compUniforms.uSkyBot.value.set(p.skyBot);
+    compUniforms.uSpecColor.value.set(p.sunRimColor);
   }
 
   function setLightPositions(positions) {
@@ -75,7 +68,6 @@ export function createToonPipeline(renderer) {
 
   return {
     createSurfaceMaterial: createSurfaceMaterialFactory(shared, dummyTex),
-    createHullMaterial: createHullMaterialFactory(shared),
     resize: (cssW, cssH, dpr) => resizeRig(rig, cssW, cssH, dpr),
     applyPalette, setLightPositions,
     getSharedUniforms: () => shared,

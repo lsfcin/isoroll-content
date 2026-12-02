@@ -19,7 +19,6 @@ export function createStageMats(pipeline, markShadowDirty) {
   const albedoTex = name => loadRepeatTex(`${TEX}${name}.png`, THREE.SRGBColorSpace);
   const normalTex = name => loadRepeatTex(`${TEX}${name}-nm.png`, THREE.NoColorSpace);
   const surface = (name, extra) => pipeline.createSurfaceMaterial({
-    isWater: false, isActor: false,
     map: albedoTex(name),
     normalMap: normalTex(name),
     ...extra
@@ -32,7 +31,6 @@ export function createStageMats(pipeline, markShadowDirty) {
     orbitalsFloor: surface('orbitals-deck', { normalScale: 1.15, parallax: 0.008 }),
     hadesFloor: surface('hades-floor', { normalScale: 1.20, parallax: 0.018, antiRepeat: true }),
     hadesStone: surface('hades-stone-ink', { normalScale: 0.95 }),
-    frierenFloor,
-    flagMat: pipeline.createSurfaceMaterial({ isWater: false, isActor: false, doubleSide: true })
+    frierenFloor
   };
 }
