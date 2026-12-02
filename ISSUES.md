@@ -8,7 +8,7 @@ Its character builder chooses a coded model by player index. Its lightweight ren
 
 ## Study #2 goldens predate the 2026-12-01 shadow defaults
 
-`make verify-studies` fails on every Study #2 shot: the defaults moved to `shcast=front`, `shedge=soft`, `shrad=10`, `shstyle=brush`, and `golden/` still holds the old look. Regenerate with `--update` once Lucas approves the look on the shadow boards (`studies/_shots/shcast-board-*.png`). [src: agent 2026-12-01]
+`make verify-studies` fails on every Study #2 shot: the defaults moved (`shcast=mid`, `shedge=soft`, `shrad=10`, `shstyle=brush`, `facedark=1`, `olgap=1` `olk=1`, `vignette` 0.2, compass) and `golden/` still holds the old look. Regenerate with `--update` once Lucas approves the `studies/_shots/s2fix-*` boards. [src: agent 2026-12-02]
 
 ## Study #2 brazier light floods the floor with flat colour
 
@@ -29,3 +29,7 @@ Interleaved A/B by minimum on the Intel iGPU, Hades s1 `ss15c` (10 rounds): `794
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 
 Ten `isoroll/*` shortlinks in `refs/REFS.md` (and `../isoroll-module/refs/REFS.md`) resolve to HTTP 404 on `lucassf.pages.dev`. Their targets live in `code/wos/core/tools/links/links.txt` and are missing from root `core/tools/links/links.txt` (or unpublished via `cfpages build --push`). Reproduce with `curl -sI https://lucassf.pages.dev/isoroll/oil-paint`. [src: agent 2026-11-28]
+
+## Study #2 W+D at `yawshift=0` walks at -92.8°, not -90°
+
+The 8-direction snap (`snapGridDir`, `studies/study-toon-motion.js`) returns exactly -90°, but the Playwright walk (hades s1, `patrol=0`) measured -92.8°. Suspected wall sliding, unconfirmed: repeat in open floor. [src: agent 2026-12-02]
