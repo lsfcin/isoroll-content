@@ -65,6 +65,7 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform float uSunBias; // depth bias per map, in normalised depth (set in JS from world metres and the map's depth range)
   uniform vec2 uDynBias; // actor sun map: (scenery receiver, actor receiver)
   uniform vec2 uPtDynBias; // brazier actor maps, metres: (scenery, actor)
+  uniform float uPtBiasM; // brazier static maps, metres (< 0: the fixed 0.004 of shcast=back)
 
 ${CH_CHAIN}${SOFT_SHADOW}
   // Hard sun edge: 5-tap cross at 1.15 texel, narrow smoothstep.

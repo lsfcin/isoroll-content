@@ -11,6 +11,7 @@ export const BEAUTY_VERT = `
   uniform mat4 uPtVP1;
   uniform float uProxyStrength;
   uniform float uIsActor;
+  uniform float uShNoff; // static maps' receiver normal offset in m (shcast)
   varying vec3 vColor;
   varying vec2 vUv;
   varying vec3 vWorldPos;
@@ -42,7 +43,7 @@ export const BEAUTY_VERT = `
     vViewShadeNorm = normalize(normalMatrix * shadeLocal);
     // Normal offset against self-shadow. The scenery maps hold scenery, so scenery needs it there; the actor-only maps
     // hold no scenery, so scenery gets none there (it would lift the ground off a foot's contact shadow) and actors a small one.
-    vec4 sceneryWp = vec4(wp.xyz + geoWorld * 0.025, 1.0);
+    vec4 sceneryWp = vec4(wp.xyz + geoWorld * uShNoff, 1.0);
     vec4 actorMapWp = vec4(wp.xyz + geoWorld * (uIsActor > 0.5 ? 0.025 : 0.0), 1.0);
     vLightClip = uLightVP * sceneryWp;
     vDynClip = uDynVP * actorMapWp;
@@ -135,7 +136,7 @@ export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
     if (dist >= uPtRad) return vec3(0.0);
     // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
     if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
-    float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, 0.0040);
+    float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, uPtBiasM < 0.0 ? 0.0040 : perspectiveBias(uPtBiasM, ptClip));
     if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
     if (ptSh <= 0.01) return vec3(0.0);
 
