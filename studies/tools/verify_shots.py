@@ -3,6 +3,7 @@ import base64
 import functools
 import http.server
 import io
+import os
 import threading
 from pathlib import Path
 
@@ -31,7 +32,8 @@ SHOTS = [
 ]
 
 # Tolerances: mean abs per-channel diff (0-255) and fraction of pixels with any channel diff > PIXEL_STEP.
-MAX_MEAN, MAX_FRAC, PIXEL_STEP = 1.5, 0.01, 24
+# STUDIES_EXACT=1: any differing pixel fails (frozen shots are deterministic: a change meant to keep the image proves it).
+MAX_MEAN, MAX_FRAC, PIXEL_STEP = (0.0, 0.0, 0) if os.environ.get('STUDIES_EXACT') else (1.5, 0.01, 24)
 
 LOCAL_ONLY = '/lab-refs-media/'
 

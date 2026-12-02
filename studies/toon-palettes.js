@@ -24,7 +24,7 @@ export const PALETTES = {
     particleCol: '#ffe6a3',
     vfxCore: '#ffffff',
     vfxAccent: '#ff5247',
-    defaultWorldOutline: 0.90,
+    defaultWorldOutline: 1.0, // Lucas's S2 verdict: world=100%
     defaultLineScale: 1.0,
     defaultTintStrength: 0
   },
@@ -52,7 +52,7 @@ export const PALETTES = {
     particleCol: '#ff9642',
     vfxCore: '#fff7d6',
     vfxAccent: '#ff3b30',
-    defaultWorldOutline: 0.95,
+    defaultWorldOutline: 1.0, // Lucas's S2 verdict: world=100%
     defaultLineScale: 1.0,
     defaultTintStrength: 0
   },
@@ -80,7 +80,7 @@ export const PALETTES = {
     particleCol: '#fff7e0',
     vfxCore: '#ffffff',
     vfxAccent: '#63b8ff',
-    defaultWorldOutline: 0.55,
+    defaultWorldOutline: 1.0, // Lucas's S2 verdict: world=100%
     defaultLineScale: 0.9,
     defaultTintStrength: 0.78
   }

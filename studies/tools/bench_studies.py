@@ -5,7 +5,7 @@
 
 --flat-out lifts the 60 fps cap so the GPU runs at full clocks (under vsync it idles down and ms inflate).
 Writes _shots/bench-<label>.json and .md and prints the table. Default launch reaches the real GPU
-(ANGLE on GL = Mesa, the Intel iGPU that is the perf target); verify_studies.py's SwiftShader args are CPU. --qs params come first in the URL, so they win over the matrix.
+(ANGLE on GL = Mesa, the Intel iGPU that is the perf target); verify_studies.py's SwiftShader args are CPU. --qs params come first in the URL, so they win over the matrix; an --ab arm comes next, so it wins over its state.
 """
 import argparse
 import json
@@ -116,7 +116,7 @@ def run_ab_state(browser, base, query, qs_a, qs_b, args):
     runs = {'A': [], 'B': []}
     for _ in range(args.rounds):
         for arm, extra in (('A', qs_a), ('B', qs_b)):
-            q = f'{query}&{extra}' if extra else query
+            q = f'{extra}&{query}' if extra else query  # first occurrence wins in the page, so the arm goes before the state
             runs[arm].append(run_state(browser, base, q, args))
     med_a, med_b = summarize_arm(runs['A']), summarize_arm(runs['B'])
     return {'runs': runs, 'A': med_a, 'B': med_b, 'delta': diff_summary(med_a, med_b)}

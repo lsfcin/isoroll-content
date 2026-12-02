@@ -3,7 +3,8 @@
 Starts its own static server rooted at studies/ (STUDIES_BASE=http://host:port/prefix overrides it).
 Every shot renders frozen (freeze=1.5), waits for window.__studyReady, compares the canvas (half size)
 with golden/<name>.png and the draw count with golden/budget.json. `--update` rewrites both.
-STUDIES_EXTRA_QS=outline=off appends params to every shot (negative test). Debug captures go to _shots/.
+STUDIES_EXTRA_QS=outline=off appends params to every shot (negative test). STUDIES_EXACT=1 fails on any differing pixel.
+Debug captures go to _shots/.
 """
 import json
 import os

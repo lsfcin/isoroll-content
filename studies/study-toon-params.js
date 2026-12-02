@@ -39,7 +39,7 @@ export const DOCK_ROWS = [
   dockSlider('contorno', 'lineScale', 'Espessura', 0.60, 1.50, PALETTES.orbitals.defaultLineScale, undefined, { unit: ' px' }),
   dockSlider('contorno', 'worldOutline', 'Peso do cenário', 0, 1, PALETTES.orbitals.defaultWorldOutline, undefined, { pct: true }),
   dockSlider('contorno', 'tintStrength', 'Tingimento', 0, 1, PALETTES.orbitals.defaultTintStrength, undefined, { pct: true }),
-  dockButtons('contorno', 'hierarchyOn', [[true, 'Hierarquia: sim'], [false, 'Hierarquia: não']]),
+  dockButtons('contorno', 'hierarchyOn', [[true, 'Hierarquia: sim'], [false, 'Hierarquia: não']], { def: false }), // off: Lucas's S2 verdict
   dockButtons('contorno', 'olgap', [['1', 'Contorno largo em saltos: sim', 1], ['0', 'Contorno largo em saltos: não', 0]], { uniform: 'uOlGap', def: '1' }),
   dockSlider('contorno', 'olk', 'Largura', 0, 5, 1, s => s.olgap === '1', { uniform: 'uOlK' }), // 1: widest line 2x
   // Acabamento
