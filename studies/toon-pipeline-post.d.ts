@@ -66,8 +66,6 @@ export function createPostPasses(targets: any, shared: any): {
         };
         uOlGap: any;
         uOlK: any;
-        uInkBoil: any;
-        uInkAmp: any;
         uVignette: any;
         uVigAmt: any;
         tDepth: {
@@ -79,10 +77,6 @@ export function createPostPasses(targets: any, shared: any): {
         uSunScr: {
             value: THREE.Vector2;
         };
-        tCloud: any;
-        uSkyCloud: any;
-        uCloudCover: any;
-        uTime: any;
     };
     compScene: THREE.Scene;
     compMat: THREE.ShaderMaterial;
