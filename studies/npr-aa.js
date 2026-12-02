@@ -5,7 +5,7 @@ import { resizeRig } from './toon-pipeline-targets.js';
 import { FXAA_FRAG, RESOLVE_FRAG } from './npr-aa-glsl.js';
 
 // First value = default; the dock buttons and the URL share these.
-export const AA_MODES = ['ss15c', 'ssink', 'fxaa', 'off'];
+export const AA_MODES = ['ss15c', 'ssink', 'inkss', 'fxaa', 'off'];
 // rscale: internal resolution (a fraction of the canvas, on top of the aa mode's own scale); rsup: how the final pass upscales it
 export const AA_PARAMS = { aa: AA_MODES, rscale: ['1', '0.75', '0.5'], rsup: ['linear', 'nearest'] };
 const PHONE_CSS_W = 650; // narrower canvases get 2 MSAA samples instead of 4
@@ -14,6 +14,7 @@ const PHONE_CSS_W = 650; // narrower canvases get 2 MSAA samples instead of 4
 const mode = (msaa, fxaa, ss, ink, cap = Infinity) => ({ msaa, fxaa, ss, ink, cap });
 const TABLE = {
   ss15c: mode(0, false, 1.5, 1.5, 2), ssink: mode(1, false, 1, 1.5),
+  inkss: mode(0, false, 1, 1.5, 2), // S3 lever 6: colour at canvas resolution, ink supersampled like ss15c (no MSAA)
   fxaa: mode(0, true, 1, 1), off: mode(0, false, 1, 1)
 };
 
