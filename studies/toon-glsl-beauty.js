@@ -6,7 +6,6 @@ import { WARM_FRAG } from './toon-glsl-warm.js';
 import { CLOUDSH_FRAG } from './toon-glsl-cloudsh.js';
 import { GROUND_LOOKUP } from './toon-glsl-ground.js';
 import { ALPHA_CUT } from './toon-glsl-gbuffer.js';
-import { TERRACE_FRAG } from './toon-glsl-terrace.js';
 import { ILM_FRAG } from './toon-glsl-ilm.js';
 
 const BEAUTY_FRAG_SURFACE = `  void main() {
@@ -50,7 +49,6 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
         nShade = normalize(nShade + vec3(nmXY.x * 0.45, nmXY.y * 0.45, 0.0));
       }
     }
-    if (uTerrace > 0.5) nShade = terraceNormal(nShade); // after the normal map; geoN (shadow offset, facing) stays smooth
     float sh = sampleSunShadow(vLightClip, vDynClip, geoN);
     if (uCloudSh > 0.5) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
     float shEff = mix(sh, max(sh, 0.72), uFaceLift);
@@ -158,4 +156,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + TERRACE_FRAG + ILM_FRAG + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + CLOUDSH_FRAG + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + ILM_FRAG + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + CLOUDSH_FRAG + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

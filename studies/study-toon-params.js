@@ -15,32 +15,27 @@ const notBack = s => s.shcast !== 'back';
 export const DOCK_ROWS = [
   dockButtons('selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
   // Which scenery faces the static maps hold (npr-shadow-casters.js): back = the old maps, whose shadows start away from an object's base.
-  dockButtons('shcast', [['front', 'Sombra parte de: face da frente'], ['mid', 'Sombra parte de: meio (2 passes)'], ['back', 'Sombra parte de: face de trás (antigo)']], { dirty: true }),
-  dockSlider('shbias', 'Viés de profundidade', 0, 8, 1.5, notBack, { unit: ' cm' }),
-  dockSlider('shnoff', 'Afastamento pela normal', 0, 8, 2.5, notBack, { unit: ' cm' }),
+  dockButtons('shcast', [['front', 'Sombra parte de: face da frente'], ['mid', 'Sombra parte de: meio (2 passes)'], ['back', 'Sombra parte de: face de trás (antigo)']], { dirty: true, def: 'mid' }),
+  dockSlider('shbias', 'Viés', 0, 8, 1.5, notBack, { unit: ' cm' }),
+  dockSlider('shnoff', 'Afastamento', 0, 8, 2.5, notBack, { unit: ' cm' }),
   dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['soft', 'Borda sombra: suave (estudo 1)'], ['ch', 'Borda sombra: contato (ch)'], ['off', 'Sombra: desligada (medir custo)']], { dirty: true, def: 'soft' }),
   dockSlider('shsize', 'Tamanho da luz', 0.1, 2.0, SH_SIZE_DEFAULT, s => s.shedge === 'ch', { unit: ' m', dirty: true }), // the ground bake depends on it
-  dockSlider('shrad', 'Raio da borda suave (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
+  dockSlider('shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
   dockButtons('ptorbit', [['1', 'Luz dos braseiros: orbita'], ['0', 'Luz dos braseiros: parada']], { group: 'look' }), // a moving light redraws its brazier maps (app)
   dockButtons('shstyle', [['flat', 'Estilo da sombra: chapada'], ['dots', 'Estilo da sombra: pontos'], ['brush', 'Estilo da sombra: pincel']], { group: 'look', uniform: 'uShStyle', def: 'brush' }),
   dockButtons('shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { group: 'look', uniform: 'uShWarm' }),
-  dockSlider('shwarmamt', 'Calor da sombra projetada', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),
-  dockButtons('skycloud', [['0', 'Nuvens no céu: não'], ['1', 'Nuvens no céu: sim']], { group: 'look', uniform: 'uSkyCloud' }),
-  dockSlider('cloudcover', 'Cobertura de nuvens', 0.1, 0.9, 0.35, s => s.skycloud === '1', { group: 'look', uniform: 'uCloudCover' }),
+  dockSlider('shwarmamt', 'Calor', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),
   dockButtons('cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { group: 'look', uniform: 'uCloudSh' }),
-  dockSlider('cloudshcover', 'Cobertura da sombra de nuvens', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudShCover' }),
+  dockSlider('cloudshcover', 'Cobertura', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudShCover' }),
+  dockSlider('cloudsize', 'Tamanho', 10, 120, 56, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudSize', unit: ' m' }), // one 2:1 mask tile, width in metres
   dockButtons('olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { group: 'look', uniform: 'uOlGap' }),
-  dockSlider('olk', 'Largura extra do contorno (k)', 0, 2, 0.5, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 0.5: widest line 1.5x
-  dockButtons('inkboil', [['0', 'Traço tremido (12 fps): não'], ['1', 'Traço tremido (12 fps): sim']], { group: 'look', uniform: 'uInkBoil' }),
-  dockSlider('inkamp', 'Amplitude do tremido', 0.2, 2, 0.8, s => s.inkboil === '1', { group: 'look', uniform: 'uInkAmp', unit: ' px' }), // 0.5-1 px reads as hand-drawn, 2 as shaky
+  dockSlider('olk', 'Largura', 0, 5, 0.5, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 0.5: widest line 1.5x
   dockButtons('vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { group: 'look', uniform: 'uVignette' }),
-  dockSlider('vigamt', 'Força da vinheta', 0, 1, 0.5, s => s.vignette === '1', { group: 'look', uniform: 'uVigAmt' }),
-  dockButtons('terrace', [['0', 'Normais em degraus: não'], ['1', 'Normais em degraus: sim']], { group: 'look', uniform: 'uTerrace' }),
-  dockSlider('terrsteps', 'Degraus por quarto de volta', 3, 12, 4, s => s.terrace === '1', { group: 'look', uniform: 'uTerraceN' }),
-  dockButtons('sunrim', [['0', 'Contorno de luz do lado do sol: não'], ['1', 'Contorno de luz do lado do sol: sim']], { group: 'look', uniform: 'uSunRim' }),
-  dockSlider('sunrimw', 'Largura do contorno de luz', 1, 10, 4, s => s.sunrim === '1', { group: 'look', uniform: 'uSunRimW', unit: ' px' }),
+  dockSlider('vigamt', 'Força', 0, 1, 0.5, s => s.vignette === '1', { group: 'look', uniform: 'uVigAmt' }),
+  dockButtons('sunrim', [['0', 'Contorno de luz do lado do sol: não'], ['1', 'Contorno de luz do lado do sol: sim']], { group: 'look', uniform: 'uSunRim', def: '1' }),
+  dockSlider('sunrimw', 'Largura', 1, 10, 3, s => s.sunrim === '1', { group: 'look', uniform: 'uSunRimW', unit: ' px' }),
   dockButtons('ilm', [['0', 'Limiares por vértice (ILM): não'], ['1', 'Limiares por vértice (ILM): sim']], { group: 'look', uniform: 'uIlmOn' }),
-  dockSlider('ilmamt', 'Força do deslocamento do limiar', 0, 0.6, 0.3, s => s.ilm === '1', { group: 'look', uniform: 'uIlmAmt' }),
+  dockSlider('ilmamt', 'Força', 0, 1.8, 0.3, s => s.ilm === '1', { group: 'look', uniform: 'uIlmAmt' }),
   dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);

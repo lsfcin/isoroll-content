@@ -1,8 +1,7 @@
-// Tileable cloud mask for the sky pass (skycloud): fBm built once in JS, so the shader needs a single texture read.
+// Tileable cloud mask for the ground cloud shadows (cloudsh): fBm built once in JS, so the shader needs a single texture read.
 import * as THREE from './vendor/index.js';
 
 const W = 256, H = 128;
-const SHIFT = 9; // texels below the body that the G channel looks: sets how thick the shaded underside is
 
 const hash = (x, y, seed) => {
   let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(seed, 1274126177);
@@ -21,8 +20,7 @@ function noise(u, v, cx, cy, seed) {
   return top + (bot - top) * fy;
 }
 
-// R = density, equalised to a flat histogram so the cover slider is the covered fraction; G = the density sampled SHIFT texels below on screen (row 0 is v = 0),
-// so the shader marks the underside as "body whose lower neighbour is clear" with the same single read.
+// R = density, equalised to a flat histogram so the cover slider is the covered fraction.
 export function makeCloudTexture() {
   const d = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -40,7 +38,6 @@ export function makeCloudTexture() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = (y * W + x) * 4;
     px[i] = Math.round(flat[y * W + x] * 255);
-    px[i + 1] = Math.round(flat[((y - SHIFT + H) % H) * W + x] * 255);
     px[i + 3] = 255;
   }
   const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat);

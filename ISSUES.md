@@ -10,6 +10,10 @@ Its character builder chooses a coded model by player index. Its lightweight ren
 
 `make verify-studies` fails on every Study #2 shot: the defaults moved to `shcast=front`, `shedge=soft`, `shrad=10`, `shstyle=brush`, and `golden/` still holds the old look. Regenerate with `--update` once Lucas approves the look on the shadow boards (`studies/_shots/shcast-board-*.png`). [src: agent 2026-12-01]
 
+## Study #2 brazier light floods the floor with flat colour
+
+Lucas (2026-12-02): under a cloud shadow (`cloudsh=1`), the Hades floor lit by the green and red braziers turns one flat colour with no texture nuance. Likely cause: `evalOnePointLight` (`studies/toon-glsl-beauty-lib.js`) adds `ptCol * ... * (0.45 + 0.55 * baseAlb)`, so 45% of the light ignores albedo. Test: a white brazier in the middle of a scene (Frieren or Hades) under a passing cloud, to see whether it restores the floor's own colours; then weigh `ptCol * baseAlb`. [src: agent 2026-12-02]
+
 ## `studies/vendor/` has no vendored-code exemption
 
 Every authored `studies/` file is under the cap since 2026-12-01. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]

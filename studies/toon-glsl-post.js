@@ -1,7 +1,5 @@
 // GLSL for the Study #2 composite pass (sky, outlines); the FXAA and resolve passes live in npr-aa-glsl.js.
-import { SKYCLOUD_GLSL } from './toon-glsl-skycloud.js';
 import { OLGAP_COMP } from './toon-glsl-olgap.js';
-import { INKBOIL_COMP } from './toon-glsl-inkboil.js';
 import { VIGNETTE_COMP } from './toon-glsl-vignette.js';
 import { SUNRIM_COMP } from './toon-glsl-sunrim.js';
 export const COMP_FRAG = `
@@ -18,9 +16,7 @@ export const COMP_FRAG = `
   uniform float uWorldOutline;
   uniform float uDpr;
   varying vec2 vUv;
-  ${SKYCLOUD_GLSL}
   ${OLGAP_COMP}
-  ${INKBOIL_COMP}
   ${VIGNETTE_COMP}
   ${SUNRIM_COMP}
   vec3 toSRGB(vec3 c) {
@@ -31,7 +27,6 @@ export const COMP_FRAG = `
   void main() {
     vec4 b = texture2D(tBeauty, vUv);
     vec3 sky = mix(uSkyBot, uSkyTop, smoothstep(0.06, 0.94, vUv.y));
-    if (uSkyCloud > 0.5) sky = skyWithClouds(sky, vUv); // sky pixels only: the scene covers it through (1 - b.a)
     vec3 base = b.rgb + sky * (1.0 - b.a);
 
     float needPostEdge = (uOutlineMode < 0.5 || abs(uOutlineMode - 2.0) < 0.25 || (abs(uOutlineMode - 1.0) < 0.25 && uWorldOutline > 0.015)) ? 1.0 : 0.0;
@@ -43,10 +38,9 @@ export const COMP_FRAG = `
       // Constant screen-space thickness across all zoom levels (zoomThin removed per v2 eyeball)
       float effScale = clamp(uLineScale, 0.60, 1.50);
 
-      vec2 mUv = uInkBoil > 0.5 ? vUv + inkBoilOffset(vUv, s1) : vUv; // where the ink is read; beauty and sky keep vUv
-      vec4 mc = texture2D(tMask, mUv);
+      vec4 mc = texture2D(tMask, vUv);
       float bestE = mc.r;
-      vec2 bestTapUv = mUv;
+      vec2 bestTapUv = vUv;
       vec2 bestOff = mc.ba;
       float bestActor = olgapActor(mc.g);
 
@@ -58,7 +52,7 @@ export const COMP_FRAG = `
         for (int i = 0; i < 4; i++) {
           vec2 dir = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) :
                      i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
-          vec2 tapUv = clamp(mUv + dir * (rad * s1), vec2(0.001), vec2(0.999));
+          vec2 tapUv = clamp(vUv + dir * (rad * s1), vec2(0.001), vec2(0.999));
           vec4 m = texture2D(tMask, tapUv);
           float w = (olgapActor(m.g) < 0.5 && olgapActor(mc.g) < 0.5) ? 0.72 : 1.0;
           float val = m.r * w;
@@ -76,7 +70,7 @@ export const COMP_FRAG = `
       float hi = effScale < 1.0 ? mix(0.80, 0.52, effScale) : 0.52;
       float alphaScale = effScale < 1.0 ? clamp(effScale * 1.05, 0.45, 1.0) : 1.0;
       float ink = smoothstep(lo, hi, bestE) * alphaScale;
-      if (uOlGap > 0.5) ink = olgapInk(tMask, mUv, uTexel, ink, bestTapUv, bestOff, bestActor);
+      if (uOlGap > 0.5) ink = olgapInk(tMask, vUv, uTexel, ink, bestTapUv, bestOff, bestActor);
 
       vec3 inkCol = uInkColor;
       if (uOutlineMode < 0.5) {
