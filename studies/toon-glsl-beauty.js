@@ -54,7 +54,7 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
     float sh = 0.0;
     if (uDappledOn > 0.5 || maxNdotl > -0.32) {
       sh = sampleSunShadow(vLightClip, vDynClip, geoN, stroke);
-      if (uCloudSh > 0.5 && (uCloudTaps < 0.5 || sh > 0.01)) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
+      if (uCloudSh > 0.5 && sh > 0.01) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
     }
 
     vec3 ptAcc = vec3(0.0);

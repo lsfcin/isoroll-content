@@ -16,14 +16,14 @@ export function createToonPipeline(renderer) {
   const shared = createSharedUniforms(shadows);
   const { edgeMats, getEdgeMat } = createEdgeMatCache();
 
-  const targets = makeTargets(960, 600, 0);
+  const targets = makeTargets(960, 600);
   const post = createPostPasses(targets, shared);
   const aaPasses = createAaPasses(post.quadGeo, targets);
   const { compUniforms } = post;
 
   const rig = {
     renderer, shared, shadows, getEdgeMat, ...post, ...aaPasses,
-    targets, currentSamples: 0, ss: 1, lastCssW: 960, lastCssH: 600, lastDpr: 1.0
+    targets, ss: 1, lastCssW: 960, lastCssH: 600, lastDpr: 1.0
   };
 
   function applyPalette(key) {

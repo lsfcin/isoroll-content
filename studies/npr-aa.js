@@ -5,17 +5,16 @@ import { resizeRig } from './toon-pipeline-targets.js';
 import { FXAA_FRAG, RESOLVE_FRAG } from './npr-aa-glsl.js';
 
 // First value = default; the dock buttons and the URL share these.
-export const AA_MODES = ['ss15c', 'ssink', 'inkss', 'fxaa', 'off'];
+export const AA_MODES = ['ss15c', 'inkss', 'fxaa', 'off'];
 // rscale: internal resolution (a fraction of the canvas, on top of the aa mode's own scale); rsup: how the final pass upscales it
 export const AA_PARAMS = { aa: AA_MODES, rscale: ['1', '0.75', '0.5'], rsup: ['linear', 'nearest'] };
-const PHONE_CSS_W = 650; // narrower canvases get 2 MSAA samples instead of 4
 
-// msaa: beauty MSAA; fxaa: FXAA after the composite; ss = beauty target scale, ink = edge/mask/composite scale, cap = max dpr * scale
-const mode = (msaa, fxaa, ss, ink, cap = Infinity) => ({ msaa, fxaa, ss, ink, cap });
+// fxaa: FXAA after the composite; ss = beauty target scale, ink = edge/mask/composite scale, cap = max dpr * scale
+const mode = (fxaa, ss, ink, cap = Infinity) => ({ fxaa, ss, ink, cap });
 const TABLE = {
-  ss15c: mode(0, false, 1.5, 1.5, 2), ssink: mode(1, false, 1, 1.5),
-  inkss: mode(0, false, 1, 1.5, 2), // S3 lever 6: colour at canvas resolution, ink supersampled like ss15c (no MSAA)
-  fxaa: mode(0, true, 1, 1), off: mode(0, false, 1, 1)
+  ss15c: mode(false, 1.5, 1.5, 2),
+  inkss: mode(false, 1, 1.5, 2), // S3 lever 6: colour at canvas resolution, ink supersampled like ss15c
+  fxaa: mode(true, 1, 1), off: mode(false, 1, 1)
 };
 
 export const parseAa = v => (AA_MODES.includes(v) ? v : null);
@@ -41,16 +40,13 @@ export function createAaPasses(quadGeo, targets) {
   };
 }
 
-// Reads opts.aa/rscale/rsup: resizes the targets when MSAA or a scale changes, sets the AA uniforms, returns the mode
+// Reads opts.aa/rscale/rsup: resizes the targets when a scale changes, sets the AA uniforms, returns the mode
 // (cfg.ink = composite pixels per canvas pixel, which decides the last pass).
 export function applyAa(rig, opts) {
   const cfg = resolveAa(opts.aa, rig.lastDpr);
   const rs = Number(opts.rscale) || 1;
   cfg.ss *= rs; cfg.ink *= rs;
-  const caps = rig.renderer.capabilities;
-  const samples = cfg.msaa && caps.isWebGL2 ? Math.min(caps.maxSamples || 0, rig.lastCssW < PHONE_CSS_W ? 2 : 4) : 0;
-  if (samples !== rig.currentSamples || cfg.ss !== rig.ss || cfg.ink !== rig.inkSs) {
-    rig.currentSamples = samples;
+  if (cfg.ss !== rig.ss || cfg.ink !== rig.inkSs) {
     rig.ss = cfg.ss; rig.inkSs = cfg.ink;
     resizeRig(rig, rig.lastCssW, rig.lastCssH, rig.lastDpr);
   }

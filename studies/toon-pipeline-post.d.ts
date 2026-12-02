@@ -62,7 +62,6 @@ export function createPostPasses(targets: any, shared: any): {
         };
         uOlGap: any;
         uOlK: any;
-        uOlgapCut: any;
         uVignette: any;
         uVigAmt: any;
         tDepth: {

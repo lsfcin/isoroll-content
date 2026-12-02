@@ -81,7 +81,7 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   const timed = opts.timePass ?? ((name, fn) => fn()); // GPU timing per pass, only with ?prof=1
   timed('shadows', () => rig.shadows.render(scene, sunCam, opts));
 
-  // Pass 2: Beauty Toon pass (with MSAA when enabled)
+  // Pass 2: Beauty Toon pass
   timed('beauty', () => {
     renderer.setRenderTarget(rig.targets.beauty);
     renderer.setClearColor(0x000000, 0);

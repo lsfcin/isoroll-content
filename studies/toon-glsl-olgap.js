@@ -17,7 +17,6 @@ export const OLGAP_MASK = `
 export const OLGAP_COMP = `
   uniform float uOlGap;
   uniform float uOlK; // olgap strength k (slider 0-5): 0.5 = the widest line is 1.5x the base line (1.5 px at line 1.00); the reach is k/2 px per side, up to 3
-  uniform float uOlgapCut; // olgapcut: 1 skip radii olk cannot reach (default), 0 the old 12 reads (A/B only)
   float olgapActor(float g) { return uOlGap > 0.5 ? step(0.5, g) : g; }
   float olgapJump(float g) { return g > 0.5 ? (g - 0.51) / 0.49 : g / 0.49; }
 
@@ -25,11 +24,11 @@ export const OLGAP_COMP = `
   // A neighbour r texels away is inked by e - (r - 1), clamped to 0..1. The neighbours are read at exact texel centres (the mask is bilinear: any other uv would blur the packed jump).
   float olgapReach(vec4 m) { return 0.5 * uOlK * m.r * olgapJump(m.g); }
   float olgapInk(sampler2D tMask, vec2 uv, vec2 texel, float ink, inout vec2 tapUv, inout vec2 off, inout float actor) {
-    if (uOlgapCut > 0.5 && ink >= min(1.0, 0.5 * uOlK)) return ink;
+    if (ink >= min(1.0, 0.5 * uOlK)) return ink; // already as inked as any neighbour could make it
     vec2 pc = (floor(uv / texel) + 0.5) * texel;
     float best = 0.0;
     for (int r = 1; r <= 3; r++) {
-      if (uOlgapCut > 0.5 && float(r) >= 1.0 + 0.5 * uOlK) break;
+      if (float(r) >= 1.0 + 0.5 * uOlK) break; // radii olk cannot reach
       for (int i = 0; i < 4; i++) {
         vec2 dir = i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
         vec2 u = clamp(pc + dir * texel * float(r), vec2(0.001), vec2(0.999));

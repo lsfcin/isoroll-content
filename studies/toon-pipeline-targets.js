@@ -1,10 +1,10 @@
-// Study #2 render targets: the beauty/edge/mask/comp stack, and their rebuild on resize or MSAA change.
+// Study #2 render targets: the beauty/edge/mask/comp stack, and their rebuild on resize or scale change.
 import * as THREE from './vendor/index.js';
 
-// w x h: beauty (MSAA); iw x ih: edge, mask and composite (ink resolution; the same unless ssink)
-export function makeTargets(w, h, msaaSamples, iw = w, ih = h) {
+// w x h: beauty; iw x ih: edge, mask and composite (ink resolution; larger under inkss)
+export function makeTargets(w, h, iw = w, ih = h) {
   const beauty = new THREE.WebGLRenderTarget(w, h, {
-    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true, samples: msaaSamples
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true
   });
   const depth = new THREE.DepthTexture(iw, ih);
   depth.type = THREE.UnsignedIntType;
@@ -20,16 +20,16 @@ export function makeTargets(w, h, msaaSamples, iw = w, ih = h) {
   const comp = new THREE.WebGLRenderTarget(iw, ih, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false
   });
-  return { beauty, edge, edgeMask, comp, depth, w, h, iw, ih, samples: msaaSamples };
+  return { beauty, edge, edgeMask, comp, depth, w, h, iw, ih };
 }
 
 export function disposeTargets(targets) {
   targets.beauty.dispose(); targets.edge.dispose(); targets.edgeMask.dispose(); targets.comp.dispose();
 }
 
-export function rebuildTargets(rig, pw, ph, iw, ih, samples) {
+export function rebuildTargets(rig, pw, ph, iw, ih) {
   disposeTargets(rig.targets);
-  rig.targets = makeTargets(pw, ph, samples, iw, ih);
+  rig.targets = makeTargets(pw, ph, iw, ih);
   const { targets, maskUniforms, compUniforms } = rig;
   maskUniforms.tEdge.value = targets.edge.texture;
   maskUniforms.tDepth.value = targets.depth;
@@ -52,7 +52,7 @@ export function resizeRig(rig, cssW, cssH, dpr) {
   const size = k => [Math.max(1, Math.round(cssW * dpr * k)), Math.max(1, Math.round(cssH * dpr * k))];
   const [pw, ph] = size(rig.ss), [iw, ih] = size(rig.inkSs ?? rig.ss);
   const t = rig.targets;
-  if (t.w !== pw || t.h !== ph || t.iw !== iw || t.ih !== ih || t.samples !== rig.currentSamples) {
-    rebuildTargets(rig, pw, ph, iw, ih, rig.currentSamples);
+  if (t.w !== pw || t.h !== ph || t.iw !== iw || t.ih !== ih) {
+    rebuildTargets(rig, pw, ph, iw, ih);
   }
 }
