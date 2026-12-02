@@ -33,8 +33,14 @@ export const DOCK_ROWS = [
   dockSlider('olk', 'Largura extra do contorno (k)', 0, 2, 0.5, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 0.5: widest line 1.5x
   dockButtons('inkboil', [['0', 'Traço tremido (12 fps): não'], ['1', 'Traço tremido (12 fps): sim']], { group: 'look', uniform: 'uInkBoil' }),
   dockSlider('inkamp', 'Amplitude do tremido', 0.2, 2, 0.8, s => s.inkboil === '1', { group: 'look', uniform: 'uInkAmp', unit: ' px' }), // 0.5-1 px reads as hand-drawn, 2 as shaky
+  dockButtons('vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { group: 'look', uniform: 'uVignette' }),
+  dockSlider('vigamt', 'Força da vinheta', 0, 1, 0.5, s => s.vignette === '1', { group: 'look', uniform: 'uVigAmt' }),
   dockButtons('terrace', [['0', 'Normais em degraus: não'], ['1', 'Normais em degraus: sim']], { group: 'look', uniform: 'uTerrace' }),
   dockSlider('terrsteps', 'Degraus por quarto de volta', 3, 12, 4, s => s.terrace === '1', { group: 'look', uniform: 'uTerraceN' }),
+  dockButtons('sunrim', [['0', 'Contorno de luz do lado do sol: não'], ['1', 'Contorno de luz do lado do sol: sim']], { group: 'look', uniform: 'uSunRim' }),
+  dockSlider('sunrimw', 'Largura do contorno de luz', 1, 10, 4, s => s.sunrim === '1', { group: 'look', uniform: 'uSunRimW', unit: ' px' }),
+  dockButtons('ilm', [['0', 'Limiares por vértice (ILM): não'], ['1', 'Limiares por vértice (ILM): sim']], { group: 'look', uniform: 'uIlmOn' }),
+  dockSlider('ilmamt', 'Força do deslocamento do limiar', 0, 0.6, 0.3, s => s.ilm === '1', { group: 'look', uniform: 'uIlmAmt' }),
   dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);

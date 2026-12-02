@@ -2,6 +2,8 @@
 import { SKYCLOUD_GLSL } from './toon-glsl-skycloud.js';
 import { OLGAP_COMP } from './toon-glsl-olgap.js';
 import { INKBOIL_COMP } from './toon-glsl-inkboil.js';
+import { VIGNETTE_COMP } from './toon-glsl-vignette.js';
+import { SUNRIM_COMP } from './toon-glsl-sunrim.js';
 export const COMP_FRAG = `
   precision highp float;
   uniform sampler2D tBeauty;
@@ -19,6 +21,8 @@ export const COMP_FRAG = `
   ${SKYCLOUD_GLSL}
   ${OLGAP_COMP}
   ${INKBOIL_COMP}
+  ${VIGNETTE_COMP}
+  ${SUNRIM_COMP}
   vec3 toSRGB(vec3 c) {
     vec3 x = clamp(c, 0.0, 1.0);
     return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
@@ -35,6 +39,7 @@ export const COMP_FRAG = `
 
     if (needPostEdge > 0.5) {
       vec2 s1 = uTexel * clamp(uDpr, 1.0, 1.5);
+      if (uSunRim > 0.5) base = sunRimComp(base, vUv, s1); // under the ink line: the outline stays on top of the rim
       // Constant screen-space thickness across all zoom levels (zoomThin removed per v2 eyeball)
       float effScale = clamp(uLineScale, 0.60, 1.50);
 
@@ -85,6 +90,7 @@ export const COMP_FRAG = `
       outCol = mix(base, inkCol, ink * 0.94);
     }
 
+    if (uVignette > 0.5) outCol = mix(outCol, uInkColor, vignetteAmount(vUv)); // last colour step: on top of the ink, before any resample
     gl_FragColor = vec4(toSRGB(outCol), 1.0);
   }
 `;

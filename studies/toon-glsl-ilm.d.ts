@@ -1,0 +1,1 @@
+export const ILM_FRAG: "  uniform float uIlmOn; // ilm: 0 off, 1 on\n  uniform float uIlmAmt; // ilmamt: N.L shift at |vIlm| = 1; the cel edge sits at 0.05, so 0.3 moves a crease's edge by ~17 deg\n  varying float vIlm;\n  float ilmShift() { return uIlmOn * uIlmAmt * vIlm; }\n\n";

@@ -5,6 +5,8 @@ export const BEAUTY_VERT = `
   attribute float aAo;
   attribute float aSpecMask;
   attribute float aEmissive;
+  attribute float aIlm;
+  varying float vIlm;
   uniform mat4 uLightVP;
   uniform mat4 uDynVP;
   uniform mat4 uPtVP0;
@@ -31,6 +33,7 @@ export const BEAUTY_VERT = `
     vColor = color;
     vUv = uv;
     vAo = aAo;
+    vIlm = clamp(aIlm - (1.0 - aAo), -1.0, 1.0); // occluded (low aAo) or a measured cavity: negative = shadow sooner
     vSpecMask = aSpecMask;
     vEmissive = aEmissive;
     vec4 wp = modelMatrix * vec4(position, 1.0);

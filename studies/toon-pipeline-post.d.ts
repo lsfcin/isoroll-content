@@ -66,9 +66,9 @@ export function createPostPasses(targets: any, shared: any): {
         };
         uOlGap: any;
         uOlK: any;
-        tCloud: {
-            value: THREE.DataTexture;
-        };
+        uInkBoil: any;
+        uInkAmp: any;
+        tCloud: any;
         uSkyCloud: any;
         uCloudCover: any;
         uTime: any;

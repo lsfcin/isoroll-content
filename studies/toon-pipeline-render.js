@@ -1,6 +1,8 @@
 // Study #2 per-frame passes: shadows (npr-shadows.js), beauty, edge G-buffer and mask, composite, then the AA passes of npr-aa.js.
+import { Vector3 } from './vendor/index.js';
 import { applyAa, renderFinal } from './npr-aa.js';
 
+const SUN_VIEW = new Vector3();
 const OUTLINE_CODE = { tinted: 0.0, hull: 1.0, dark: 2.0, off: 3.0 };
 
 function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
@@ -28,6 +30,11 @@ function syncFrameUniforms(rig, camera, sunCam, opts, modeCode) {
 
   shared.uInkCrush.value = opts.inkCrush ?? 0.0;
 
+  if (shared.uSunRim.value > 0.5) { // the sun's screen direction: view-space xy of the world sun (the composite is a flat quad and cannot know it)
+    camera.updateMatrixWorld();
+    SUN_VIEW.copy(shared.uSunDir.value).transformDirection(camera.matrixWorldInverse);
+    compUniforms.uSunScr.value.set(SUN_VIEW.x, SUN_VIEW.y).normalize();
+  }
   compUniforms.uLineScale.value = opts.lineScale;
   compUniforms.uOutlineMode.value = modeCode;
   compUniforms.uWorldOutline.value = opts.worldOutline;

@@ -43,7 +43,8 @@ export function createPostPasses(targets, shared) {
     uTintStrength: shared.uTintStrength,
     uWorldOutline: { value: PALETTES.orbitals.defaultWorldOutline },
     uDpr: { value: 1.0 },
-    uOlGap: shared.uOlGap, uOlK: shared.uOlK, uInkBoil: shared.uInkBoil, uInkAmp: shared.uInkAmp,
+    uOlGap: shared.uOlGap, uOlK: shared.uOlK, uInkBoil: shared.uInkBoil, uInkAmp: shared.uInkAmp, uVignette: shared.uVignette, uVigAmt: shared.uVigAmt,
+    tDepth: maskUniforms.tDepth, uSpecColor: shared.uSpecColor, uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) }, // sun-side rim (toon-glsl-sunrim.js); the depth texture is swapped on resize through the shared uniform object
     tCloud: shared.tCloud, uSkyCloud: shared.uSkyCloud, uCloudCover: shared.uCloudCover, uTime: shared.uTime
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
