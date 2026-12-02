@@ -1,12 +1,12 @@
 export function createToonStress({ scene, getTemplates, isWalkableAt, groundHeightAt, startPos, maxRadius }: {
-    scene: THREE.Scene;
-    getTemplates: (preset?: string) => { hero: THREE.Group | null; sentinel: THREE.Object3D | null };
-    isWalkableAt: (x: number, z: number) => boolean;
-    groundHeightAt: (x: number, z: number) => number;
-    startPos: number[];
-    maxRadius: number;
+    scene: any;
+    getTemplates: any;
+    isWalkableAt: any;
+    groundHeightAt: any;
+    startPos: any;
+    maxRadius: any;
 }): {
-    update: (count: number, preset: string, timeStepped: number) => void;
+    update(count: any, preset: any, timeStepped: any): void;
     getRoots: () => THREE.Group[];
     getCount: () => number;
 };

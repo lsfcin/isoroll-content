@@ -27,7 +27,7 @@ The Observatório server (`outputs/isoroll-travessia/server.mjs`, port 8765, roo
 
 `npr-telemetry.js` (both pages): draws and triangles over the whole frame (`renderer.info.autoReset` off), GPU time via `EXT_disjoint_timer_query_webgl2` (`gpu n/a` if absent), fps/p95 are frame-to-frame intervals (vsync hits). `?freeze=<s>` fixes sim time, stops auto-patrol, forces the shadow pass every frame; `fire=1` holds a spell at a fixed progress.
 
-`tools/bench_studies.py --label X [--qs ..] [--states ..] [--flat-out]`: per-pass GPU ms (`?prof=1` -> `__studyStats.passes`) over aa x desktop/mobile x stages on the real GPU (ANGLE Vulkan; the verifier's SwiftShader args are CPU), writes `_shots/bench-X.{json,md}`.
+`tools/bench_studies.py --label X [--qs ..] [--states ..] [--flat-out] [--sync] [--zooms 1,0.5,max] [--ab "QS_A|QS_B" --rounds N]`: per-pass GPU ms (`?prof=1` -> `__studyStats.passes`) over preset x aa x desktop/mobile on the Intel iGPU (ANGLE GL; the verifier's SwiftShader args are CPU), writes `_shots/bench-X.{json,md}`. Judge by `sync ms` (`?sync=1`: a 1-px readPixels ends each frame, so it is the true frame cost); headless flat-out fps is meaningless (rAF never waits for the GPU), while the `prof` pass sum agrees with sync minus ~4 ms CPU. `--ab` runs A/B interleaved and reports medians and B−A. Load: `stress=<N>` actors (0-200). Floor test: `dbg=compflat` (passthrough composite).
 
 ## Local-only (gitignored)
 
