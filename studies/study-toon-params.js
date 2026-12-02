@@ -19,6 +19,7 @@ export const DOCK_ROWS = [
   dockButtons('ptalb', [['0', 'Luz do braseiro: atual'], ['1', 'Luz do braseiro: cor do chão']], { group: 'look', uniform: 'uPtAlb' }),
   dockSlider('brushworld', 'Pincel no cenário', 0, 1, 1, () => true, { group: 'look', uniform: 'uBrushWorld', pct: true }),
   dockSlider('brushactor', 'Pincel nos personagens', 0, 1, 1, () => true, { group: 'look', uniform: 'uBrushActor', pct: true }),
+  dockSlider('bandsoft', 'Borda do sombreamento', 0, 1, 0, () => true, { group: 'look', uniform: 'uBandSoft', pct: true }), // A/B: 0 = today's sharp cel edge
   dockButtons('shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { group: 'look', uniform: 'uShWarm' }),
   dockSlider('shwarmamt', 'Calor', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),
   dockButtons('cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { group: 'look', uniform: 'uCloudSh' }),
