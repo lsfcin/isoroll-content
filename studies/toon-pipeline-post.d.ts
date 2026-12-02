@@ -68,6 +68,17 @@ export function createPostPasses(targets: any, shared: any): {
         uOlK: any;
         uInkBoil: any;
         uInkAmp: any;
+        uVignette: any;
+        uVigAmt: any;
+        tDepth: {
+            value: any;
+        };
+        uSpecColor: any;
+        uSunRim: any;
+        uSunRimW: any;
+        uSunScr: {
+            value: THREE.Vector2;
+        };
         tCloud: any;
         uSkyCloud: any;
         uCloudCover: any;

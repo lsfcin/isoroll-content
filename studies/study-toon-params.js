@@ -18,7 +18,7 @@ export const DOCK_ROWS = [
   dockButtons('shcast', [['front', 'Sombra parte de: face da frente'], ['mid', 'Sombra parte de: meio (2 passes)'], ['back', 'Sombra parte de: face de trás (antigo)']], { dirty: true }),
   dockSlider('shbias', 'Viés de profundidade', 0, 8, 1.5, notBack, { unit: ' cm' }),
   dockSlider('shnoff', 'Afastamento pela normal', 0, 8, 2.5, notBack, { unit: ' cm' }),
-  dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['soft', 'Borda sombra: suave (estudo 1)'], ['ch', 'Borda sombra: contato (ch)']], { dirty: true, def: 'soft' }),
+  dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['soft', 'Borda sombra: suave (estudo 1)'], ['ch', 'Borda sombra: contato (ch)'], ['off', 'Sombra: desligada (medir custo)']], { dirty: true, def: 'soft' }),
   dockSlider('shsize', 'Tamanho da luz', 0.1, 2.0, SH_SIZE_DEFAULT, s => s.shedge === 'ch', { unit: ' m', dirty: true }), // the ground bake depends on it
   dockSlider('shrad', 'Raio da borda suave (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
   dockButtons('ptorbit', [['1', 'Luz dos braseiros: orbita'], ['0', 'Luz dos braseiros: parada']], { group: 'look' }), // a moving light redraws its brazier maps (app)

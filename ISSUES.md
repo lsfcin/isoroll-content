@@ -6,6 +6,10 @@
 
 Its character builder chooses a coded model by player index. Its lightweight renderer reads baked images of those same models. A player can bring a finished portrait but cannot select it as their character. Reproduce by joining a room and looking for a way to use a new image. Follow [art-direction] in ROADMAP.md to test identity, hidden views and the cost of adding another asset. [src: agent 2026-11-28]
 
+## Study #2 goldens predate the 2026-12-01 shadow defaults
+
+`make verify-studies` fails on every Study #2 shot: the defaults moved to `shcast=front`, `shedge=soft`, `shrad=10`, `shstyle=brush`, and `golden/` still holds the old look. Regenerate with `--update` once Lucas approves the look on the shadow boards (`studies/_shots/shcast-board-*.png`). [src: agent 2026-12-01]
+
 ## `studies/vendor/` has no vendored-code exemption
 
 Every authored `studies/` file is under the cap since 2026-12-01. `studies/vendor/*` waits for a `core/hooks/vendored.txt` line (outbox note to the root repo); it also blocks `shproxy=decimated` (633-line `SimplifyModifier.js`). The hook's per-file tsc fails through `vendor/index.js`: broken `vendor/GLTFLoader.d.ts` stub and no `.d.ts` for `three.core.min.js` (TS9005). [src: agent 2026-11-30]

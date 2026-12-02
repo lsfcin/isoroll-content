@@ -58,7 +58,7 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform vec2 uDynTexel;
   uniform float uShSelf;
   uniform float uShRad; // shrad: radius of the soft edge's tap disk, in shadow texels (default 16, as in Study #1)
-  uniform float uShEdge; // 0 hard, 1 soft (Study #1's), 2 ch (contact-hardening)
+  uniform float uShEdge; // -1 off (no lookups), 0 hard, 1 soft (Study #1's), 2 ch (contact-hardening)
   uniform vec4 uSunMap; // static sun map, as CH_CHAIN describes a map
   uniform vec4 uDynMap; // actor sun map
   uniform vec4 uPtMap; // brazier maps (perspective): x = far * near / (far - near), the normalised depth per metre is x / distance^2
@@ -80,6 +80,7 @@ ${CH_CHAIN}${SOFT_SHADOW}
   // 1 = lit at depth z around uv, filtered by uShEdge. hardCross picks the hard variant: the sun's 5-tap cross or the brazier's single tap.
   // ch: 4 search taps (one on the centre) + 6 filter taps. ms describes the map (CH_CHAIN).
   float shadowEdge(sampler2D map, vec4 ms, vec2 uv, float z, vec2 texel, float bias, bool hardCross) {
+    if (uShEdge < -0.5) return 1.0; // off: measures what the map lookups cost (no shadow at all)
     if (uShEdge > 1.5) return chLit(map, ms, uv, z, texel, bias, 4, 6);
     if (uShEdge > 0.5) return softShadowLit(map, uv, z, texel, bias, uShRad);
     return hardCross ? crossLit(map, uv, z, texel, bias) : depthLit(map, uv, z, bias);
@@ -114,6 +115,7 @@ ${CH_CHAIN}${SOFT_SHADOW}
   // Sun visibility: static scenery map (under ch, a static receiver on the ground bake reads one texel instead), min'ed with the
   // dynamic actor map (unless an actor skips self-shadow).
   float sampleSunShadow(vec4 sClip, vec4 dClip, vec3 geoN) {
+    if (uShEdge < -0.5) return 1.0;
     vec2 baked = uShEdge > 1.5 ? groundShadow(geoN) : vec2(1.0, 0.0);
     float s = baked.y > 0.5 ? baked.x : sampleSunMap(tShadow, uSunMap, sClip, uSunTexel, uSunBias);
     float d = 1.0;

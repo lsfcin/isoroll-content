@@ -8,7 +8,7 @@ import { createStaticCasters } from './npr-shadow-casters.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
-const EDGE_MODES = { hard: 0, soft: 1, ch: 2 }; // shedge URL param -> uShEdge
+const EDGE_MODES = { off: -1, hard: 0, soft: 1, ch: 2 }; // shedge URL param -> uShEdge (off: no shadow, to measure their cost)
 export const SH_SIZE_DEFAULT = 0.8; // light size in m (shsize), picked by eye: a boot stays crisp, a head shadow is 2-3x softer than soft
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
 // Depth bias in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
