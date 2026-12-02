@@ -16,6 +16,22 @@ const BIAS_M = { staticSun: 0, staticNoff: 0, staticPt: 0.015, dynScenery: 0.008
 const sunSize = cssW => (cssW < 650 ? 1024 : 1536);
 
 const ORIGIN_BOX = new THREE.Box3(new THREE.Vector3(), new THREE.Vector3()); // stands in for the actors' bounds when there are none
+const sunAxes = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+const fitCorner = new THREE.Vector3();
+const fitProjection = new THREE.Vector3();
+const fitMin = new THREE.Vector3();
+const fitMax = new THREE.Vector3();
+const taggedActorRoots = new WeakSet();
+
+function tagActorTree(root) {
+  root.traverse(o => {
+    if (o.layers.mask !== (1 << LAYER_ACTOR)) o.layers.set(LAYER_ACTOR);
+  });
+}
+
+function tagAddedActor({ child }) {
+  tagActorTree(child);
+}
 
 const makeRT = size => new THREE.WebGLRenderTarget(size, size, {
   minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true
@@ -58,21 +74,29 @@ function createMap(size, slots) {
 // near/far hugging the box along the light (plus DYN.reach behind it for the shadow to land).
 function fitDynamicCamera(cam, sunCam, box, size) {
   const e = sunCam.matrixWorld.elements;
-  const axes = [new THREE.Vector3(e[0], e[1], e[2]), new THREE.Vector3(e[4], e[5], e[6]), new THREE.Vector3(e[8], e[9], e[10])];
-  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], p = new THREE.Vector3();
+  sunAxes[0].set(e[0], e[1], e[2]);
+  sunAxes[1].set(e[4], e[5], e[6]);
+  sunAxes[2].set(e[8], e[9], e[10]);
+  fitMin.setScalar(Infinity);
+  fitMax.setScalar(-Infinity);
   for (let i = 0; i < 8; i++) {
-    p.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
-    axes.forEach((a, k) => { const d = p.dot(a); lo[k] = Math.min(lo[k], d); hi[k] = Math.max(hi[k], d); });
+    fitCorner.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z);
+    fitProjection.set(fitCorner.dot(sunAxes[0]), fitCorner.dot(sunAxes[1]), fitCorner.dot(sunAxes[2]));
+    fitMin.min(fitProjection);
+    fitMax.max(fitProjection);
   }
-  const extent = Math.max(hi[0] - lo[0], hi[1] - lo[1]) + 2 * DYN.margin;
+  const extent = Math.max(fitMax.x - fitMin.x, fitMax.y - fitMin.y) + 2 * DYN.margin;
   const side = Math.max(DYN.minSide, Math.ceil(extent / DYN.quant) * DYN.quant);
   const texel = side / size;
-  const cx = Math.round((lo[0] + hi[0]) / 2 / texel) * texel, cy = Math.round((lo[1] + hi[1]) / 2 / texel) * texel;
-  const depth = hi[2] - lo[2] + 2 * DYN.margin + DYN.reach;
-  Object.assign(cam, { left: -side / 2, right: side / 2, top: side / 2, bottom: -side / 2, near: DYN.near, far: DYN.near + depth });
+  const cx = Math.round((fitMin.x + fitMax.x) / 2 / texel) * texel;
+  const cy = Math.round((fitMin.y + fitMax.y) / 2 / texel) * texel;
+  const depth = fitMax.z - fitMin.z + 2 * DYN.margin + DYN.reach;
+  cam.left = -side / 2; cam.right = side / 2;
+  cam.top = side / 2; cam.bottom = -side / 2;
+  cam.near = DYN.near; cam.far = DYN.near + depth;
   cam.quaternion.copy(sunCam.quaternion);
-  cam.position.set(0, 0, 0).addScaledVector(axes[0], cx).addScaledVector(axes[1], cy)
-    .addScaledVector(axes[2], hi[2] + DYN.margin + DYN.near);
+  cam.position.set(0, 0, 0).addScaledVector(sunAxes[0], cx).addScaledVector(sunAxes[1], cy)
+    .addScaledVector(sunAxes[2], fitMax.z + DYN.margin + DYN.near);
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
 }
@@ -158,7 +182,13 @@ export function createShadows(renderer) {
     render(scene, sunCam, opts) {
       const roots = opts.actorRoots ?? [];
       const calls0 = renderer.info.render.calls;
-      for (const r of roots) r.traverse(o => o.layers.set(LAYER_ACTOR));
+      for (const root of roots) {
+        if (taggedActorRoots.has(root)) continue;
+        tagActorTree(root);
+        // GLBs and replacement stress copies attach directly to these roots.
+        root.addEventListener('childadded', tagAddedActor);
+        taggedActorRoots.add(root);
+      }
       for (const cam of [sunCam, ...ptCams]) cam.layers.set(0);
       u.uPtDyn.value = opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;

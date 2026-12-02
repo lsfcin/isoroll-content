@@ -3,6 +3,10 @@ import { Vector3 } from './vendor/index.js';
 import { applyAa, renderFinal } from './npr-aa.js';
 
 const SUN_VIEW = new Vector3();
+const HIDDEN_EDGE = Symbol();
+const edgeMeshes = [];
+const edgeMaterials = [];
+
 function syncFrameUniforms(rig, camera, opts, outlineOn) {
   const { shared, maskUniforms, compUniforms } = rig;
   shared.uRimOn.value = opts.rimOn ? 1.0 : 0.0;
@@ -30,24 +34,33 @@ function syncFrameUniforms(rig, camera, opts, outlineOn) {
 // Pass 3 & 4: Edge G-buffer + 1-pass Roberts Cross Edge Mask
 function renderEdgePass(rig, scene, camera, timed) {
   const { renderer, targets } = rig;
-  const hiddenEdge = [];
-  const swappedEdge = [];
-  scene.traverse(o => {
-    if (!o.isMesh || !o.visible) return;
-    if (o.userData.noOutline) { hiddenEdge.push(o); o.visible = false; }
-    else {
-      swappedEdge.push([o, o.material]);
-      o.material = rig.getEdgeMat(o);
+  try {
+    scene.traverse(o => {
+      if (!o.isMesh || !o.visible) return;
+      edgeMeshes.push(o);
+      if (o.userData.noOutline) {
+        edgeMaterials.push(HIDDEN_EDGE);
+        o.visible = false;
+      } else {
+        edgeMaterials.push(o.material);
+        o.material = rig.getEdgeMat(o);
+      }
+    });
+    timed('edge', () => {
+      renderer.setRenderTarget(targets.edge);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(scene, camera);
+    });
+  } finally {
+    for (let i = 0; i < edgeMeshes.length; i++) {
+      const mesh = edgeMeshes[i], material = edgeMaterials[i];
+      if (material === HIDDEN_EDGE) mesh.visible = true;
+      else mesh.material = material;
     }
-  });
-  timed('edge', () => {
-    renderer.setRenderTarget(targets.edge);
-    renderer.setClearColor(0x000000, 0);
-    renderer.clear();
-    renderer.render(scene, camera);
-  });
-  for (const [o, m] of swappedEdge) o.material = m;
-  for (const o of hiddenEdge) o.visible = true;
+    edgeMeshes.length = 0;
+    edgeMaterials.length = 0;
+  }
 
   timed('mask', () => {
     renderer.setRenderTarget(targets.edgeMask);
@@ -82,7 +95,6 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   // Pass 5: Composite + sub-pixel continuous outline -> compRT
   timed('comp', () => {
     renderer.setRenderTarget(rig.targets.comp);
-    renderer.clear();
     renderer.render(rig.compScene, rig.orthoCam);
   });
 

@@ -1,4 +1,4 @@
-// Standalone engine + UI wiring for Isolated Study #2 Phase 2 (GLB actors, UV textures, S1 stages, 12fps shadow throttling).
+// Study #2 app: scene setup, input, simulation, canvas sizing and the render loop.
 import * as THREE from './vendor/index.js';
 import { controls } from './controls.js';
 import { createToonPipeline } from './study-toon-shaders.js';
@@ -85,6 +85,10 @@ const shared = pipeline.getSharedUniforms();
 let cloudDrift = (FZ ?? 0) * state.cloudspeed;
 
 const syncSize = createSizeSync({ camera, renderer, pipeline, state, getPitch: () => sim.pitch, onResize: markShadowDirty });
+let canvasRect = canvas.getBoundingClientRect();
+const refreshCanvasRect = () => { canvasRect = canvas.getBoundingClientRect(); };
+new ResizeObserver(refreshCanvasRect).observe(canvas);
+window.addEventListener('resize', refreshCanvasRect);
 
 let prevMs = performance.now();
 let prevJuice = { hitFlash: 0, hitstopActive: false, shakeX: 0, shakeY: 0, recoil: 0 };
@@ -112,8 +116,7 @@ function tick(nowMs) {
   prevMs = nowMs;
   stepSim(sim, state, dt, input, prevJuice.hitstopActive, triggerSpell);
 
-  const rect = canvas.getBoundingClientRect();
-  syncSize(Math.max(1, Math.round(rect.width)), Math.max(1, Math.round(rect.height)));
+  syncSize(Math.max(1, Math.round(canvasRect.width)), Math.max(1, Math.round(canvasRect.height)));
 
   compass.style.setProperty('--yaw', (sim.yaw * 180 / Math.PI).toFixed(1)); // N sits at the world -z direction
   const a = Math.sin(sim.yaw), b = Math.cos(sim.yaw), pitch = sim.pitch;
