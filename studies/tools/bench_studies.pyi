@@ -4,7 +4,7 @@ LAUNCH: str
 FLAT_OUT: str
 VIEWPORT: Incomplete
 DPR: float
-STAGES: Incomplete
+PRESETS: Incomplete
 AA_SOURCE: Incomplete
 AAS: Incomplete
 DEVICES: Incomplete

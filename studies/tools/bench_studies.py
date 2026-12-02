@@ -1,11 +1,11 @@
 # Benchmark Study #2: per-pass GPU ms for a matrix of page states
 """Benchmark Study #2: per-pass GPU ms for a matrix of page states, each loaded fresh (prof=1, frozen scene).
 
-  bench_studies.py --label baseline [--qs "aa=ss15c&bands=3"] [--states hades-s1,mobile] [--seconds 4] [--launch "--arg ..."]
+  bench_studies.py --label baseline [--qs "aa=ss15c&rscale=0.75"] [--states hades-ss15c,mobile] [--seconds 4] [--launch "--arg ..."]
 
 --flat-out lifts the 60 fps cap so the GPU runs at full clocks (under vsync it idles down and ms inflate).
 Writes _shots/bench-<label>.json and .md and prints the table. Default launch reaches the real GPU
-(ANGLE on Vulkan); verify_studies.py's SwiftShader args are CPU. --qs params come first in the URL, so they win over the matrix.
+(ANGLE on GL = Mesa, the Intel iGPU that is the perf target); verify_studies.py's SwiftShader args are CPU. --qs params come first in the URL, so they win over the matrix.
 """
 import argparse
 import json
@@ -19,11 +19,11 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I drops the script dir
 import verify_shots as vs  # noqa: E402
 
-LAUNCH = '--use-angle=vulkan --enable-gpu --ignore-gpu-blocklist'
+LAUNCH = '--use-angle=gl --enable-gpu --ignore-gpu-blocklist'  # gl = Mesa on the Intel iGPU, the perf target; vulkan picks the NVIDIA dGPU
 FLAT_OUT = ' --disable-gpu-vsync --disable-frame-rate-limit'  # GPU stays at full clocks, fps is not capped to 60
 VIEWPORT = {'width': 1440, 'height': 900}
 DPR = 1.5
-STAGES = [('hades', 's1'), ('hades', 's0'), ('frieren', 's1'), ('orbitals', 's1')]
+PRESETS = ['hades', 'frieren', 'orbitals']
 AA_SOURCE = Path(__file__).resolve().parent.parent / 'npr-aa.js'
 AAS = re.findall(r"'([^']+)'", re.search(r'AA_MODES = \[([^\]]*)\]', AA_SOURCE.read_text()).group(1))  # the page's own list
 DEVICES = [('desktop', ''), ('mobile', 'mobile=1')]
@@ -36,9 +36,8 @@ GPU_JS = """() => {
 
 
 def matrix():
-    """[(name, query)] for every stage x aa x device."""
-    return [(f'{preset}-{stage}-{aa}-{dev}', f'preset={preset}&stage={stage}&actor=glb&aa={aa}&{extra}')
-            for preset, stage in STAGES for aa in AAS for dev, extra in DEVICES]
+    """[(name, query)] for every preset x aa x device."""
+    return [(f'{preset}-{aa}-{dev}', f'preset={preset}&aa={aa}&{extra}') for preset in PRESETS for aa in AAS for dev, extra in DEVICES]
 
 
 def run_state(browser, base, query, args):
