@@ -34,13 +34,17 @@ export function createStaticCasters(renderer, mats, makeRT, drawTo) {
   quad.frustumCulled = false;
   const quadScene = new THREE.Scene().add(quad);
   const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const scratch = []; // per job index: { front, back } targets the size of that job's map, made on the first mid draw
+  // Per light camera (stable, unlike a job's index: a moving brazier redraws without the sun job): { front, back } targets the size of
+  // that camera's map, made on the first mid draw.
+  const scratch = new Map();
 
-  function scratchFor(i, size) {
-    const s = scratch[i];
+  function scratchFor(cam, size) {
+    const s = scratch.get(cam);
     if (s && s.front.width === size) return s;
     if (s) { s.front.dispose(); s.back.dispose(); }
-    return (scratch[i] = { front: makeRT(size), back: makeRT(size) });
+    const made = { front: makeRT(size), back: makeRT(size) };
+    scratch.set(cam, made);
+    return made;
   }
 
   // One material swap, every job drawn into targetOf(its map, its index).
@@ -49,7 +53,7 @@ export function createStaticCasters(renderer, mats, makeRT, drawTo) {
   }
 
   function drawMid(scene, jobs) {
-    const pairs = jobs.map(([rt], i) => scratchFor(i, rt.width));
+    const pairs = jobs.map(([rt, cam]) => scratchFor(cam, rt.width));
     drawAll(scene, jobs, mats.front, (rt, i) => pairs[i].front);
     drawAll(scene, jobs, mats.back, (rt, i) => pairs[i].back);
     jobs.forEach(([rt], i) => {
@@ -76,7 +80,7 @@ export function createStaticCasters(renderer, mats, makeRT, drawTo) {
     dispose() {
       merge.dispose();
       quad.geometry.dispose();
-      for (const s of scratch) if (s) { s.front.dispose(); s.back.dispose(); }
+      for (const s of scratch.values()) { s.front.dispose(); s.back.dispose(); }
     }
   };
 }
