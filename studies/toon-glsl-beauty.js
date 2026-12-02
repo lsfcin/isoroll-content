@@ -48,7 +48,7 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
       }
     }
     float sh = sampleSunShadow(vLightClip, vDynClip, geoN);
-    if (uCloudSh > 0.5) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
+    if (uCloudSh > 0.5 && (uCloudTaps < 0.5 || sh > 0.01)) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
 
     vec3 ptAcc = vec3(0.0);
     if (uLocalLightsOn > 0.5) {
