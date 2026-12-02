@@ -51,7 +51,8 @@ const BEAUTY_FRAG_SURFACE = `  void main() {
     }
     float sh = sampleSunShadow(vLightClip, vDynClip, geoN);
     if (uCloudSh > 0.5) sh *= cloudLit(vWorldPos); // a cloud is one more sun occluder: same band, colour and edge style as a cast shadow
-    float shEff = mix(sh, max(sh, 0.72), uFaceLift);
+    float faceLift = uFaceLift * (1.0 - uFaceDark); // uFaceDark 1: the face shades like the body
+    float shEff = mix(sh, max(sh, 0.72), faceLift);
 
     vec3 ptAcc = vec3(0.0);
     if (uLocalLightsOn > 0.5) {
@@ -94,7 +95,7 @@ const BEAUTY_CEL_BANDS = `  vec4 celBands(float L, vec3 baseAlb, vec3 shadowShad
 
 const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
     float ndotl = dot(nShade, sun) + ilmShift(); // ILM: shifts the cel edge per vertex (spec stays gated by vSpecMask and lit)
-    float ndotlEff = mix(ndotl, max(ndotl, -0.05), uFaceLift * 0.45);
+    float ndotlEff = mix(ndotl, max(ndotl, -0.05), faceLift * 0.45);
     float L = min(ndotlEff, mix(-0.32, 1.0, shEff));
     float fw = clamp(fwidth(L) * 1.15, 0.008, 0.032);
     vec3 shadowShade = warmShade(mix(uShadowTint, uShadowTint * 0.42, uInkCrush), castShare(shEff, ndotlEff));
@@ -156,4 +157,4 @@ const BEAUTY_FRAG_CEL = `    vec3 sun = normalize(uSunDir);
 `;
 
 export { BEAUTY_VERT } from './toon-glsl-beauty-lib.js';
-export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + ILM_FRAG + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + CLOUDSH_FRAG + SHADOW_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;
+export const BEAUTY_FRAG = BEAUTY_FRAG_DECLS + ILM_FRAG + GROUND_LOOKUP + STYLE_FRAG + WARM_FRAG + SHADOW_FRAG + CLOUDSH_FRAG + BEAUTY_FRAG_POINT + BEAUTY_CEL_BANDS + BEAUTY_FRAG_SURFACE + BEAUTY_FRAG_CEL;

@@ -21,7 +21,9 @@ export const DOCK_ROWS = [
   dockButtons('shedge', [['hard', 'Borda sombra: dura'], ['soft', 'Borda sombra: suave (estudo 1)'], ['ch', 'Borda sombra: contato (ch)'], ['off', 'Sombra: desligada (medir custo)']], { dirty: true, def: 'soft' }),
   dockSlider('shsize', 'Tamanho da luz', 0.1, 2.0, SH_SIZE_DEFAULT, s => s.shedge === 'ch', { unit: ' m', dirty: true }), // the ground bake depends on it
   dockSlider('shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
+  dockSlider('facedark', 'Rosto escurece', 0, 1, 1, () => true, { uniform: 'uFaceDark', pct: true }), // 1: the face lift is off, faces shade like bodies
   dockButtons('ptorbit', [['1', 'Luz dos braseiros: orbita'], ['0', 'Luz dos braseiros: parada']], { group: 'look' }), // a moving light redraws its brazier maps (app)
+  dockButtons('ptalb', [['0', 'Luz do braseiro: atual'], ['1', 'Luz do braseiro: cor do chão']], { group: 'look', uniform: 'uPtAlb' }),
   dockButtons('shstyle', [['flat', 'Estilo da sombra: chapada'], ['dots', 'Estilo da sombra: pontos'], ['brush', 'Estilo da sombra: pincel']], { group: 'look', uniform: 'uShStyle', def: 'brush' }),
   dockButtons('shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { group: 'look', uniform: 'uShWarm' }),
   dockSlider('shwarmamt', 'Calor', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),

@@ -17,10 +17,12 @@ export const SHADOW_TAPS = `  float unpackDepth16(vec2 rg) { return rg.r + rg.g 
 // Needs SHADOW_TAPS and a fragment shader (gl_FragCoord).
 export const SOFT_SHADOW = `  const int SOFT_TAPS = 12;
 
+  float softRot() { return 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); } // per-pixel disk turn (interleaved gradient noise)
+
   float softShadowLit(sampler2D map, vec2 uv, float z, vec2 texel, float bias, float radiusTexels) {
-    float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float rot = softRot();
     float lit = 0.0;
-    for (int i = 0; i < SOFT_TAPS; i++) lit += depthLit(map, uv + vogelTap(i, SOFT_TAPS, 0.5, ign * 6.2831853) * radiusTexels * texel, z, bias);
+    for (int i = 0; i < SOFT_TAPS; i++) lit += depthLit(map, uv + vogelTap(i, SOFT_TAPS, 0.5, rot) * radiusTexels * texel, z, bias);
     return smoothstep(0.0, 1.0, lit / float(SOFT_TAPS));
   }
 `;

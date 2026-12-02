@@ -55,7 +55,7 @@ export function createDockRows({ state, shared, markShadowDirty, onChange }) {
       } else {
         $(`#${row.key}Row`).style.display = row.when(state) ? '' : 'none';
         $(`#${row.key}Slider`).value = String(Math.round(state[row.key] * 100));
-        $(`#${row.key}Lbl`).textContent = state[row.key].toFixed(2) + row.unit;
+        $(`#${row.key}Lbl`).textContent = row.pct ? Math.round(state[row.key] * 100) + '%' : state[row.key].toFixed(2) + row.unit;
       }
       if (row.uniform) shared[row.uniform].value = row.options ? row.options.findIndex(o => o[0] === state[row.key]) : state[row.key];
     }

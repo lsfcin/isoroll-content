@@ -12,7 +12,7 @@ Its character builder chooses a coded model by player index. Its lightweight ren
 
 ## Study #2 brazier light floods the floor with flat colour
 
-Lucas (2026-12-02): under a cloud shadow (`cloudsh=1`), the Hades floor lit by the green and red braziers turns one flat colour with no texture nuance. Likely cause: `evalOnePointLight` (`studies/toon-glsl-beauty-lib.js`) adds `ptCol * ... * (0.45 + 0.55 * baseAlb)`, so 45% of the light ignores albedo. Test: a white brazier in the middle of a scene (Frieren or Hades) under a passing cloud, to see whether it restores the floor's own colours; then weigh `ptCol * baseAlb`. [src: agent 2026-12-02]
+Lucas (2026-12-02): under a cloud shadow (`cloudsh=1`), the Hades floor lit by the green and red braziers turns one flat colour with no texture nuance. Likely cause: `evalOnePointLight` (`studies/toon-glsl-beauty-lib.js`) adds `ptCol * ... * (0.45 + 0.55 * baseAlb)`, so 45% of the light ignores albedo. The A/B exists: dock row `ptalb` (0 = today's mix, 1 = `ptCol * baseAlb * 3.6`, the gain keeps the pool near today's brightness on the dark Hades floor); it awaits Lucas's eye, then the loser goes. The white-brazier-under-a-cloud test is still open. [src: agent 2026-12-02]
 
 ## `studies/vendor/` has no vendored-code exemption
 
