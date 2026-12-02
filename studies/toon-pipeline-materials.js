@@ -43,7 +43,7 @@ export function createSharedUniforms(shadows) {
     tCloud: { value: makeCloudTexture() }, uCloudSh: { value: 0.0 }, uCloudShCover: { value: 0.35 }, uCloudSize: { value: 30 }, uCloudDrift: { value: 0.0 }, // ground cloud shadows (toon-glsl-cloudsh.js)
     uSunRim: { value: 1.0 }, uSunRimW: { value: 3 }, // sun-side silhouette rim (toon-glsl-sunrim.js)
     uFaceDark: { value: 1.0 }, uPtPaint: { value: 0.0 }, // face lift fade (toon-glb.js faceLift), point light mix (0 = surface, 1 = paint)
-    uShRad: { value: 16 }, uBrushWorld: { value: 1.0 }, uBrushActor: { value: 1.0 }, uBandSoft: { value: 0.0 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
+    uShRad: { value: 16 }, uBrushWorld: { value: 0.5 }, uBrushActor: { value: 0.3 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
   };
 }
 

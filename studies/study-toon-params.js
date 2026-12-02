@@ -6,8 +6,9 @@ import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
 
 // Dock rows by group (study-toon-dock.js builds them; URL shares keys where named). A row with `options` is a button row,
-// [value, button label] pairs, default = `def` or the first; one with `min` is a slider (state value = input / 100, shown while `when(state)`, label as `unit`).
-// `dirty`: a change redraws the static shadow maps. `uniform`: pushed live to that shared uniform (button: the option's index, slider: the value).
+// [value, button label, uniform value?] — the "on" option comes first (Lucas 2026-12-02), default = `def` or the first; `title` heads a row whose
+// buttons carry only the value. One with `min` is a slider (state value = input / 100, shown while `when(state)`, label as `unit`).
+// `dirty`: a change redraws the static shadow maps. `uniform`: pushed live to that shared uniform (button: its uniform value, else its index; slider: the value).
 const dockButtons = (group, key, options, extra = {}) => ({ key, group, options, ...extra });
 const dockSlider = (group, key, label, min, max, def, when = () => true, extra = {}) => ({ key, group, label, min, max, def, when, unit: '', ...extra });
 export const DOCK_ROWS = [
@@ -15,23 +16,22 @@ export const DOCK_ROWS = [
   dockButtons('luz', 'localLightsOn', [[true, 'Luzes pontuais: ligadas'], [false, 'Luzes pontuais: desligadas']], { dirty: true }),
   dockButtons('luz', 'ptorbit', [['1', 'Luzes pontuais: orbitam'], ['0', 'Luzes pontuais: paradas']]), // a moving light redraws its brazier maps (app)
   dockButtons('luz', 'ptmix', [['surface', 'Luz pontual: clareia a superfície'], ['paint', 'Luz pontual: pinta com a cor dela']], { uniform: 'uPtPaint' }),
-  dockButtons('luz', 'sunrim', [['0', 'Contorno de luz do sol: não'], ['lit', 'Contorno de luz do sol: só na luz']], { uniform: 'uSunRim', def: 'lit' }),
+  dockButtons('luz', 'sunrim', [['lit', 'Contorno de luz do sol: só na luz', 1], ['0', 'Contorno de luz do sol: não', 0]], { uniform: 'uSunRim', def: 'lit' }),
   dockSlider('luz', 'sunrimw', 'Largura', 1, 10, 3, s => s.sunrim !== '0', { uniform: 'uSunRimW', unit: ' px' }),
   dockButtons('luz', 'rimOn', [[true, 'Rim orto: sim'], [false, 'Rim orto: não']]),
-  dockButtons('luz', 'cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { uniform: 'uCloudSh' }),
+  dockButtons('luz', 'cloudsh', [['1', 'Sombra de nuvens no chão: sim', 1], ['0', 'Sombra de nuvens no chão: não', 0]], { uniform: 'uCloudSh' }),
   dockSlider('luz', 'cloudshcover', 'Cobertura', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { uniform: 'uCloudShCover' }),
   dockSlider('luz', 'cloudsize', 'Escala das nuvens', 10, 50, 30, s => s.cloudsh === '1', { uniform: 'uCloudSize', unit: ' m' }), // one 2:1 mask tile, width in metres
   dockSlider('luz', 'cloudspeed', 'Velocidade', 0, 1, 0.168, s => s.cloudsh === '1', { unit: ' m/s' }),
   // Sombra projetada
-  dockButtons('sombra', 'shedge', [['hard', 'Borda da sombra: dura'], ['soft', 'Borda da sombra: suave'], ['off', 'Borda da sombra: desligada']], { dirty: true, def: 'soft' }),
+  dockButtons('sombra', 'shedge', [['soft', 'suave'], ['hard', 'dura'], ['off', 'desligada']], { dirty: true, title: 'Borda da sombra' }),
   dockSlider('sombra', 'shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
   dockButtons('sombra', 'selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
-  dockButtons('sombra', 'shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { uniform: 'uShWarm' }),
+  dockButtons('sombra', 'shwarm', [['1', 'Sombra projetada quente: sim', 1], ['0', 'Sombra projetada quente: não', 0]], { uniform: 'uShWarm', def: '0' }),
   dockSlider('sombra', 'shwarmamt', 'Calor', 0, 1, 0.35, s => s.shwarm === '1', { uniform: 'uShWarmAmt' }),
   // Sombreamento
-  dockSlider('sombreamento', 'brushworld', 'Pincel no cenário', 0, 1, 1, undefined, { uniform: 'uBrushWorld', pct: true }),
-  dockSlider('sombreamento', 'brushactor', 'Pincel nos personagens', 0, 1, 1, undefined, { uniform: 'uBrushActor', pct: true }),
-  dockSlider('sombreamento', 'bandsoft', 'Borda do sombreamento', 0, 1, 0, undefined, { uniform: 'uBandSoft', pct: true }), // A/B: 0 = today's sharp cel edge
+  dockSlider('sombreamento', 'brushworld', 'Pincel no cenário', 0, 1, 0.5, undefined, { uniform: 'uBrushWorld', pct: true }),
+  dockSlider('sombreamento', 'brushactor', 'Pincel nos personagens', 0, 1, 0.3, undefined, { uniform: 'uBrushActor', pct: true }),
   dockSlider('sombreamento', 'facedark', 'Rosto escurece', 0, 1, 1, undefined, { uniform: 'uFaceDark', pct: true }), // 1: the face lift is off, faces shade like bodies
   dockButtons('sombreamento', 'normalMapOn', [[true, 'Normal + relevo: sim'], [false, 'Normal + relevo: não']]),
   // Contorno
@@ -40,10 +40,10 @@ export const DOCK_ROWS = [
   dockSlider('contorno', 'worldOutline', 'Peso do cenário', 0, 1, PALETTES.orbitals.defaultWorldOutline, undefined, { pct: true }),
   dockSlider('contorno', 'tintStrength', 'Tingimento', 0, 1, PALETTES.orbitals.defaultTintStrength, undefined, { pct: true }),
   dockButtons('contorno', 'hierarchyOn', [[true, 'Hierarquia: sim'], [false, 'Hierarquia: não']]),
-  dockButtons('contorno', 'olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { uniform: 'uOlGap', def: '1' }),
+  dockButtons('contorno', 'olgap', [['1', 'Contorno largo em saltos: sim', 1], ['0', 'Contorno largo em saltos: não', 0]], { uniform: 'uOlGap', def: '1' }),
   dockSlider('contorno', 'olk', 'Largura', 0, 5, 1, s => s.olgap === '1', { uniform: 'uOlK' }), // 1: widest line 2x
   // Acabamento
-  dockButtons('acabamento', 'vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { uniform: 'uVignette', def: '1' }),
+  dockButtons('acabamento', 'vignette', [['1', 'Vinheta: sim', 1], ['0', 'Vinheta: não', 0]], { uniform: 'uVignette', def: '1' }),
   dockSlider('acabamento', 'vigamt', 'Força', 0, 1, 0.2, s => s.vignette === '1', { uniform: 'uVigAmt' }),
   dockButtons('acabamento', 'particlesOn', [[true, 'Partículas: sim'], [false, 'Partículas: não']], { def: false }),
   dockButtons('acabamento', 'vfxMode', [['hades', 'VFX: Hades Impacto'], ['clean', 'VFX: Enxuto Cel']]),

@@ -7,6 +7,8 @@ const $ = s => document.querySelector(s);
 
 function buttonRow(row) {
   const div = make('div', 'btn-row');
+  div.style.setProperty('--n', String(row.options.length)); // one line: n buttons share it
+  if (row.title) div.append(make('span', 'row-title', row.title));
   for (const [value, label] of row.options) {
     const b = make('button', 'mini', label);
     b.dataset.dock = row.key;
@@ -14,6 +16,12 @@ function buttonRow(row) {
     div.append(b);
   }
   return div;
+}
+
+// A button row's shader value: the option's own uniform value, or its index.
+function uniformOf(row, value) {
+  const i = row.options.findIndex(o => o[0] === value);
+  return row.options[i]?.[2] ?? i;
 }
 
 function sliderRow(row) {
@@ -57,7 +65,7 @@ export function createDockRows({ state, shared, markShadowDirty, onChange }) {
         $(`#${row.key}Slider`).value = String(Math.round(state[row.key] * 100));
         $(`#${row.key}Lbl`).textContent = row.pct ? Math.round(state[row.key] * 100) + '%' : state[row.key].toFixed(2) + row.unit;
       }
-      if (row.uniform) shared[row.uniform].value = row.options ? row.options.findIndex(o => o[0] === state[row.key]) : state[row.key];
+      if (row.uniform) shared[row.uniform].value = row.options ? uniformOf(row, state[row.key]) : state[row.key];
     }
   }
   return { sync };

@@ -2,7 +2,6 @@
 // Declares their uniforms; read by the sun-map lookup and the cel bands. 0 = flat hard-edged look, 1 = full brush strokes.
 export const STYLE_FRAG = `  uniform float uBrushWorld; // brushworld: brush strength on scenery, 0..1
   uniform float uBrushActor; // brushactor: brush strength on actors, 0..1
-  uniform float uBandSoft; // bandsoft: width of the cel band edge, 0 = pixel-sharp (bandWidth)
   varying vec3 vObjPos; // mesh-local position, in metres (see withObjectSpace)
   varying vec3 vObjNorm; // mesh-local normal
 
@@ -60,8 +59,7 @@ export const STYLE_FRAG = `  uniform float uBrushWorld; // brushworld: brush str
   float bandStep(float L, float edge, float fw) { return smoothstep(edge - fw, edge + fw, L); }
 
   // Half-width of a band edge at light L: the screen-pixel anti-aliasing.
-  // bandsoft (uBandSoft 0..1) widens it to up to 0.25 of N.L: a soft terminator, an A/B against the soft cast-shadow edge.
-  float bandWidth(float L) { return max(clamp(fwidth(L) * 1.15, 0.008, 0.032), uBandSoft * 0.25); }
+  float bandWidth(float L) { return clamp(fwidth(L) * 1.15, 0.008, 0.032); }
 
   // The lit share across the shadow/lit band edge at light L: the step with its threshold moved by one stroke scaled by brushAmt().
   float shadeCut(float L, float edge, float fw) {
