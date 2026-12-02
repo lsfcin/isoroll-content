@@ -10,7 +10,7 @@ function buttonRow(row) {
   for (const [value, label] of row.options) {
     const b = make('button', 'mini', label);
     b.dataset.dock = row.key;
-    b.dataset.value = value;
+    b.dataset.value = String(value);
     div.append(b);
   }
   return div;
@@ -33,9 +33,9 @@ export function createDockRows({ state, shared, markShadowDirty, onChange }) {
 
   for (const row of DOCK_ROWS) {
     if (row.options) {
-      buttons(row.key).forEach(b => {
+      buttons(row.key).forEach((b, i) => {
         b.onclick = () => {
-          state[row.key] = b.dataset.value;
+          state[row.key] = row.options[i][0];
           edited(row);
         };
       });
@@ -51,7 +51,7 @@ export function createDockRows({ state, shared, markShadowDirty, onChange }) {
   function sync() {
     for (const row of DOCK_ROWS) {
       if (row.options) {
-        buttons(row.key).forEach(b => b.classList.toggle('active-toggle', b.dataset.value === state[row.key]));
+        buttons(row.key).forEach(b => b.classList.toggle('active-toggle', b.dataset.value === String(state[row.key])));
       } else {
         $(`#${row.key}Row`).style.display = row.when(state) ? '' : 'none';
         $(`#${row.key}Slider`).value = String(Math.round(state[row.key] * 100));

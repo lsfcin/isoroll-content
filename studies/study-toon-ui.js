@@ -1,7 +1,7 @@
 // Study #2 DOM wiring: labels, preset switching, buttons, sliders and the verdict export.
 import { PALETTES } from './toon-palettes.js';
 import { isWalkableAt } from './toon-terrain.js';
-import { BEARINGS, PATROL, YAW_SHIFT_ON, clamp, setYawShift } from './study-toon-motion.js';
+import { BEARINGS, PATROL, YAW_SHIFT_ON, setYawShift } from './study-toon-motion.js';
 import { TOGGLES } from './study-toon-params.js';
 import { createDockRows } from './study-toon-dock.js';
 import { AA_PARAMS } from './npr-aa.js';
@@ -15,9 +15,7 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
   const refDialog = $('#refDialog');
   const refOverlay = $('#refOverlay');
   const dockRows = createDockRows({ state, shared: pipeline.getSharedUniforms(), markShadowDirty, onChange: () => updateLabels() });
-  const groups = {
-    preset: all('[data-preset]'), outline: all('[data-outline]'), vfx: all('[data-vfx]')
-  };
+  const presetBtns = all('[data-preset]');
   const resetToStart = () => {
     if (isWalkableAt(sim.x, sim.z)) return;
     sim.x = PATROL[0][0]; sim.z = PATROL[0][1];
@@ -36,35 +34,18 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
     $('#actorBadgeTitle').textContent = `${PALETTES[state.preset].name.split('·')[0].trim()} (GLB) + Sentinela`;
     $('#actorBadgeSub').textContent = `S1 · ${state.normalMapOn ? 'Normal+Alpha ON' : 'Normal OFF'}`;
 
-    const active = { preset: state.preset, outline: state.outlineMode, vfx: state.vfxMode };
-    for (const [key, btns] of Object.entries(groups)) {
-      btns.forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === active[key]));
-    }
-
-    $('#lineSlider').value = state.lineScale.toFixed(2);
-    $('#lineLbl').textContent = state.lineScale.toFixed(2) + ' px';
-    for (const [name, v] of [['worldOutline', state.worldOutline], ['tint', state.tintStrength]]) {
-      const pct = String(Math.round(v * 100));
-      $(`#${name}Slider`).value = pct;
-      $(`#${name}Lbl`).textContent = pct + '%';
-    }
+    presetBtns.forEach(b => b.classList.toggle('active-toggle', b.dataset.preset === state.preset));
+    for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
 
     const setToggle = (id, on, label) => {
       const el = $(id);
       el.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
       el.classList.toggle('active-toggle', on);
     };
-    setToggle('#normalMapBtn', state.normalMapOn, 'Normal + Relevo (Alpha)');
-    for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => b.classList.toggle('active-toggle', b.dataset[key] === state[key]));
-    setToggle('#hierBtn', state.hierarchyOn, 'Hierarquia');
-    setToggle('#lightsBtn', state.localLightsOn, 'Luzes Ocluídas');
-    setToggle('#rimBtn', state.rimOn, 'Rim Orto');
-    setToggle('#particlesBtn', state.particlesOn, 'Partículas');
     setToggle('#yawBtn', state.yawshift !== 0, 'Giro oblíquas');
     setToggle('#yawTopBtn', state.yawtop !== 0, 'Giro topo');
-    $('#cadenceBtn').textContent = state.cadence12 ? 'Atores: 12 fps' : 'Atores: 60 fps';
-    $('#cadenceBtn').classList.toggle('active-toggle', state.cadence12);
 
+    particles.setVisible(state.particlesOn);
     dockRows.sync();
   }
 
@@ -95,26 +76,9 @@ export function createToonUi({ state, sim, pipeline, diorama, actors, particles,
 
   // Button/slider wiring: `on(id, fn)` runs fn then refreshes labels.
   const on = (id, fn, dirty = false) => { $(id).onclick = () => { fn(); if (dirty) markShadowDirty(); updateLabels(); }; };
-  const flip = key => () => { state[key] = !state[key]; };
-  const slider = (id, key, lo, hi, scale, dirty = false) => {
-    $(id).oninput = e => { state[key] = clamp(Number(e.target.value) / scale, lo, hi); if (dirty) markShadowDirty(); updateLabels(); };
-  };
 
-  groups.preset.forEach(b => { b.onclick = () => applyPreset(b.dataset.preset); });
-  groups.outline.forEach(b => { b.onclick = () => { state.outlineMode = b.dataset.outline; updateLabels(); }; });
-  groups.vfx.forEach(b => { b.onclick = () => { state.vfxMode = b.dataset.vfx; updateLabels(); }; });
-
-  slider('#lineSlider', 'lineScale', 0.60, 1.50, 1);
-  slider('#worldOutlineSlider', 'worldOutline', 0, 1, 100);
-  slider('#tintSlider', 'tintStrength', 0, 1, 100);
-
-  on('#normalMapBtn', flip('normalMapOn'));
+  presetBtns.forEach(b => { b.onclick = () => applyPreset(b.dataset.preset); });
   for (const key of Object.keys(AA_PARAMS)) all(`[data-${key}]`).forEach(b => { b.onclick = () => { state[key] = b.dataset[key]; updateLabels(); }; });
-  on('#hierBtn', flip('hierarchyOn'));
-  on('#lightsBtn', flip('localLightsOn'), true);
-  on('#rimBtn', flip('rimOn'));
-  on('#particlesBtn', () => { state.particlesOn = !state.particlesOn; particles.setVisible(state.particlesOn); });
-  on('#cadenceBtn', flip('cadence12'));
   on('#yawBtn', () => setYawShift(sim, state, 'yawshift', state.yawshift ? 0 : YAW_SHIFT_ON));
   on('#yawTopBtn', () => setYawShift(sim, state, 'yawtop', state.yawtop ? 0 : YAW_SHIFT_ON));
   on('#guardianBtn', () => { state.showGuardian = !state.showGuardian; actors.setGuardianVisible(state.showGuardian); }, true);

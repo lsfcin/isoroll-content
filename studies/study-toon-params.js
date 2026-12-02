@@ -5,44 +5,58 @@ import { BEARINGS, YAW_SHIFT_ON, bearingYaw, clamp, yawShiftFor, syncYawShift, s
 import { AA_PARAMS, parseAa } from './npr-aa.js';
 import { clampZoom } from './npr-viewport.js';
 
-// Dock rows of the shadow and look groups, in order (study-toon-dock.js builds them; the URL shares the keys). A row with `options` is a button row,
+// Dock rows by group (study-toon-dock.js builds them; URL shares keys where named). A row with `options` is a button row,
 // [value, button label] pairs, default = `def` or the first; one with `min` is a slider (state value = input / 100, shown while `when(state)`, label as `unit`).
 // `dirty`: a change redraws the static shadow maps. `uniform`: pushed live to that shared uniform (button: the option's index, slider: the value).
-const dockButtons = (key, options, extra = {}) => ({ key, group: 'shadow', options, ...extra });
-const dockSlider = (key, label, min, max, def, when, extra = {}) => ({ key, group: 'shadow', label, min, max, def, when, unit: '', ...extra });
+const dockButtons = (group, key, options, extra = {}) => ({ key, group, options, ...extra });
+const dockSlider = (group, key, label, min, max, def, when = () => true, extra = {}) => ({ key, group, label, min, max, def, when, unit: '', ...extra });
 export const DOCK_ROWS = [
-  dockButtons('selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
-  dockButtons('shedge', [['hard', 'Borda da sombra: dura'], ['soft', 'Borda da sombra: suave'], ['off', 'Borda da sombra: desligada']], { dirty: true, def: 'soft' }),
-  dockSlider('shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
-  dockSlider('facedark', 'Rosto escurece', 0, 1, 1, () => true, { uniform: 'uFaceDark', pct: true }), // 1: the face lift is off, faces shade like bodies
-  dockButtons('ptorbit', [['1', 'Luz dos braseiros: orbita'], ['0', 'Luz dos braseiros: parada']], { group: 'look' }), // a moving light redraws its brazier maps (app)
-  dockButtons('ptalb', [['0', 'Luz do braseiro: atual'], ['1', 'Luz do braseiro: cor do chão']], { group: 'look', uniform: 'uPtAlb' }),
-  dockSlider('brushworld', 'Pincel no cenário', 0, 1, 1, () => true, { group: 'look', uniform: 'uBrushWorld', pct: true }),
-  dockSlider('brushactor', 'Pincel nos personagens', 0, 1, 1, () => true, { group: 'look', uniform: 'uBrushActor', pct: true }),
-  dockSlider('bandsoft', 'Borda do sombreamento', 0, 1, 0, () => true, { group: 'look', uniform: 'uBandSoft', pct: true }), // A/B: 0 = today's sharp cel edge
-  dockButtons('shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { group: 'look', uniform: 'uShWarm' }),
-  dockSlider('shwarmamt', 'Calor', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),
-  dockButtons('cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { group: 'look', uniform: 'uCloudSh' }),
-  dockSlider('cloudshcover', 'Cobertura', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudShCover' }),
-  dockSlider('cloudsize', 'Escala das nuvens', 10, 50, 30, s => s.cloudsh === '1', { group: 'look', uniform: 'uCloudSize', unit: ' m' }), // one 2:1 mask tile, width in metres
-  dockSlider('cloudspeed', 'Velocidade', 0, 1, 0.168, s => s.cloudsh === '1', { group: 'look', unit: ' m/s' }),
-  dockButtons('olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { group: 'look', uniform: 'uOlGap', def: '1' }),
-  dockSlider('olk', 'Largura', 0, 5, 1, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 1: widest line 2x
-  dockButtons('vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { group: 'look', uniform: 'uVignette', def: '1' }),
-  dockSlider('vigamt', 'Força', 0, 1, 0.2, s => s.vignette === '1', { group: 'look', uniform: 'uVigAmt' }),
-  dockButtons('sunrim', [['0', 'Contorno de luz do sol: não'], ['lit', 'Contorno de luz do sol: só na luz']], { group: 'look', uniform: 'uSunRim', def: 'lit' }),
-  dockSlider('sunrimw', 'Largura', 1, 10, 3, s => s.sunrim !== '0', { group: 'look', uniform: 'uSunRimW', unit: ' px' })
+  // Luz
+  dockButtons('luz', 'localLightsOn', [[true, 'Luzes pontuais: ligadas'], [false, 'Luzes pontuais: desligadas']], { dirty: true }),
+  dockButtons('luz', 'ptorbit', [['1', 'Luzes pontuais: orbitam'], ['0', 'Luzes pontuais: paradas']]), // a moving light redraws its brazier maps (app)
+  dockButtons('luz', 'ptmix', [['surface', 'Luz pontual: clareia a superfície'], ['paint', 'Luz pontual: pinta com a cor dela']], { uniform: 'uPtPaint' }),
+  dockButtons('luz', 'sunrim', [['0', 'Contorno de luz do sol: não'], ['lit', 'Contorno de luz do sol: só na luz']], { uniform: 'uSunRim', def: 'lit' }),
+  dockSlider('luz', 'sunrimw', 'Largura', 1, 10, 3, s => s.sunrim !== '0', { uniform: 'uSunRimW', unit: ' px' }),
+  dockButtons('luz', 'rimOn', [[true, 'Rim orto: sim'], [false, 'Rim orto: não']]),
+  dockButtons('luz', 'cloudsh', [['0', 'Sombra de nuvens no chão: não'], ['1', 'Sombra de nuvens no chão: sim']], { uniform: 'uCloudSh' }),
+  dockSlider('luz', 'cloudshcover', 'Cobertura', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { uniform: 'uCloudShCover' }),
+  dockSlider('luz', 'cloudsize', 'Escala das nuvens', 10, 50, 30, s => s.cloudsh === '1', { uniform: 'uCloudSize', unit: ' m' }), // one 2:1 mask tile, width in metres
+  dockSlider('luz', 'cloudspeed', 'Velocidade', 0, 1, 0.168, s => s.cloudsh === '1', { unit: ' m/s' }),
+  // Sombra projetada
+  dockButtons('sombra', 'shedge', [['hard', 'Borda da sombra: dura'], ['soft', 'Borda da sombra: suave'], ['off', 'Borda da sombra: desligada']], { dirty: true, def: 'soft' }),
+  dockSlider('sombra', 'shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
+  dockButtons('sombra', 'selfsh', [['1', 'Auto-sombra: sim'], ['0', 'Auto-sombra: não (perf)']], { dirty: true }),
+  dockButtons('sombra', 'shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { uniform: 'uShWarm' }),
+  dockSlider('sombra', 'shwarmamt', 'Calor', 0, 1, 0.35, s => s.shwarm === '1', { uniform: 'uShWarmAmt' }),
+  // Sombreamento
+  dockSlider('sombreamento', 'brushworld', 'Pincel no cenário', 0, 1, 1, undefined, { uniform: 'uBrushWorld', pct: true }),
+  dockSlider('sombreamento', 'brushactor', 'Pincel nos personagens', 0, 1, 1, undefined, { uniform: 'uBrushActor', pct: true }),
+  dockSlider('sombreamento', 'bandsoft', 'Borda do sombreamento', 0, 1, 0, undefined, { uniform: 'uBandSoft', pct: true }), // A/B: 0 = today's sharp cel edge
+  dockSlider('sombreamento', 'facedark', 'Rosto escurece', 0, 1, 1, undefined, { uniform: 'uFaceDark', pct: true }), // 1: the face lift is off, faces shade like bodies
+  dockButtons('sombreamento', 'normalMapOn', [[true, 'Normal + relevo: sim'], [false, 'Normal + relevo: não']]),
+  // Contorno
+  dockButtons('contorno', 'outlineMode', [['on', 'Contorno: 2 passes'], ['off', 'Sem contorno']]),
+  dockSlider('contorno', 'lineScale', 'Espessura', 0.60, 1.50, PALETTES.orbitals.defaultLineScale, undefined, { unit: ' px' }),
+  dockSlider('contorno', 'worldOutline', 'Peso do cenário', 0, 1, PALETTES.orbitals.defaultWorldOutline, undefined, { pct: true }),
+  dockSlider('contorno', 'tintStrength', 'Tingimento', 0, 1, PALETTES.orbitals.defaultTintStrength, undefined, { pct: true }),
+  dockButtons('contorno', 'hierarchyOn', [[true, 'Hierarquia: sim'], [false, 'Hierarquia: não']]),
+  dockButtons('contorno', 'olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { uniform: 'uOlGap', def: '1' }),
+  dockSlider('contorno', 'olk', 'Largura', 0, 5, 1, s => s.olgap === '1', { uniform: 'uOlK' }), // 1: widest line 2x
+  // Acabamento
+  dockButtons('acabamento', 'vignette', [['0', 'Vinheta: não'], ['1', 'Vinheta: sim']], { uniform: 'uVignette', def: '1' }),
+  dockSlider('acabamento', 'vigamt', 'Força', 0, 1, 0.2, s => s.vignette === '1', { uniform: 'uVigAmt' }),
+  dockButtons('acabamento', 'particlesOn', [[true, 'Partículas: sim'], [false, 'Partículas: não']], { def: false }),
+  dockButtons('acabamento', 'vfxMode', [['hades', 'VFX: Hades Impacto'], ['clean', 'VFX: Enxuto Cel']]),
+  // Desempenho
+  dockButtons('desempenho', 'cadence12', [[true, 'Atores: 12 fps'], [false, 'Atores: 60 fps']])
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);
 export const SLIDERS = DOCK_ROWS.filter(r => r.min !== undefined);
 
 export function createToonState() {
-  const p = PALETTES.orbitals;
   return {
-    preset: 'orbitals', normalMapOn: true, outlineMode: 'on',
-    lineScale: p.defaultLineScale, worldOutline: p.defaultWorldOutline, tintStrength: p.defaultTintStrength,
-    aa: 'ss15c', rscale: '1', rsup: 'linear', hierarchyOn: true, rimOn: true,
-    localLightsOn: true, particlesOn: false, vfxMode: 'hades', cadence12: true, showGuardian: true,
+    preset: 'orbitals',
+    aa: 'ss15c', rscale: '1', rsup: 'linear', showGuardian: true,
     autoPatrol: true, overhead: false, zoom: 1.0,
     ...Object.fromEntries(TOGGLES.map(t => [t.key, t.def ?? t.options[0][0]])), ...Object.fromEntries(SLIDERS.map(r => [r.key, r.def])),
     yawshift: YAW_SHIFT_ON, yawtop: 0

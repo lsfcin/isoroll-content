@@ -67,7 +67,7 @@ export const BEAUTY_FRAG_DECLS = `
   uniform float uAntiRepeat;
   uniform float uFaceLift;
   uniform float uFaceDark; // facedark: 0 = the face lift as authored, 1 = no lift (faces shade like bodies)
-  uniform float uPtAlb; // ptalb: 0 = point light 45% flat colour, 1 = fully tinted by the albedo
+  uniform float uPtPaint; // ptmix: 0 = surface (brightens floor albedo), 1 = paint (45% flat colour)
   uniform float uInkCrush;
   uniform float uDappledOn;
   uniform vec2 uPtShadowTexel;
@@ -111,7 +111,7 @@ export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
     return bandStep(L, 0.05, bandWidth(L));
   }
 
-  const float PT_ALB_GAIN = 3.6; // ptalb=1 keeps the pool near today's brightness: the stage floors are dark (albedo ~0.2-0.3), so the albedo-only tint alone is ~3x dimmer
+  const float PT_ALB_GAIN = 3.6; // surface mode keeps the pool near today's brightness: the stage floors are dark (albedo ~0.2-0.3), so the albedo-only tint alone is ~3x dimmer
 
   vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
@@ -128,7 +128,7 @@ export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
     float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0); // the falloff stays smooth: only the facing term is banded
     float smoothAtt = att * att * (3.0 - 2.0 * att);
     float pool = smoothAtt * 0.78 + pow(att, 3.0) * 0.32;
-    return ptCol * pool * ptSh * ndl * uPtLightStrength * mix(vec3(0.45) + 0.55 * baseAlb, baseAlb * PT_ALB_GAIN, uPtAlb);
+    return ptCol * pool * ptSh * ndl * uPtLightStrength * mix(baseAlb * PT_ALB_GAIN, vec3(0.45) + 0.55 * baseAlb, uPtPaint);
   }
 
 `;

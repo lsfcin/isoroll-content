@@ -65,7 +65,7 @@
     </div>
 
     <section class="panel-group">
-      <span class="group-label">Preset + Referência Alvo</span>
+      <span class="group-label">Cena</span>
       <div class="btn-col">
         <button data-preset="orbitals" class="active-toggle">Orbitals · Retro Anime</button>
         <button data-preset="hades">Hades · Tártaro &amp; Brasas</button>
@@ -78,43 +78,6 @@
           <small id="refLabel">orbitals-test.jpg (clique p/ ampliar)</small>
         </div>
       </div>
-    </section>
-
-    <section class="panel-group">
-      <span class="group-label">Acabamento</span>
-      <div class="btn-row">
-        <button id="normalMapBtn" class="mini active-toggle">Normal + Relevo (Alpha): ON</button>
-      </div>
-    </section>
-
-    <section class="panel-group">
-      <span class="group-label">Contorno Fino Contínuo</span>
-      <div class="btn-row">
-        <button data-outline="on" class="mini active-toggle">Contorno: 2 passes</button>
-        <button data-outline="off" class="mini">Sem contorno</button>
-      </div>
-      <label class="slider-row">
-        <span>Espessura</span>
-        <input id="lineSlider" type="range" min="0.60" max="1.50" step="0.05" value="1.00">
-        <em id="lineLbl">1.00 px</em>
-      </label>
-      <label class="slider-row">
-        <span>Peso Cenário</span>
-        <input id="worldOutlineSlider" type="range" min="0" max="100" step="5" value="90">
-        <em id="worldOutlineLbl">90%</em>
-      </label>
-      <label class="slider-row">
-        <span>Tingimento</span>
-        <input id="tintSlider" type="range" min="0" max="100" step="5" value="0">
-        <em id="tintLbl">0%</em>
-      </label>
-      <div class="btn-row">
-        <button id="hierBtn" class="mini active-toggle">Hierarquia: ON</button>
-      </div>
-    </section>
-
-    <section class="panel-group">
-      <span class="group-label">Câmera · giro 22.5°</span>
       <div class="btn-row">
         <button id="yawBtn" class="mini active-toggle">Giro oblíquas: ON</button>
         <button id="yawTopBtn" class="mini">Giro topo: OFF</button>
@@ -122,26 +85,33 @@
     </section>
 
     <section class="panel-group">
-      <span class="group-label">Sombreamento Hard + Luz Real</span>
-      <div class="btn-row">
-        <button id="lightsBtn" class="mini active-toggle">Luzes Ocluídas: ON</button>
-        <button id="rimBtn" class="mini active-toggle">Rim Orto: ON</button>
-        <button id="particlesBtn" class="mini">Partículas: OFF</button>
-      </div>
+      <span class="group-label">Luz</span>
+      <div data-rows="luz" class="dock-rows"></div>
     </section>
 
     <section class="panel-group">
-      <span class="group-label">Sombras: Mapa, Auto-sombra, Proxy</span>
-      <div data-rows="shadow" class="dock-rows"></div>
+      <span class="group-label">Sombra projetada</span>
+      <div data-rows="sombra" class="dock-rows"></div>
     </section>
 
     <section class="panel-group">
-      <span class="group-label">Luz e estilo da sombra (teste A/B)</span>
-      <div data-rows="look" class="dock-rows"></div>
+      <span class="group-label">Sombreamento</span>
+      <div data-rows="sombreamento" class="dock-rows"></div>
     </section>
 
     <section class="panel-group">
-      <span class="group-label">Anti-aliasing + resolução</span>
+      <span class="group-label">Contorno</span>
+      <div data-rows="contorno" class="dock-rows"></div>
+    </section>
+
+    <section class="panel-group">
+      <span class="group-label">Acabamento</span>
+      <div data-rows="acabamento" class="dock-rows"></div>
+    </section>
+
+    <section class="panel-group">
+      <span class="group-label">Desempenho</span>
+      <div data-rows="desempenho" class="dock-rows"></div>
       <div class="btn-row">
         <button data-aa="ss15c" class="mini active-toggle">AA: ss15c</button>
         <button data-aa="ssink" class="mini">AA: ssink</button>
@@ -156,17 +126,6 @@
       <div class="btn-row">
         <button data-rsup="linear" class="mini active-toggle">Upscale: linear</button>
         <button data-rsup="nearest" class="mini">Upscale: nearest</button>
-      </div>
-    </section>
-
-    <section class="panel-group">
-      <span class="group-label">Impacto 60 fps (F) &amp; Cadência</span>
-      <div class="btn-row">
-        <button data-vfx="hades" class="mini active-toggle">VFX: Hades Impacto</button>
-        <button data-vfx="clean" class="mini">VFX: Enxuto Cel</button>
-      </div>
-      <div class="btn-row">
-        <button id="cadenceBtn" class="mini active-toggle">Atores: 12 fps</button>
       </div>
     </section>
 
