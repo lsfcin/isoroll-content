@@ -23,6 +23,7 @@ export const DOCK_ROWS = [
   dockSlider('luz', 'cloudshcover', 'Cobertura', 0.1, 0.9, 0.35, s => s.cloudsh === '1', { uniform: 'uCloudShCover' }),
   dockSlider('luz', 'cloudsize', 'Escala das nuvens', 10, 50, 30, s => s.cloudsh === '1', { uniform: 'uCloudSize', unit: ' m' }), // one 2:1 mask tile, width in metres
   dockSlider('luz', 'cloudspeed', 'Velocidade', 0, 1, 0.168, s => s.cloudsh === '1', { unit: ' m/s' }),
+  dockButtons('luz', 'cloudtaps', [['12', 'Nuvem: 12 leituras', 0], ['1', 'Nuvem: 1 leitura', 1], ['1w', 'Nuvem: 1 leitura, borda larga', 2]], { uniform: 'uCloudTaps' }), // S3 lever 2, old path first until Lucas's verdict
   // Sombra projetada
   dockButtons('sombra', 'shedge', [['soft', 'suave'], ['hard', 'dura'], ['off', 'desligada']], { dirty: true, title: 'Borda da sombra' }),
   dockSlider('sombra', 'shrad', 'Raio (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)

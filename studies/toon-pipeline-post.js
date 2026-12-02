@@ -45,7 +45,7 @@ export function createPostPasses(targets, shared) {
     uOutlineOn: { value: 1.0 },
     uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
     uDpr: { value: 1.0 },
-    uOlGap: shared.uOlGap, uOlK: shared.uOlK, uVignette: shared.uVignette, uVigAmt: shared.uVigAmt,
+    uOlGap: shared.uOlGap, uOlK: shared.uOlK, uOlgapCut: shared.uOlgapCut, uVignette: shared.uVignette, uVigAmt: shared.uVigAmt,
     tDepth: maskUniforms.tDepth, // shared with the mask so the rim reads the resized depth texture
     uSpecColor: { value: new THREE.Color(PALETTES.orbitals.sunRimColor) }, // colour uniform read by toon-glsl-sunrim.js
     uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) }

@@ -11,6 +11,12 @@ import { makeCloudTexture } from './toon-cloud-tex.js';
 
 const BEAUTY_VERT_OBJ = withObjectSpace(BEAUTY_VERT); // + the mesh-space varyings the brush style reads
 
+// A URL-only number param (an A/B switch with no dock row): `def` when absent, or outside a page.
+function urlFlag(key, def) {
+  const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(key);
+  return v === null ? def : Number(v);
+}
+
 export function createSharedUniforms(shadows) {
   return {
     ...shadows.uniforms,
@@ -39,6 +45,8 @@ export function createSharedUniforms(shadows) {
     uLocalLightsOn: { value: 1.0 },
     // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
     uOlGap: { value: 1.0 }, uOlK: { value: 1.0 }, // wider ink at depth jumps, read by the mask and composite passes
+    uOlgapCut: { value: urlFlag('olgapcut', 1.0) }, // S3 A/B only, URL-only: 0 = the old 12 olgap reads
+    uCloudTaps: { value: 0.0 }, // cloudtaps: 0 = 12 Vogel taps, 1 = one read, 2 = one read with a wider edge
     uVignette: { value: 1.0 }, uVigAmt: { value: 0.2 }, // frame darkening, read by the composite pass (toon-glsl-vignette.js)
     tCloud: { value: makeCloudTexture() }, uCloudSh: { value: 0.0 }, uCloudShCover: { value: 0.35 }, uCloudSize: { value: 30 }, uCloudDrift: { value: 0.0 }, // ground cloud shadows (toon-glsl-cloudsh.js)
     uSunRim: { value: 1.0 }, uSunRimW: { value: 3 }, // sun-side silhouette rim (toon-glsl-sunrim.js)
