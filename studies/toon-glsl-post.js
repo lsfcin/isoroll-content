@@ -46,7 +46,7 @@ export const COMP_FRAG = `
 
     if (uOutlineOn > 0.5) {
       vec2 s1 = uTexel * clamp(uDpr, 1.0, 1.5);
-      if (uSunRim > 0.5) base = sunRimComp(base, vUv, s1); // under the ink line: the outline stays on top of the rim
+      if (uSunRim > 0.5) base = sunRimComp(base, vUv, s1, b.a); // under the ink line: the outline stays on top of the rim
       // Constant screen-space thickness across all zoom levels (zoomThin removed per v2 eyeball)
       float effScale = clamp(uLineScale, 0.60, 1.50);
 
