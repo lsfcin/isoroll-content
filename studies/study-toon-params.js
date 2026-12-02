@@ -48,7 +48,8 @@ export const DOCK_ROWS = [
   dockButtons('acabamento', 'particlesOn', [[true, 'Partículas: sim'], [false, 'Partículas: não']], { def: false }),
   dockButtons('acabamento', 'vfxMode', [['hades', 'VFX: Hades Impacto'], ['clean', 'VFX: Enxuto Cel']]),
   // Desempenho
-  dockButtons('desempenho', 'cadence12', [[true, 'Atores: 12 fps'], [false, 'Atores: 60 fps']])
+  dockButtons('desempenho', 'cadence12', [[true, 'Atores: 12 fps'], [false, 'Atores: 60 fps']]),
+  dockSlider('desempenho', 'stress', 'Atores extras', 0, 200, 0, undefined, { step: 1 })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);
 export const SLIDERS = DOCK_ROWS.filter(r => r.min !== undefined);
@@ -80,6 +81,7 @@ export function applyQueryParams(qs, { state, sim, ui, actors, particles, stageW
   if (has('particles')) { state.particlesOn = qs.get('particles') === '1'; particles.setVisible(state.particlesOn); }
   for (const t of TOGGLES) if (t.options.some(o => o[0] === qs.get(t.key))) state[t.key] = qs.get(t.key);
   for (const r of SLIDERS) if (has(r.key)) state[r.key] = clamp(Number(qs.get(r.key)), r.min, r.max);
+  if (has('stress')) state.stress = Math.round(clamp(Number(qs.get('stress')) || 0, 0, 200));
   state.aa = parseAa(qs.get('aa')) ?? state.aa;
   for (const key of ['rscale', 'rsup']) if (AA_PARAMS[key].includes(qs.get(key))) state[key] = qs.get(key);
   if (qs.get('vfx')) state.vfxMode = qs.get('vfx');

@@ -2,6 +2,32 @@
 import * as THREE from './vendor/index.js';
 import { loadToonGlbs } from './toon-glb.js';
 
+export function poseHeroParts(parts, preset, gait, weight, timeStepped, spellP = 0) {
+  if (!parts) return;
+  const stride = Math.sin(gait) * weight;
+  const bounce = Math.abs(Math.cos(gait)) * 0.032 * weight;
+  const legAmp = preset === 'frieren' ? 0.32 : preset === 'hades' ? 0.38 : 0.44;
+  if (parts.Hips) parts.Hips.position.y = bounce + Math.sin(timeStepped * 2.4) * 0.01 * (1 - weight);
+  if (parts.LegL) parts.LegL.rotation.x = stride * legAmp;
+  if (parts.LegR) parts.LegR.rotation.x = -stride * legAmp;
+  if (parts.ArmL) {
+    parts.ArmL.rotation.z = 0;
+    parts.ArmL.rotation.x = -stride * 0.36;
+  }
+  if (parts.ArmR) {
+    parts.ArmR.rotation.z = 0;
+    parts.ArmR.rotation.x = spellP > 0 ? -1.35 * Math.sin(Math.min(1, spellP * 2.2) * Math.PI) : stride * 0.36;
+  }
+  if (parts.Cape) parts.Cape.rotation.x = 0.14 * weight + Math.sin(timeStepped * 4.5) * 0.04;
+  if (parts.Head) parts.Head.rotation.y = Math.sin(timeStepped * 1.4) * 0.07;
+}
+
+export function poseSentinelParts(parts, timeStepped) {
+  if (!parts) return;
+  if (parts.ArmR) parts.ArmR.rotation.x = Math.sin(timeStepped * 2.0) * 0.10;
+  if (parts.ArmL) parts.ArmL.rotation.x = -Math.sin(timeStepped * 2.0) * 0.10;
+}
+
 export function createToonActors(scene, pipeline, onLoaded = null) {
   const heroRoot = new THREE.Group();
   scene.add(heroRoot);
@@ -29,28 +55,8 @@ export function createToonActors(scene, pipeline, onLoaded = null) {
   function updateActors(x, y, z, heading, gait, weight, timeStepped, spellP, recoil = 0) {
     heroRoot.position.set(x, y, z);
     heroRoot.rotation.y = heading;
-    const stride = Math.sin(gait) * weight;
-    const bounce = Math.abs(Math.cos(gait)) * 0.032 * weight;
 
-    // Update active GLB hero
-    const gh = glb.heroes[heroPreset];
-    if (gh) {
-      const p = gh.parts;
-      const legAmp = heroPreset === 'frieren' ? 0.32 : heroPreset === 'hades' ? 0.38 : 0.44;
-      if (p.Hips) p.Hips.position.y = bounce + Math.sin(timeStepped * 2.4) * 0.01 * (1 - weight);
-      if (p.LegL) p.LegL.rotation.x = stride * legAmp;
-      if (p.LegR) p.LegR.rotation.x = -stride * legAmp;
-      if (p.ArmL) {
-        p.ArmL.rotation.z = 0;
-        p.ArmL.rotation.x = -stride * 0.36;
-      }
-      if (p.ArmR) {
-        p.ArmR.rotation.z = 0;
-        p.ArmR.rotation.x = spellP > 0 ? -1.35 * Math.sin(Math.min(1, spellP * 2.2) * Math.PI) : stride * 0.36;
-      }
-      if (p.Cape) p.Cape.rotation.x = 0.14 * weight + Math.sin(timeStepped * 4.5) * 0.04;
-      if (p.Head) p.Head.rotation.y = Math.sin(timeStepped * 1.4) * 0.07;
-    }
+    poseHeroParts(glb.heroes[heroPreset]?.parts, heroPreset, gait, weight, timeStepped, spellP);
 
     const dx = baseSX - x, dz = baseSZ - z;
     const len = Math.hypot(dx, dz) || 1;
@@ -61,16 +67,17 @@ export function createToonActors(scene, pipeline, onLoaded = null) {
     );
     sentinelRoot.rotation.y = Math.atan2(x - baseSX, z - baseSZ) * 0.45 + 0.35;
     sentinelRoot.rotation.z = Math.sin(timeStepped * 1.2) * 0.03 - recoil * 0.14;
-    if (glb.sent?.ArmR) {
-      glb.sent.ArmR.rotation.x = Math.sin(timeStepped * 2.0) * 0.10;
-      glb.sent.ArmL.rotation.x = -Math.sin(timeStepped * 2.0) * 0.10;
-    }
+    poseSentinelParts(glb.sent, timeStepped);
   }
 
   return {
     updateActors,
     getSentinelPos: () => sentinelRoot.position,
     getRoots: () => [heroRoot, sentinelRoot],
+    getTemplates: (preset = heroPreset) => ({
+      hero: glb.heroes[preset]?.root ?? null,
+      sentinel: glb.sent ? sentinelRoot.children[0] ?? null : null
+    }),
     setGuardianVisible(v) { sentinelRoot.visible = v; },
     setHeroPreset(key) { heroPreset = key; syncVisibility(); },
     setHitFlash(v) {

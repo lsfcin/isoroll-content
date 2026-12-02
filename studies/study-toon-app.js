@@ -6,11 +6,12 @@ import { buildToonScene } from './study-toon-scene.js';
 import { createAmbientParticles } from './toon-particles.js';
 import { groundHeightAt, isWalkableAt, LIGHT_POSITIONS } from './toon-terrain.js';
 import { createToonActors } from './study-toon-actors.js';
+import { createToonStress } from './study-toon-stress.js';
 import { createToonVfx } from './toon-vfx.js';
 import { createTelemetry, parseFreeze, parseProf } from './npr-telemetry.js';
 import { createSizeSync, createGroundPicker, clampZoom } from './npr-viewport.js';
 import { createStageMats } from './study-toon-materials.js';
-import { createSim, startSpell, stepSim, snapQuarterTurn, clamp } from './study-toon-motion.js';
+import { createSim, startSpell, stepSim, snapQuarterTurn, clamp, PATROL } from './study-toon-motion.js';
 import { createToonUi } from './study-toon-ui.js';
 import { createToonState, applyQueryParams } from './study-toon-params.js';
 
@@ -22,7 +23,7 @@ const FZ = parseFreeze(location.search);
 let glbLoaded = 0;
 const tele = createTelemetry({
   renderer, el: document.querySelector('#telemetry'), freeze: FZ, prof: parseProf(location.search), gate: () => glbLoaded >= 4,
-  extra: () => ({ shadowDraws: pipeline.getShadowDraws(), actor: [sim.x, sim.z] })
+  extra: () => ({ shadowDraws: pipeline.getShadowDraws(), actor: [sim.x, sim.z], stressActors: stress.getCount() })
 });
 
 const scene = new THREE.Scene();
@@ -44,6 +45,14 @@ const stageMats = createStageMats(pipeline, markShadowDirty);
 const diorama = buildToonScene(scene, surfaceMat, stageMats);
 const particles = createAmbientParticles(scene);
 const actors = createToonActors(scene, pipeline, () => { glbLoaded++; markShadowDirty(); });
+const stress = createToonStress({
+  scene,
+  getTemplates: actors.getTemplates,
+  isWalkableAt,
+  groundHeightAt,
+  startPos: PATROL[0],
+  maxRadius: camera.right
+});
 const vfx = createToonVfx(scene);
 
 const state = createToonState();
@@ -123,6 +132,7 @@ function tick(nowMs) {
   prevJuice = vfx.update(sim.spellActive, vfxP, state.vfxMode, x, y, z, heading);
   actors.setHitFlash(prevJuice.hitFlash);
   actors.updateActors(x, y, z, heading, gStep, weight, tStep, vfxP, prevJuice.recoil);
+  stress.update(state.stress, state.preset, tStep);
   const orbit = state.ptorbit === '1';
   const lightsMoved = followLamps(diorama.update(tStep, orbit), orbit);
   particles.update(simTime);
@@ -137,7 +147,7 @@ function tick(nowMs) {
     timePass: tele.timePass,
     shadowDirty,
     lightsMoved,
-    actorRoots: actors.getRoots(),
+    actorRoots: [...actors.getRoots(), ...stress.getRoots()],
     groundAt: groundHeightAt,
     inkCrush: isHades ? 0.68 : 0.0,
     silBoost: isHades ? 1.0 : 0.0

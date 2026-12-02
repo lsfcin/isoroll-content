@@ -8,7 +8,7 @@ Its character builder chooses a coded model by player index. Its lightweight ren
 
 ## Study #2 is over budget on the Intel iGPU (the GPU we test on, by Lucas's choice)
 
-Desktop `aa=ss15c` with today's defaults: 37–46 ms GPU on the Intel iGPU (budget 16.7), phone 8–9 ms; the composite alone is ~14.5 ms (2026-12-02, `studies/_shots/bench-s3b-*`). Any open page on the same iGPU (Lucas's browser tab) inflates every pass, so close it, and compare interleaved runs, never separate windows. Reproduce: `studies/tools/bench_studies.py --flat-out --states ss15c-desktop` (defaults to the Intel GPU). Fixed in `[studies-npr-perf]` (S3). [src: agent 2026-12-02]
+Desktop `aa=ss15c` (hades): 40.5 ms real frame cost (`sync=1`), budget 16.7; phone 12 ms. Composite 13.1 ms, of which `olgap` (12 mask reads per pixel) is 8.1 ms and `sunrim` 1.4 ms; beauty 18.3 ms. Per-pass `prof=1` timers agree with `sync=1` (sum + ~4 ms CPU); headless flat-out fps does not (rAF never waits for the GPU), so judge by `sync ms`, never fps. Any open page on the same iGPU inflates every pass: close it. Reproduce: `studies/tools/bench_studies.py --flat-out --sync --states hades-ss15c --ab "|olgap=0"` (`_shots/bench-s3c-*`). Fixed in `[studies-npr-perf]` (S3). [src: agent 2026-12-02]
 
 ## Shortlinks `lucassf.pages.dev/isoroll/*` in `refs/REFS.md` return HTTP 404
 
