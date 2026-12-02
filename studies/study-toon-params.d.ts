@@ -10,43 +10,43 @@ export function applyQueryParams(qs: any, { state, sim, ui, actors, particles, s
 }): void;
 export const DOCK_ROWS: ({
     key: any;
-    group: string;
+    group: any;
     options: any;
 } | {
     key: any;
-    group: string;
+    group: any;
     label: any;
     min: any;
     max: any;
     def: any;
-    when: any;
+    when: () => boolean;
     unit: string;
 })[];
 export const TOGGLES: ({
     key: any;
-    group: string;
+    group: any;
     options: any;
 } | {
     key: any;
-    group: string;
+    group: any;
     label: any;
     min: any;
     max: any;
     def: any;
-    when: any;
+    when: () => boolean;
     unit: string;
 })[];
 export const SLIDERS: ({
     key: any;
-    group: string;
+    group: any;
     options: any;
 } | {
     key: any;
-    group: string;
+    group: any;
     label: any;
     min: any;
     max: any;
     def: any;
-    when: any;
+    when: () => boolean;
     unit: string;
 })[];
