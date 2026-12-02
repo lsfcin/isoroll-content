@@ -1,4 +1,6 @@
 // GLSL for the Study #2 composite pass (sky, outlines); the FXAA and resolve passes live in npr-aa-glsl.js.
+import { SKYCLOUD_GLSL } from './toon-glsl-skycloud.js';
+import { OLGAP_COMP } from './toon-glsl-olgap.js';
 export const COMP_FRAG = `
   precision highp float;
   uniform sampler2D tBeauty;
@@ -13,6 +15,8 @@ export const COMP_FRAG = `
   uniform float uWorldOutline;
   uniform float uDpr;
   varying vec2 vUv;
+  ${SKYCLOUD_GLSL}
+  ${OLGAP_COMP}
   vec3 toSRGB(vec3 c) {
     vec3 x = clamp(c, 0.0, 1.0);
     return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
@@ -21,6 +25,7 @@ export const COMP_FRAG = `
   void main() {
     vec4 b = texture2D(tBeauty, vUv);
     vec3 sky = mix(uSkyBot, uSkyTop, smoothstep(0.06, 0.94, vUv.y));
+    if (uSkyCloud > 0.5) sky = skyWithClouds(sky, vUv); // sky pixels only: the scene covers it through (1 - b.a)
     vec3 base = b.rgb + sky * (1.0 - b.a);
 
     float needPostEdge = (uOutlineMode < 0.5 || abs(uOutlineMode - 2.0) < 0.25 || (abs(uOutlineMode - 1.0) < 0.25 && uWorldOutline > 0.015)) ? 1.0 : 0.0;
@@ -35,7 +40,7 @@ export const COMP_FRAG = `
       float bestE = mc.r;
       vec2 bestTapUv = vUv;
       vec2 bestOff = mc.ba;
-      float bestActor = mc.g;
+      float bestActor = olgapActor(mc.g);
 
       if (effScale > 1.0) {
         // Continuous sub-pixel float dilation over LinearFilter mask (no discrete jumps)
@@ -47,13 +52,13 @@ export const COMP_FRAG = `
                      i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0);
           vec2 tapUv = clamp(vUv + dir * (rad * s1), vec2(0.001), vec2(0.999));
           vec4 m = texture2D(tMask, tapUv);
-          float w = (m.g < 0.5 && mc.g < 0.5) ? 0.72 : 1.0;
+          float w = (olgapActor(m.g) < 0.5 && olgapActor(mc.g) < 0.5) ? 0.72 : 1.0;
           float val = m.r * w;
           if (val > maxTap) {
             maxTap = val;
             bestTapUv = tapUv;
             bestOff = m.ba;
-            bestActor = m.g;
+            bestActor = olgapActor(m.g);
           }
         }
         bestE = mix(bestE, maxTap, blend);
@@ -63,6 +68,7 @@ export const COMP_FRAG = `
       float hi = effScale < 1.0 ? mix(0.80, 0.52, effScale) : 0.52;
       float alphaScale = effScale < 1.0 ? clamp(effScale * 1.05, 0.45, 1.0) : 1.0;
       float ink = smoothstep(lo, hi, bestE) * alphaScale;
+      if (uOlGap > 0.5) ink = olgapInk(tMask, vUv, uTexel, ink, bestTapUv, bestOff, bestActor);
 
       vec3 inkCol = uInkColor;
       if (uOutlineMode < 0.5) {

@@ -1,4 +1,5 @@
 // GLSL for the Study #2 depth-pack, edge G-buffer, inverted-hull and edge-mask passes.
+import { OLGAP_MASK } from './toon-glsl-olgap.js';
 // Alpha cut-out: a material compiled with the ALPHA_CUTOUT define also samples tAlbedo and discards texels under ALPHA_CUT,
 // the same test as the beauty pass; materials without the define compile no texture read and no discard.
 export const ALPHA_CUT = 0.35;
@@ -102,6 +103,7 @@ export const MASK_FRAG = `
   uniform float uHierarchyOn;
   uniform float uSilBoost;
   varying vec2 vUv;
+  ${OLGAP_MASK}
 
   float tierFromId(float idNorm) {
     float id = idNorm * 255.0;
@@ -149,6 +151,6 @@ export const MASK_FRAG = `
       edge = max(outerEdge, idEdge * (uHierarchyOn > 0.5 ? 0.68 : 1.0)) * actorAllowed;
     }
 
-    gl_FragColor = vec4(clamp(edge, 0.0, 1.0), step(1.5, tier), fgOff.x, fgOff.y);
+    gl_FragColor = vec4(clamp(edge, 0.0, 1.0), olgapActorChannel(step(1.5, tier), d00, d10, d01, d11), fgOff.x, fgOff.y);
   }
 `;

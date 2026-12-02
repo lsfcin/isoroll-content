@@ -49,7 +49,9 @@ export function createSharedUniforms(shadows) {
     uTintStrength: { value: PALETTES.orbitals.defaultTintStrength },
     uTime: { value: 0.0 },
     // shadow edge radius and look options (study-toon-dock.js sets them from the dock rows of study-toon-params.js)
-    uShRad: { value: 16 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }
+    uOlGap: { value: 0.0 }, uOlK: { value: 0.5 }, // wider ink at depth jumps, read by the mask and composite passes
+    uSkyCloud: { value: 0.0 }, uCloudCover: { value: 0.35 }, // read by the composite pass (toon-pipeline-post.js)
+    uShRad: { value: 16 }, uShStyle: { value: 0.0 }, uStylePitch: { value: 0.1 }, uShWarm: { value: 0.0 }, uShWarmAmt: { value: 0.35 }
   };
 }
 

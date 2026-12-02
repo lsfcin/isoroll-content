@@ -23,6 +23,12 @@ export const DOCK_ROWS = [
   dockSlider('shrad', 'Raio da borda suave (texels)', 1, 24, 10, s => s.shedge === 'soft', { uniform: 'uShRad' }), // Lucas 2026-12-01: 10 (Study #1: 16)
   dockButtons('ptorbit', [['1', 'Luz dos braseiros: orbita'], ['0', 'Luz dos braseiros: parada']], { group: 'look' }), // a moving light redraws its brazier maps (app)
   dockButtons('shstyle', [['flat', 'Estilo da sombra: chapada'], ['dots', 'Estilo da sombra: pontos'], ['brush', 'Estilo da sombra: pincel']], { group: 'look', uniform: 'uShStyle', def: 'brush' }),
+  dockButtons('shwarm', [['0', 'Sombra projetada quente: não'], ['1', 'Sombra projetada quente: sim']], { group: 'look', uniform: 'uShWarm' }),
+  dockSlider('shwarmamt', 'Calor da sombra projetada', 0, 1, 0.35, s => s.shwarm === '1', { group: 'look', uniform: 'uShWarmAmt' }),
+  dockButtons('skycloud', [['0', 'Nuvens no céu: não'], ['1', 'Nuvens no céu: sim']], { group: 'look', uniform: 'uSkyCloud' }),
+  dockSlider('cloudcover', 'Cobertura de nuvens', 0.1, 0.9, 0.35, s => s.skycloud === '1', { group: 'look', uniform: 'uCloudCover' }),
+  dockButtons('olgap', [['0', 'Contorno largo em saltos: não'], ['1', 'Contorno largo em saltos: sim']], { group: 'look', uniform: 'uOlGap' }),
+  dockSlider('olk', 'Largura extra do contorno (k)', 0, 2, 0.5, s => s.olgap === '1', { group: 'look', uniform: 'uOlK' }), // 0.5: widest line 1.5x
   dockSlider('dotpitch', 'Passo dos pontos', 0.04, 0.2, 0.1, s => s.shstyle === 'dots', { group: 'look', uniform: 'uStylePitch', unit: ' m' })
 ];
 export const TOGGLES = DOCK_ROWS.filter(r => r.options);

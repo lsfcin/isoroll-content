@@ -30,6 +30,7 @@ export function createPostPasses(targets: any, shared: any): {
         uSilBoost: {
             value: number;
         };
+        uOlGap: any;
     };
     maskScene: THREE.Scene;
     maskMat: THREE.ShaderMaterial;
@@ -63,6 +64,14 @@ export function createPostPasses(targets: any, shared: any): {
         uDpr: {
             value: number;
         };
+        uOlGap: any;
+        uOlK: any;
+        tCloud: {
+            value: THREE.DataTexture;
+        };
+        uSkyCloud: any;
+        uCloudCover: any;
+        uTime: any;
     };
     compScene: THREE.Scene;
     compMat: THREE.ShaderMaterial;
