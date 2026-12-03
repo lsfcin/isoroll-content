@@ -61,7 +61,6 @@ export const BEAUTY_FRAG_DECLS = `
   uniform sampler2D tPtDyn1;
   uniform float uPtDyn;
   uniform vec2 uPtDynLive;
-  uniform float uPtDynSkip;
   uniform sampler2D tAlbedo;
   uniform sampler2D tNormal;
   uniform float uHasAlbedo;
@@ -127,7 +126,7 @@ export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
     // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
     if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
     float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, uPtBiasM < 0.0 ? 0.0040 : perspectiveBias(uPtBiasM, ptClip));
-    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5) && (uPtDynSkip < 0.5 || ptSh > 0.01)) {
+    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5) && ptSh > 0.01) {
       if (ptDynLive > 0.5) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
       else if (outsideBrazierMap(ptDynClip)) return vec3(0.0); // a cleared map is lit only inside its bounds; the actor normal offset can leave them
     }

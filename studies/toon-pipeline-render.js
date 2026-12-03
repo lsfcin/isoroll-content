@@ -2,7 +2,6 @@
 import { Vector3 } from './vendor/index.js';
 import { applyAa, renderFinal } from './npr-aa.js';
 
-const PREPASS = typeof location === 'undefined' || new URLSearchParams(location.search).get('prepass') !== '0';
 const SUN_VIEW = new Vector3();
 const HIDDEN_EDGE = Symbol();
 const edgeMeshes = [];
@@ -148,7 +147,7 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
 
   const sameSize = targets.w === targets.iw && targets.h === targets.ih;
   let prepassDone = false;
-  if (PREPASS && outlineOn) {
+  if (outlineOn) {
     try {
       if (!setupEdgeMeshes(rig, scene)) {
         if (!sameSize) renderDepthPrepass(rig, scene, camera, timed);
