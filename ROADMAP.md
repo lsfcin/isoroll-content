@@ -30,26 +30,7 @@ Lucas approved Observatório's spatial feel, rejected flat low-poly and continuo
 
 ## Foundry production baseline (2026-07-29)
 
-The Foundry baseline exports cell sprites and a manifest from one layout. PLAYABLE validates mechanics; BAKEOFF compares kits, world-position rendering and painted textures. Module-local textures repeat at joins.
-
-### Decisions taken 2026-07-29 (Lucas)
-
-| # | Decision | Consequence |
-|---|---|---|
-| D1 | MVP ships knowingly-ugly pixels (arm A: repeated stones, joins don't flow) | PLAYABLE needs no in-browser renderer and no bake round-trip; look is judged in BAKEOFF, not before |
-| D2 | **Full 8+1 views in the MVP** (not 4+1) | cheap under deterministic renderer (cardinal = view-table entry + existing projection flags; no NB-sheet cost) |
-| D4 | Quality lane = **offline Python bake**; any browser renderer is preview-only | shipped pixels are always supersampled + AO + ink from offline renderer |
-| D5 | Aesthetic target = **Feather-3D / Tiny Glade**, not literal Hades | Hades is hand-painted at artist cost. Rule: non-photometric flat ramp + linework always on |
-| D6 | Art cost is paid **once at texture scale** (~40 materials), never per tile | ~40 materials is AI-able/commissionable; 500 tiles is not. Props: mesh once, render 9 views |
-| D7 | Perf deferred, with one guard | unique-pixel memory scales with map area × views (draws unchanged). Keep `px_per_voxel` and `chunk` in manifest |
-
-### Decisions taken 2026-07-31 (Lucas, asked mid-PLAYABLE)
-
-| # | Decision | Consequence |
-|---|---|---|
-| D8 | **No painter in the MVP — scenes are authored as text DSL**, baked by CLI, imported into Foundry | In-Foundry painter not in MVP path. `loop/painter-mvp-1` **PARKED** at `3987979`; P7a off critical path. Revisit after PLAYABLE |
-| D9 | Rotation = **instant in-place swap, all 9 views preloaded** | All 9 views load up front; rotate re-textures/repositions in place and re-derives walls/vision (cardinal in same cycle). Prices D7 memory immediately |
-| D10 | **Walls are THIN — 1 ft, on a cell EDGE, not a 5 ft cell-filling block** | After PARITY: update DSL, massing, kit, placement, segments; at junctions render large wall face, never thin ends |
+The Foundry baseline exports cell sprites and a manifest from one layout. PLAYABLE validates mechanics; BAKEOFF compares kits, world-position rendering and painted textures. Module-local textures repeat at joins. Decisions D1–D10: [SPECS.md](SPECS.md) § Decisions.
 
 ## Workflow and parity
 
@@ -85,6 +66,7 @@ Then D10 thin walls, then PLAYABLE.
       arm wins geometry. Code gate before eyeball: half-shift wrap-edge energy test per texture.
 - [ ] Pre-registered decision rule (touchpoint 2 of 2): Lucas style score 1–5 **and** a code continuity check (cross-cell
       edge energy). Winner becomes the default arm; losers get a kill-log line.
+- [ ] Wang/corner tiles for `A′` (refs/REFS.md § Wang): define the 3D cell matching unit (1×3 vertical edge vs face corners) and the variant route (Derouet-Jourdan procedural brick vs Cohen graphcut).
 - ☐ **Gate (Lucas):** three arms boarded side by side on the identical cabin geometry.
 
 ## RICHNESS — after a winner exists
@@ -104,40 +86,9 @@ Then D10 thin walls, then PLAYABLE.
 - S4 enclosure masks, S4t and S4b dimensional vocabulary are container-specific to arm A; work is preserved at 92b6c50 and resumes only if arm A wins BAKEOFF.
 - S6 slice/stitch, edge alpha ramps and ground transitions return only if arm A wins. Cross-view sprite checks stay with the arm A baseline; rendered arm B is consistent by construction.
 
-## Research finding — Wang tiles (2026-07-30, Lucas asked)
-
-Corner tiles (dual-grid) constrain diagonal neighbours, halving texture memory and solving corner joins (Lagae & Dutré 2006). Derouet-Jourdan et al. cover stone/brick `wall_band` procedurally ("no cross / no long lines"). `A′` selects a neighbour-matched variant in O(1) (3 projection families, murals stay decals), while `B` re-renders. Open at BAKEOFF-time:
-- [ ] Define 3D cell matching unit (1×3 vertical edge vs face corners) and variant generation route (Derouet-Jourdan procedural brick vs Cohen graphcut).
-- [ ] Measure `A′` vs `B` cross-cell edge energy at BAKEOFF.
-
 ## Backlog
 
-Every item's ref is in [refs/REFS.md](refs/REFS.md).
-
-- [ ] [ludo-directional] Assess Ludo concept→3D→rig→sheet (rights, exports, code/repro) vs geometry bake across 8+1 views (verify top).
-- [ ] [diorama] Assess Diorama palette/dither/ink & per-entity checks on one offline bake; keep 9-view export contract.; platform: ../isoroll-module/ROADMAP.md [isoroll-2].
-- [ ] [t3-video] Assess T3-Video hardware, licence & asset fit; keep geometry-to-sprite contract.
-- [ ] [soundbox] Assess Soundbox offline SFX/ambience (compat, licence, export).
-- [ ] [idol] Assess Gaussian-splat prop views vs frozen contract (hidden faces, scale, hardware, licence).
-- [ ] [scenario-3d-os] Assess Scenario 3D OS & agent skills for offline 3D/iso sprite generation.
-- [ ] [isoroll-environment-life] Compare one bounded env-life example vs geometry/sprite/playback constraints.
-- [ ] [gpu-unlock] Assess compute-bound workload transfer to our GPU/pipeline (hardware, precision, whole-task).
-- [ ] [anatomy] Assess Anatomy on one bounded iso/temporal example vs verified geometry & Foundry playback.
-- [ ] [rated-tools] Assess Higgsfield media export/rights/repro for illustrations (no sprite/geometry contract).
-- [ ] [web-motion] Assess web-motion preview/playback fit while keeping deterministic geometry.
-- [ ] [pixelfx-sheets] Assess patch-gg/pixelfx sheet exporter & acting vocabulary (wind-up, freeze, recovery) for isoroll animations.
-- [ ] [nvidia-motionbricks] Assess NVIDIA MotionBricks for offline character rig/animation.
-- [ ] [qwen-turbo-comfy] Assess Qwen-Image-2.1-Turbo GGUF VRAM & ComfyUI compat vs SDXL/NB.
-- **[animater]** Assess Animater compat with Isoroll projection, elevation & occlusion.
-- **[modder-patterns]** Assess Universal Modder discovery/asset/live-verify patterns vs our workflow.
-- **[object-brush]** Compare object-brush controls vs frozen painter grammar.
-- **[unimate]** Assess UniMate (licence, rig, hardware, foot contact) for 8+1 geometry bake.
-- **Assess CapCut & Drift** (promo/devlog vs session capture; neither alters sprite pipeline) — ../../core/ROADMAP.md.
-- **Assess Beakman level-creation process** (Barrow-and-Blade reel) — small scoping pass.
-- **Assess PixelLab & Sprite Sheet Creator** — compare Wang/dual-grid/sheet-layout vocabulary with painter grammar & arm A′ (generated views fail geometry rule).
-- **Assess Craft RPGs** — 5ft maps, party tokens, AI GM dialogues (hosted; keeps offline pipeline).
-- **Brightness QC post-batch** — opaque-mean < 10 → flag (PIL).
-- **`getdata` deprecated (Pillow 14)** — `sheet_grid.py:63`, `sheet_qc.py:34`, and tests.
+Unassessed tools and references for this repo: [refs/REFS.md](refs/REFS.md) (ids shared with `../../core/ROADMAP.md` stay live there).
 
 ## Chores (independent of scene creation)
 
@@ -145,6 +96,8 @@ Every item's ref is in [refs/REFS.md](refs/REFS.md).
 - [ ] `iso-cli`: `--seed` for reproducible generations; `argparse` instead of manual `sys.argv` indexing;
       `doctor` command (ComfyUI connectivity, `COMFY_DIR`, required node classes); output tracking via
       ComfyUI `/history` + `prompt_id`; batch mode (multiple prompts / seed range).
+- [ ] Brightness QC post-batch: opaque-mean < 10 → flag (PIL).
+- [ ] `getdata` deprecated (Pillow 14): `sheet_grid.py:63`, `sheet_qc.py:34`, and tests.
 - [ ] `cli/sprite_splitter.py`: 5-panel layouts → `tiles/{name}/{name}_{facing}.png` + rembg (character
       lane, unaffected by the replan).
 

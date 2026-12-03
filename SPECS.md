@@ -3,6 +3,22 @@
 This file documents the current code and source structure so future agents can modify the project
 without rediscovering the same constraints.
 
+## Decisions
+
+Lucas's rulings for the Foundry production baseline (D1–D7 2026-07-29, D8–D10 2026-07-31). `ROADMAP.md` cites them by id.
+
+| # | Decision | Consequence |
+|---|---|---|
+| D1 | MVP ships knowingly-ugly pixels (arm A: repeated stones, joins don't flow) | PLAYABLE needs no in-browser renderer and no bake round-trip; look is judged in BAKEOFF |
+| D2 | **Full 8+1 views in the MVP** (not 4+1) | cheap under the deterministic renderer: cardinal = view-table entry + projection flags |
+| D4 | Quality lane = **offline Python bake**; any browser renderer is preview-only | shipped pixels are supersampled + AO + ink from the offline renderer |
+| D5 | Aesthetic target = **Feather-3D / Tiny Glade**, not literal Hades | non-photometric flat ramp + linework always on |
+| D6 | Art cost is paid **once at texture scale** (~40 materials), never per tile | props: mesh once, render 9 views |
+| D7 | Perf deferred, with one guard | unique-pixel memory scales with map area × views; keep `px_per_voxel` and `chunk` in the manifest |
+| D8 | **No painter in the MVP — scenes are authored as text DSL**, baked by CLI, imported into Foundry | `loop/painter-mvp-1` parked at `3987979`; revisit after PLAYABLE |
+| D9 | Rotation = **instant in-place swap, all 9 views preloaded** | rotate re-textures/repositions in place and re-derives walls/vision; prices D7 memory now |
+| D10 | **Walls are THIN — 1 ft, on a cell EDGE**, not a 5 ft block | after PARITY: update DSL, massing, kit, placement, segments; render the large face at junctions |
+
 <!-- routing:start -->
 ## Routing
 

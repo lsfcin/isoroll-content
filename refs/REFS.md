@@ -27,7 +27,7 @@
 - [Beno Raistrick — seamlessly tileable painted textures](https://www.instagram.com/reel/Daz5qSRMvV-/) — seamless hand-painted textures (Krita/Blender/Unreal) for P5 kit-paint.
 - [normal maps on 2D sprites](https://www.instagram.com/reel/DZLABeVx3qk/) — flat 2D sprite + normal map = dynamic lighting/shadows without 3D; core lead for Route B (2D→3D-feel).
 
-## Technique — Wang / corner tiles (researched 2026-07-30; assessment in ROADMAP § Research finding)
+## Technique — Wang / corner tiles (researched 2026-07-30; task in ROADMAP § BAKEOFF)
 - [Cohen, Shade, Hiller, Deussen — Wang Tiles](https://graphics.uni-konstanz.de/publikationen/Cohen2003WangTilesImage/index.html) (SIGGRAPH 2003) — edge-coloured O(1) non-periodic tiling.
 - [Lagae & Dutré — Colored Edges vs Colored Corners](https://graphics.cs.kuleuven.be/publications/LD06AWTCECC/LD06AWTCECC_paper.pdf) (TOG 2006) — corner tiles (dual-grid) constrain diagonals and halve texture memory.
 - [Derouet-Jourdan, Salvati, Jonchier — Brick Wang Tiles](https://ar5iv.labs.arxiv.org/html/1706.03950) (CGF 2019; [earlier](https://ar5iv.labs.arxiv.org/html/1603.04292)) — procedural stone/brick walls with no-cross / max-line constraints.
