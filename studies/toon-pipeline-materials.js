@@ -12,7 +12,7 @@ import { makeCloudTexture } from './toon-cloud-tex.js';
 const BEAUTY_VERT_OBJ = withObjectSpace(BEAUTY_VERT); // + the mesh-space varyings the brush style reads
 
 // A URL-only number param (an A/B switch with no dock row): `def` when absent, or outside a page.
-function urlFlag(key, def) {
+export function urlFlag(key, def) {
   const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(key);
   return v === null ? def : Number(v);
 }
@@ -58,15 +58,15 @@ export function createEdgeMatCache() {
   const edgeMats = new Map();
   const getEdgeMat = mesh => {
     const objId = mesh.userData.objId ?? UNTAGGED_ID;
-    const doubleSide = mesh.material?.side === THREE.DoubleSide;
-    const key = `${objId}_${doubleSide ? 1 : 0}`;
+    const side = mesh.material?.side ?? THREE.FrontSide;
+    const key = `${objId}_${side}`;
     let variants = edgeMats.get(key);
     if (!variants) {
       variants = createCutoutVariants(map => new THREE.ShaderMaterial({
         uniforms: { uObjId: { value: objId }, tAlbedo: { value: map } },
         defines: map ? { ALPHA_CUTOUT: 1 } : {},
         vertexShader: EDGE_VERT, fragmentShader: EDGE_FRAG,
-        side: doubleSide ? THREE.DoubleSide : THREE.FrontSide, toneMapped: false
+        side, toneMapped: false
       }));
       edgeMats.set(key, variants);
     }

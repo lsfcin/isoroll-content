@@ -1,3 +1,4 @@
+export function urlFlag(key: string, def: number): number;
 export function createSharedUniforms(shadows: any): any;
 export function createEdgeMatCache(): {
     edgeMats: Map<any, any>;

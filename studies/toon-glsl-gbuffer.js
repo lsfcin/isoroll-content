@@ -45,11 +45,16 @@ export const DEPTH_PACK_FRAG = `
   }
 `;
 
+// Shared clip-space gl_Position expression so the edge prepass and beauty pass produce bit-identical depth.
+export const INVARIANT_POS = 'invariant gl_Position;';
+export const CLIP_POS = 'gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);';
+
 export const EDGE_VERT = `
+  ${INVARIANT_POS}
   varying vec3 vViewNorm;${ALPHA_VARYING}
   void main() {${ALPHA_VUV}
     vViewNorm = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    ${CLIP_POS}
   }
 `;
 

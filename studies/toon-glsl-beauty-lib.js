@@ -1,5 +1,8 @@
 // GLSL for the Study #2 beauty pass, part 1: vertex shader plus the fragment declarations and point lights.
+import { INVARIANT_POS, CLIP_POS } from './toon-glsl-gbuffer.js';
+
 export const BEAUTY_VERT = `
+  ${INVARIANT_POS}
   attribute vec3 color;
   attribute float aAo;
   attribute float aEmissive;
@@ -45,7 +48,7 @@ export const BEAUTY_VERT = `
     vPtClip1 = uPtVP1 * sceneryWp;
     vPtDynClip0 = uPtVP0 * actorMapWp;
     vPtDynClip1 = uPtVP1 * actorMapWp;
-    gl_Position = projectionMatrix * viewMatrix * wp;
+    ${CLIP_POS}
   }
 `;
 

@@ -3,13 +3,15 @@ import * as THREE from './vendor/index.js';
 
 // w x h: beauty; iw x ih: edge, mask and composite (ink resolution; larger under inkss)
 export function makeTargets(w, h, iw = w, ih = h) {
-  const beauty = new THREE.WebGLRenderTarget(w, h, {
-    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true
-  });
   const depth = new THREE.DepthTexture(iw, ih);
   depth.type = THREE.UnsignedIntType;
   depth.minFilter = THREE.NearestFilter;
   depth.magFilter = THREE.NearestFilter;
+  // Share the DepthTexture between beauty and edge when both targets have the same size (depth prepass).
+  const beauty = new THREE.WebGLRenderTarget(w, h, {
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true,
+    ...(w === iw && h === ih ? { depthTexture: depth } : {})
+  });
   const edge = new THREE.WebGLRenderTarget(iw, ih, {
     minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, depthTexture: depth
   });
