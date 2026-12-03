@@ -107,7 +107,7 @@
 
 ### 3D Pixel Art & Neural Stylization
 - [Never's End (Hypersect)](https://www.neversendgame.com/) — [GDC talk](https://gdcvault.com/play/1035701/How-We-Draw-a-3D) (*How We Draw a 3D Sprite World*, full 3D models rendered as pixel sprites). (*Project Shadowglass* discarded 2026-11-29.)
-- Neural 3D stylization (killed 2026-11-28, `design/npr-techniques-matrix.md`): [AnyStyle 3DGS](https://anystyle3dgs.github.io/) · [StyleGaussian](https://kunhao-liu.github.io/StyleGaussian/) · [Diffutoon-2 (`arXiv:2611.30945`)](https://ecnu-cilab.github.io/DiffutoonProjectPage/) · [Disney Multi-Layer 3DGS](https://studios.disneyresearch.com/).
+- Neural 3D stylization (killed 2026-11-28, `../isoroll/design/npr-techniques-matrix.md`): [AnyStyle 3DGS](https://anystyle3dgs.github.io/) · [StyleGaussian](https://kunhao-liu.github.io/StyleGaussian/) · [Diffutoon-2 (`arXiv:2611.30945`)](https://ecnu-cilab.github.io/DiffutoonProjectPage/) · [Disney Multi-Layer 3DGS](https://studios.disneyresearch.com/).
 
 ### Transversal: 2D Normal-Map Lighting (`[spritefusion-normals]`)
 - **Pixel Art Lighter** & **Undershine** (dynamic point lights on normal/depth buffers across styles); *Sea of Stars* / *Hollow Knight* (2D atmospheric/light integration). (*D.O.R.F.* discarded 2026-11-29.)

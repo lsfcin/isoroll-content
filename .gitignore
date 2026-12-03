@@ -19,9 +19,4 @@ venv/
 .env.*
 *.log
 
-# ── Studies: local-only inputs and outputs ───────────────────────────────────
-# lab-refs-media = symlink to third-party reference art; raw_bases = licensed VRM base.
-studies/lab-refs-media
-studies/tools/raw_bases
-studies/_shots/
 .fuse_hidden*

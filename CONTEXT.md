@@ -2,6 +2,8 @@
 > Offline asset generation pipeline for the isoroll Foundry VTT module
 > goal: [rpg-isoroll](../../brain/goals/rpg-isoroll.md)
 
+**Reference since 2026-12-03:** the live work — our own real-time app, with the style studies — is `../isoroll`. Foundry is the reference, and this repo is its sprite pipeline.
+
 isoroll-content is the art and pipeline side of the isoroll project. It produces 8-direction isometric sprites, tiles, and animations for the isoroll Foundry module.
 
 The long-term product is two things:
@@ -12,7 +14,7 @@ The long-term product is two things:
 
 1. `CONTEXT.md`: onboarding and current intent.
 2. `ROADMAP.md`: **the only live-state file** — strategy, decisions D1–D7, milestones, gates.
-3. `SCENE-CREATION.md`: canonical spec (status-free) — goal, seam, contract, kill-log.
+3. `SCENE-CREATION.md`: canonical spec (status-free) — goal, boundary, contract, kill-log.
 4. `SPECS.md`: current files, code behavior, environment assumptions, and implementation rules.
 5. Frozen decision records in `design/`; superseded trees in `archive/`.
 6. Visual work: load `core/skills/iso-visual.md` (conventions + model failure modes + verification rule) before touching guides/kits/sprites.
@@ -27,7 +29,7 @@ compare arms as an A/B. Baseline:
 
 - Pixels ship from the **offline Python bake** (supersampled + baked AO + ink). Any browser renderer is a
   painter-latency preview, never a source of shipped art.
-- **NB (Gemini Flash Image) generates textures and decals**, not sprites — `src/cli/imagegen_client.py` (API + daily ledger) with manual web-app fallback (`gen-inbox`/`gen-outbox` folder contract).
+- **NB (Gemini Flash Image) generates textures and decals**, not sprites — `src/cli/imagegen_client.py` (API + daily list) with manual web-app fallback (`gen-inbox`/`gen-outbox` folder contract).
 - ComfyUI is a **utility rail only** (rembg, upscale, SAM2, LaMa) — `iso-cli.py` submits workflow JSONs through `/prompt`; local SD generation is dead as primary (SCENE-CREATION.md kill-log).
 - Generated PNGs are gitignored under `assets/`; tracked reference outputs live under `benchmarks/` (each with `manifest.json` — see SPECS.md).
 
@@ -117,7 +119,6 @@ isoroll-content/
 | [`output/`](output/CONTEXT.md) | — |
 | [`refs/`](refs/CONTEXT.md) | Captured references for isoroll-content — tier-1 links in [REFS.md](refs/REFS.md); promote to `<slug>.yaml` for deep study (schema: `academy/papers/*/refs/CONTEXT.md`). |
 | [`src/`](src/CONTEXT.md) | Source code for the isoroll-content pipeline — CLI and art-generation scripts. Generated/tracked assets live in `../assets/` and `../benchmarks/`, not here. |
-| [`studies/`](studies/CONTEXT.md) | Isolated WebGL style studies (Study #1 Illustrative, Study #2 Advanced Toon): pages, shaders, GLB assets, asset-build and verify tools. |
 | [`test/`](test/CONTEXT.md) | — |
 
 | File | Description |
