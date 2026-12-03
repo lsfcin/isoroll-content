@@ -6,6 +6,12 @@ export function createShadows(renderer: any): {
         tDynShadow: {
             value: null;
         };
+        tShadowMm: {
+            value: null;
+        };
+        tDynShadowMm: {
+            value: null;
+        };
         uLightVP: {
             value: THREE.Matrix4;
         };
@@ -27,6 +33,12 @@ export function createShadows(renderer: any): {
         uPtMap: {
             value: THREE.Vector4;
         };
+        uSunMm: {
+            value: THREE.Vector4;
+        };
+        uDynMm: {
+            value: THREE.Vector4;
+        };
         tPtDyn0: {
             value: null;
         };
@@ -43,6 +55,9 @@ export function createShadows(renderer: any): {
             value: number;
         };
         uShEdge: {
+            value: number;
+        };
+        uShMm: {
             value: number;
         };
         uSunBias: {
