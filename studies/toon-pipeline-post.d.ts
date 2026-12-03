@@ -75,23 +75,9 @@ export function createPostPasses(targets: any, shared: any): {
         uSunScr: {
             value: THREE.Vector2;
         };
-        tInkTiles: {
-            value: null;
-        };
-        uInkTiles: {
-            value: number;
-        };
-        uTileGrid: {
-            value: THREE.Vector2;
-        };
     };
     compScene: THREE.Scene;
     compMat: THREE.ShaderMaterial;
     compFlatMat: THREE.ShaderMaterial;
-    inkTiles: {
-        enabled: boolean;
-        render: (rig: any, timed: any, outlineOn: any) => boolean;
-        dispose: () => void;
-    };
 };
 import * as THREE from './vendor/index.js';

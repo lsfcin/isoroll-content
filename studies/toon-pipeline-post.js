@@ -3,7 +3,6 @@ import * as THREE from './vendor/index.js';
 import { PALETTES } from './toon-palettes.js';
 import { FULLSCREEN_VERT, MASK_FRAG } from './toon-glsl-gbuffer.js';
 import { COMP_FRAG, COMP_FLAT_FRAG } from './toon-glsl-post.js';
-import { createInkTilesPass } from './toon-ink-tiles.js';
 
 function createPostMaterial(uniforms, fragmentShader) {
   return new THREE.ShaderMaterial({
@@ -49,11 +48,9 @@ export function createPostPasses(targets, shared) {
     uOlGap: shared.uOlGap, uOlK: shared.uOlK,uVignette: shared.uVignette, uVigAmt: shared.uVigAmt,
     tDepth: maskUniforms.tDepth, // shared with the mask so the rim reads the resized depth texture
     uSpecColor: { value: new THREE.Color(PALETTES.orbitals.sunRimColor) }, // colour uniform read by toon-glsl-sunrim.js
-    uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) },
-    tInkTiles: { value: null }, uInkTiles: { value: 0.0 }, uTileGrid: { value: new THREE.Vector2(1, 1) }
+    uSunRim: shared.uSunRim, uSunRimW: shared.uSunRimW, uSunScr: { value: new THREE.Vector2(-1, 0) }
   };
   const comp = createPass(quadGeo, compUniforms, COMP_FRAG);
-  const inkTiles = createInkTilesPass(quadGeo, compUniforms);
   const compFlatMat = createPostMaterial(compUniforms, COMP_FLAT_FRAG);
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('dbg') === 'compflat') {
     comp.scene.children[0].material = compFlatMat;
@@ -62,7 +59,6 @@ export function createPostPasses(targets, shared) {
   return {
     quadGeo, orthoCam,
     maskUniforms, maskScene: mask.scene, maskMat: mask.mat,
-    compUniforms, compScene: comp.scene, compMat: comp.mat, compFlatMat,
-    inkTiles
+    compUniforms, compScene: comp.scene, compMat: comp.mat, compFlatMat
   };
 }

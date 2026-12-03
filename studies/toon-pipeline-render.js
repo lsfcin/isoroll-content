@@ -168,8 +168,6 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
     if (outlineOn) renderEdgePass(rig, scene, camera, timed);
   }
 
-  rig.inkTiles.render(rig, timed, outlineOn);
-
   // Pass 5: Composite + sub-pixel continuous outline -> compRT
   timed('comp', () => {
     renderer.setRenderTarget(rig.targets.comp);
