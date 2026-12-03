@@ -1,4 +1,4 @@
-// Study #2 shadow passes: packed sun and brazier maps plus a comparison depth texture for the actor sun map.
+// Study shadow system: static scenery sun and brazier maps, per-frame actor sun and brazier maps, and the depth passes
 import * as THREE from './vendor/index.js';
 import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
@@ -111,24 +111,19 @@ function setBrazierMapGeometry(ms, cam) {
 }
 
 export function createShadows(renderer) {
-  // The orthographic depth attachment has the same [0, 1] range as the packed colour, so both use orthoBias.
-  const dynDepth = new THREE.DepthTexture(DYN.size, DYN.size);
-  dynDepth.compareFunction = THREE.LessEqualCompare;
-  dynDepth.minFilter = dynDepth.magFilter = THREE.LinearFilter;
   const u = {
-    tShadow: { value: null }, tDynShadow: { value: null }, tDynShadowCmp: { value: dynDepth },
+    tShadow: { value: null }, tDynShadow: { value: null },
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
     uSunMap: { value: new THREE.Vector4() }, uDynMap: { value: new THREE.Vector4() }, uPtMap: { value: new THREE.Vector4() },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
-    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 }, uShFilt: { value: 0 },
+    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
     uShNoff: { value: BIAS_M.staticNoff }, uPtBiasM: { value: BIAS_M.staticPt } // static maps: receiver normal offset in m; brazier depth bias in m
   };
   const sun = createMap(sunSize(960), { tex: u.tShadow, vp: u.uLightVP, texel: u.uSunTexel, geo: u.uSunMap });
   const dyn = createMap(DYN.size, { tex: u.tDynShadow, vp: u.uDynVP, texel: u.uDynTexel, geo: u.uDynMap });
-  dyn.rt.depthTexture = dynDepth;
   const dynCam = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 1, 30);
   const ptRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));
   const ptDynRTs = [0, 1].map(() => makeRT(PT_SHADOW_SIZE));

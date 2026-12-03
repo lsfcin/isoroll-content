@@ -1,9 +1,7 @@
 // Study #2 per-frame passes: shadows (npr-shadows.js), edge G-buffer (depth prepass when eligible) + mask, beauty, composite, then AA (npr-aa.js).
 import { Vector3 } from './vendor/index.js';
 import { applyAa, renderFinal } from './npr-aa.js';
-import { urlFlag } from './toon-pipeline-materials.js';
 
-const PREPASS_ON = urlFlag('prepass', 1) !== 0;
 const SUN_VIEW = new Vector3();
 const HIDDEN_EDGE = Symbol();
 const edgeMeshes = [];
@@ -131,7 +129,7 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   const timed = opts.timePass ?? ((name, fn) => fn()); // GPU timing per pass, only with ?prof=1
   timed('shadows', () => rig.shadows.render(scene, sunCam, opts));
 
-  const canPrepass = PREPASS_ON && outlineOn && targets.w === targets.iw && targets.h === targets.ih;
+  const canPrepass = outlineOn && targets.w === targets.iw && targets.h === targets.ih;
   let prepassDone = false;
   if (canPrepass) {
     try {

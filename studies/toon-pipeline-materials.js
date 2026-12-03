@@ -11,12 +11,6 @@ import { makeCloudTexture } from './toon-cloud-tex.js';
 
 const BEAUTY_VERT_OBJ = withObjectSpace(BEAUTY_VERT); // + the mesh-space varyings the brush style reads
 
-// A URL-only number param (an A/B switch with no dock row): `def` when absent, or outside a page.
-export function urlFlag(key, def) {
-  const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get(key);
-  return v === null ? def : Number(v);
-}
-
 export function createSharedUniforms(shadows) {
   return {
     ...shadows.uniforms,

@@ -6,9 +6,6 @@ export function createShadows(renderer: any): {
         tDynShadow: {
             value: null;
         };
-        tDynShadowCmp: {
-            value: THREE.DepthTexture;
-        };
         uLightVP: {
             value: THREE.Matrix4;
         };
@@ -43,9 +40,6 @@ export function createShadows(renderer: any): {
             value: number;
         };
         uShEdge: {
-            value: number;
-        };
-        uShFilt: {
             value: number;
         };
         uSunBias: {
