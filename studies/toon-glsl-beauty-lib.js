@@ -60,6 +60,8 @@ export const BEAUTY_FRAG_DECLS = `
   uniform sampler2D tPtDyn0;
   uniform sampler2D tPtDyn1;
   uniform float uPtDyn;
+  uniform vec2 uPtDynLive;
+  uniform float uPtDynSkip;
   uniform sampler2D tAlbedo;
   uniform sampler2D tNormal;
   uniform float uHasAlbedo;
@@ -116,7 +118,7 @@ export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
 
   const float PT_ALB_GAIN = 3.6; // surface mode keeps the pool near today's brightness: the stage floors are dark (albedo ~0.2-0.3), so the albedo-only tint alone is ~3x dimmer
 
-  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
+  vec3 evalOnePointLight(sampler2D ptMap, sampler2D ptDynMap, vec4 ptClip, vec4 ptDynClip, float ptDynLive, vec3 ptPos, vec3 ptCol, vec3 geoN, vec3 shadeN, vec3 baseAlb) {
     vec3 delta = ptPos - vWorldPos;
     float dist = length(delta);
     vec3 Ldir = delta / max(dist, 0.0001);
@@ -125,7 +127,10 @@ export const BEAUTY_FRAG_POINT = `  float pointBands(float L) {
     // Strict geometric face-facing check: NEVER illuminates beam roofs or back faces
     if (dot(geoN, Ldir) <= 0.02) return vec3(0.0);
     float ptSh = sampleBinaryShadow(ptMap, uPtShadowTexel, ptClip, uPtBiasM < 0.0 ? 0.0040 : perspectiveBias(uPtBiasM, ptClip));
-    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5)) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
+    if (uPtDyn > 0.5 && (uIsActor < 0.5 || uShSelf > 0.5) && (uPtDynSkip < 0.5 || ptSh > 0.01)) {
+      if (ptDynLive > 0.5) ptSh = min(ptSh, sampleBrazierActors(ptDynMap, ptDynClip));
+      else if (outsideBrazierMap(ptDynClip)) return vec3(0.0); // a cleared map is lit only inside its bounds; the actor normal offset can leave them
+    }
     if (ptSh <= 0.01) return vec3(0.0);
 
     float att = clamp(1.0 - dist / uPtRad, 0.0, 1.0); // the falloff stays smooth: only the facing term is banded

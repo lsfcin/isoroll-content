@@ -33,11 +33,17 @@ ${SHADOW_TAPS}${SOFT_SHADOW}
     return hardCross ? crossLit(map, uv, z, texel, bias) : depthLit(map, uv, z, bias);
   }
 
+  // A brazier map's bounds: outside them every brazier lookup reads as shadow (also a cleared actor map).
+  bool outsideBrazierMap(vec4 clip) {
+    if (clip.w <= 0.001) return true;
+    vec3 proj = clip.xyz / clip.w * 0.5 + 0.5;
+    return proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.995;
+  }
+
   // Brazier map: 1 = lit, 0 = shadow (also outside the map).
   float sampleBinaryShadow(sampler2D map, vec2 texel, vec4 clip, float bias) {
-    if (clip.w <= 0.001) return 0.0;
+    if (outsideBrazierMap(clip)) return 0.0;
     vec3 proj = clip.xyz / clip.w * 0.5 + 0.5;
-    if (proj.x < 0.01 || proj.x > 0.99 || proj.y < 0.01 || proj.y > 0.99 || proj.z > 0.995) return 0.0;
     return shadowEdge(map, proj.xy, proj.z, texel, bias, false);
   }
 

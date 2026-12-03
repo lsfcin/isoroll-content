@@ -33,6 +33,12 @@ export function createShadows(renderer: any): {
         tPtDyn1: {
             value: null;
         };
+        uPtDynLive: {
+            value: THREE.Vector2;
+        };
+        uPtDynSkip: {
+            value: number;
+        };
         uPtDyn: {
             value: number;
         };

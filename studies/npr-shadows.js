@@ -8,6 +8,7 @@ import { createStaticCasters } from './npr-shadow-casters.js';
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
 const EDGE_MODES = { off: -1, hard: 0, soft: 1 }; // shedge URL param -> uShEdge (off: no shadow, to measure their cost)
+const ptDynSkip = typeof location === 'undefined' || new URLSearchParams(location.search).get('ptdynskip') !== '0';
 const DYN = { size: 1024, margin: 0.4, minSide: 3, quant: 0.5, near: 0.1, reach: 8 }; // reach: depth (m) kept behind the actors for their shadow to land
 // Depth bias and receiver normal offset in metres per map; scenery never sits in an actor-only map, so it needs only an epsilon there (actors keep a bit for self-shadow).
 // Static sun 0/0: the mid-surface maps hold depth inside each object, so the sun needs no bias (Lucas 2026-12-02, no acne on the 3 presets).
@@ -117,6 +118,7 @@ export function createShadows(renderer) {
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
     uSunMap: { value: new THREE.Vector4() }, uDynMap: { value: new THREE.Vector4() }, uPtMap: { value: new THREE.Vector4() },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
+    uPtDynLive: { value: new THREE.Vector2() }, uPtDynSkip: { value: Number(ptDynSkip) },
     uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
@@ -197,6 +199,9 @@ export function createShadows(renderer) {
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.staticSun);
       renderDynamic(scene, sunCam, roots, mats, opts);
+      if (!opts.localLightsOn) u.uPtDynLive.value.set(0, 0);
+      else if (!ptDynSkip) u.uPtDynLive.value.set(1, 1);
+      else u.uPtDynLive.value.set(Number(ptDynFilled[0]), Number(ptDynFilled[1]));
       this.draws = renderer.info.render.calls - calls0;
     },
     dispose() {
