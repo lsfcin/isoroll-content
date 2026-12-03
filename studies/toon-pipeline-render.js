@@ -1,7 +1,8 @@
-// Study #2 per-frame passes: shadows (npr-shadows.js), edge G-buffer (depth prepass when eligible) + mask, beauty, composite, then AA (npr-aa.js).
+// Study #2 per-frame passes: shadows (npr-shadows.js), edge G-buffer / inkss depth prepass + mask, beauty, composite, then AA (npr-aa.js).
 import { Vector3 } from './vendor/index.js';
 import { applyAa, renderFinal } from './npr-aa.js';
 
+const PREPASS = typeof location === 'undefined' || new URLSearchParams(location.search).get('prepass') !== '0';
 const SUN_VIEW = new Vector3();
 const HIDDEN_EDGE = Symbol();
 const edgeMeshes = [];
@@ -64,14 +65,30 @@ function restoreEdgeMeshes() {
   edgeMaterials.length = 0;
 }
 
-function renderEdgeTarget(rig, scene, camera, timed) {
-  const { renderer, targets } = rig;
-  timed('edge', () => {
-    renderer.setRenderTarget(targets.edge);
-    renderer.setClearColor(0x000000, 0);
-    renderer.clear();
+function renderEdgeTarget(rig, scene, camera, timed, target = rig.targets.edge, clearColor = true, label = 'edge') {
+  const { renderer } = rig;
+  timed(label, () => {
+    renderer.setRenderTarget(target);
+    if (clearColor) {
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+    } else {
+      renderer.clear(false, true, false);
+    }
     renderer.render(scene, camera);
   });
+}
+
+function renderDepthPrepass(rig, scene, camera, timed) {
+  const { color } = rig.renderer.state.buffers;
+  color.setMask(false);
+  color.setLocked(true);
+  try {
+    renderEdgeTarget(rig, scene, camera, timed, rig.targets.beauty, false, 'depth');
+  } finally {
+    color.setLocked(false);
+    color.setMask(true);
+  }
 }
 
 function renderMaskPass(rig, timed) {
@@ -129,11 +146,12 @@ export function renderFrame(rig, scene, camera, sunCam, opts) {
   const timed = opts.timePass ?? ((name, fn) => fn()); // GPU timing per pass, only with ?prof=1
   timed('shadows', () => rig.shadows.render(scene, sunCam, opts));
 
-  const canPrepass = outlineOn && targets.w === targets.iw && targets.h === targets.ih;
+  const sameSize = targets.w === targets.iw && targets.h === targets.ih;
   let prepassDone = false;
-  if (canPrepass) {
+  if (PREPASS && outlineOn) {
     try {
       if (!setupEdgeMeshes(rig, scene)) {
+        if (!sameSize) renderDepthPrepass(rig, scene, camera, timed);
         renderEdgeTarget(rig, scene, camera, timed);
         prepassDone = true;
       }

@@ -17,11 +17,13 @@ export function createAmbientParticles(scene) {
       uniform vec3 uCol;
       void main() { gl_FragColor = vec4(uCol * 1.18, 1.0); }
     `,
+    depthWrite: false,
     toneMapped: false
   });
 
   const mesh = new THREE.InstancedMesh(geo, mat, COUNT);
   mesh.visible = false;
+  mesh.renderOrder = 10;
   mesh.userData.noOutline = true;
   mesh.userData.noShadow = true;
   scene.add(mesh);
