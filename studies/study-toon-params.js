@@ -58,7 +58,7 @@ export function createToonState() {
   return {
     preset: 'orbitals',
     aa: 'ss15c', rscale: '1', rsup: 'linear', showGuardian: true,
-    autoPatrol: true, overhead: false, zoom: 1.0, dbg: '', shmm: '0',
+    autoPatrol: true, overhead: false, zoom: 1.0, dbg: '',
     ...Object.fromEntries(TOGGLES.map(t => [t.key, t.def ?? t.options[0][0]])), ...Object.fromEntries(SLIDERS.map(r => [r.key, r.def])),
     yawshift: YAW_SHIFT_ON, yawtop: 0
   };
@@ -100,7 +100,6 @@ export function applyQueryParams(qs, { state, sim, ui, actors, particles, stageW
     document.querySelector('#phoneBtn').textContent = 'Tela PC';
   }
   if (qs.get('zoom')) state.zoom = clampZoom(Number(qs.get('zoom')), stageWrap); // after the phone frame: it sets the minimum
-  if (has('shmm')) state.shmm = qs.get('shmm') === '1' ? '1' : '0';
   const dbg = qs.get('dbg');
   if (dbg === 'compflat') state.dbg = dbg;
   sim.holdFire = qs.get('fire') === '1';

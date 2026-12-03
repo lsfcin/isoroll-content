@@ -76,7 +76,7 @@ export function createPostPasses(targets: any, shared: any): {
             value: THREE.Vector2;
         };
         tInkTiles: {
-            value: any;
+            value: null;
         };
         uInkTiles: {
             value: number;

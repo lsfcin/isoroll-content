@@ -4,7 +4,6 @@ import { DEPTH_PACK_VERT, DEPTH_PACK_FRAG } from './toon-glsl-gbuffer.js';
 import { createCutoutVariants } from './toon-cutout.js';
 import { actorBounds, withDepthSwap, LAYER_ACTOR } from './npr-shadow-proxies.js';
 import { createStaticCasters } from './npr-shadow-casters.js';
-import { createMinMaxPyramid, neededMinMaxLevel } from './npr-shadow-minmax.js';
 
 export const PT_SHADOW_SIZE = 512;
 export const PT_LIGHT_RADIUS = 3.2; // brazier light reach (m): a caster farther than this shades nothing the light reaches
@@ -111,24 +110,15 @@ function setBrazierMapGeometry(ms, cam) {
   ms.set(cam.far * cam.near / span, cam.far / span, 0, 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
 }
 
-function bindMm(mm, texSlot, infoSlot) {
-  if (!mm) return;
-  texSlot.value = mm.texture;
-  const inv = 1 / mm.size;
-  infoSlot.value.set(mm.level, inv, inv, mm.size);
-}
-
 export function createShadows(renderer) {
   const u = {
     tShadow: { value: null }, tDynShadow: { value: null },
-    tShadowMm: { value: null }, tDynShadowMm: { value: null },
     uLightVP: { value: new THREE.Matrix4() }, uDynVP: { value: new THREE.Matrix4() },
     uSunTexel: { value: new THREE.Vector2() }, uDynTexel: { value: new THREE.Vector2() },
     uSunMap: { value: new THREE.Vector4() }, uDynMap: { value: new THREE.Vector4() }, uPtMap: { value: new THREE.Vector4() },
-    uSunMm: { value: new THREE.Vector4() }, uDynMm: { value: new THREE.Vector4() },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
     uPtDynLive: { value: new THREE.Vector2() }, // per brazier: its actor map holds actors this frame
-    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 }, uShMm: { value: 0 },
+    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
     uShNoff: { value: BIAS_M.staticNoff }, uPtBiasM: { value: BIAS_M.staticPt } // static maps: receiver normal offset in m; brazier depth bias in m
@@ -147,8 +137,6 @@ export function createShadows(renderer) {
   const box = new THREE.Box3();
   const ptDynFilled = [true, true]; // true until the map is known to be empty (a new target holds black, which reads as shadow)
   const casters = createStaticCasters(renderer, { back: mats, front: frontMats }, makeRT, (rt, scene, cam) => drawTo(renderer, rt, scene, cam));
-  const sunMm = createMinMaxPyramid(renderer);
-  const dynMm = createMinMaxPyramid(renderer);
 
   // Static scenery depth: the sun map (`withSun`) and the two brazier maps. A moving brazier light redraws only its own maps.
   function renderStatic(scene, sunCam, opts, withSun) {
@@ -190,13 +178,7 @@ export function createShadows(renderer) {
 
   return {
     uniforms: u, ptRTs, ptDynRTs, ptCams, draws: 0,
-    resize: cssW => {
-      sun.resize(sunSize(cssW));
-      if (u.uShMm.value > 0.5) {
-        if (sunMm.level > 0) bindMm(sunMm.build(sun.rt, sun.size, sunMm.level), u.tShadowMm, u.uSunMm);
-        if (dynMm.level > 0) bindMm(dynMm.build(dyn.rt, dyn.size, dynMm.level), u.tDynShadowMm, u.uDynMm);
-      }
-    },
+    resize: cssW => sun.resize(sunSize(cssW)),
     // One frame of shadow work. opts.shadowDirty gates the static pass, opts.lightsMoved only its brazier maps; actors are redrawn every frame.
     render(scene, sunCam, opts) {
       const roots = opts.actorRoots ?? [];
@@ -212,18 +194,10 @@ export function createShadows(renderer) {
       u.uPtDyn.value = opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
-      const shMm = sunMm.supported && (opts.shmm === '1' || opts.shmm === true);
-      u.uShMm.value = shMm ? 1 : 0;
-      const mmLevel = shMm && u.uShEdge.value > -0.5 ? neededMinMaxLevel(u.uShEdge.value, opts.shrad ?? 10) : 0;
-      const withSun = opts.shadowDirty !== false;
-      if (withSun || opts.lightsMoved) renderStatic(scene, sunCam, opts, withSun);
-      if (mmLevel > 0 && (withSun || sunMm.level !== mmLevel)) {
-        bindMm(sunMm.build(sun.rt, sun.size, mmLevel), u.tShadowMm, u.uSunMm);
-      }
+      if (opts.shadowDirty !== false || opts.lightsMoved) renderStatic(scene, sunCam, opts, opts.shadowDirty !== false);
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.staticSun);
       renderDynamic(scene, sunCam, roots, mats, opts);
-      if (mmLevel > 0) bindMm(dynMm.build(dyn.rt, dyn.size, mmLevel), u.tDynShadowMm, u.uDynMm);
       if (!opts.localLightsOn) u.uPtDynLive.value.set(0, 0);
       else u.uPtDynLive.value.set(Number(ptDynFilled[0]), Number(ptDynFilled[1]));
       this.draws = renderer.info.render.calls - calls0;
@@ -232,7 +206,6 @@ export function createShadows(renderer) {
       sun.rt.dispose(); dyn.rt.dispose(); frontMats.dispose();
       for (const rt of [...ptRTs, ...ptDynRTs]) rt.dispose();
       mats.dispose(); casters.dispose();
-      sunMm.dispose(); dynMm.dispose();
     }
   };
 }
