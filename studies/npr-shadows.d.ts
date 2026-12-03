@@ -36,9 +36,6 @@ export function createShadows(renderer: any): {
         uPtDynLive: {
             value: THREE.Vector2;
         };
-        uPtDynSkip: {
-            value: number;
-        };
         uPtDyn: {
             value: number;
         };
