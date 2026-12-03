@@ -1,13 +1,12 @@
-export const MAX_MINMAX_LEVEL: 5;
-export function neededMinMaxLevel(shEdge: number, shRad: number): number;
+export function neededMinMaxLevel(shEdge: any, shRad: any): number;
 export function createMinMaxPyramid(renderer: any): {
-    supported: boolean;
+    supported: any;
     level: number;
-    build(srcRT: THREE.WebGLRenderTarget, srcSize: number, level: number): {
-        texture: THREE.Texture;
-        size: number;
+    build(srcRT: any, srcSize: any, level: any): {
+        texture: any;
+        size: any;
         level: number;
     } | null;
     dispose(): void;
 };
-import * as THREE from './vendor/index.js';
+export const MAX_MINMAX_LEVEL: 5;
