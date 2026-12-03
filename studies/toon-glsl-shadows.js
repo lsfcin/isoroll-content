@@ -8,6 +8,7 @@ export const SHADOW_FRAG = `  uniform sampler2D tShadow;
   uniform float uShSelf;
   uniform float uShRad; // shrad: radius of the soft edge's tap disk, in shadow texels (default 16, as in Study #1)
   uniform float uShEdge; // -1 off (no lookups), 0 hard, 1 soft (Study #1's)
+  uniform float uNoSun; // debug, bench only: skip sun shadow lookups
   uniform vec4 uSunMap; // static sun map (z = uv per metre)
   uniform vec4 uDynMap; // actor sun map (z = uv per metre)
   uniform vec4 uPtMap; // brazier maps (perspective): x = far * near / (far - near), the normalised depth per metre is x / distance^2
@@ -67,6 +68,7 @@ ${SHADOW_TAPS}${SOFT_SHADOW}
 
   // Sun visibility: static scenery map, min'ed with the dynamic actor map (unless an actor skips self-shadow).
   float sampleSunShadow(vec4 sClip, vec4 dClip, vec3 geoN, float stroke) {
+    if (uNoSun > 0.5) return 1.0;
     if (uShEdge < -0.5) return 1.0;
     float s = sampleSunMap(tShadow, uSunMap, sClip, uSunTexel, uSunBias, stroke);
     if (s == 0.0) return 0.0;

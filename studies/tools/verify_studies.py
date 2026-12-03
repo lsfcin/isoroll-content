@@ -4,6 +4,7 @@ Starts its own static server rooted at studies/ (STUDIES_BASE=http://host:port/p
 Every shot renders frozen (freeze=1.5), waits for window.__studyReady, compares the canvas (half size)
 with golden/<name>.png and the draw count with golden/budget.json. `--update` rewrites both.
 STUDIES_EXTRA_QS=outline=off appends params to every shot (negative test). STUDIES_EXACT=1 fails on any differing pixel.
+STUDIES_DRAW_SLACK=<n> lets a shot draw n more than its budget (a lever's own extra passes under an A/B param).
 Debug captures go to _shots/.
 """
 import json
@@ -19,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I drops the 
 import verify_shots as vs  # noqa: E402
 
 UPDATE = '--update' in sys.argv
+DRAW_SLACK = int(os.environ.get('STUDIES_DRAW_SLACK', '0'))  # extra draws a lever's own passes may add (A/B params only)
 BUDGET_FILE = vs.GOLDEN / 'budget.json'
 OUT = vs.STUDIES / '_shots'
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']
@@ -77,7 +79,7 @@ def main():
             budget = budgets.get(name, draws if UPDATE else None)
             if budget is None:
                 problems.append('no draw budget')
-            elif draws > budget:
+            elif draws > budget + DRAW_SLACK:
                 problems.append('draws over budget')
             verdict = 'FAIL' if problems else 'OK'
             print(f'{name} | draws {draws} (budget {budget}) | gpu {gpu_txt} | diff mean {mean:.3f} frac {frac:.4f} | {verdict}')

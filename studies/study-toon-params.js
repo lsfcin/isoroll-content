@@ -100,7 +100,8 @@ export function applyQueryParams(qs, { state, sim, ui, actors, particles, stageW
     document.querySelector('#phoneBtn').textContent = 'Tela PC';
   }
   if (qs.get('zoom')) state.zoom = clampZoom(Number(qs.get('zoom')), stageWrap); // after the phone frame: it sets the minimum
-  if (qs.get('dbg') === 'compflat') state.dbg = 'compflat';
+  const dbg = qs.get('dbg');
+  if (dbg === 'compflat' || dbg === 'nosun') state.dbg = dbg;
   sim.holdFire = qs.get('fire') === '1';
   if (sim.holdFire) {
     if (!state.autoPatrol) {

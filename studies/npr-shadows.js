@@ -118,7 +118,7 @@ export function createShadows(renderer) {
     uSunMap: { value: new THREE.Vector4() }, uDynMap: { value: new THREE.Vector4() }, uPtMap: { value: new THREE.Vector4() },
     tPtDyn0: { value: null }, tPtDyn1: { value: null },
     uPtDynLive: { value: new THREE.Vector2() }, // per brazier: its actor map holds actors this frame
-    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 },
+    uPtDyn: { value: 0 }, uShSelf: { value: 1 }, uShEdge: { value: 0 }, uNoSun: { value: 0 },
     uSunBias: { value: 0 }, uDynBias: { value: new THREE.Vector2() }, // normalised depth bias: static sun map; actor sun map (scenery, actor)
     uPtDynBias: { value: new THREE.Vector2(BIAS_M.ptDynScenery, BIAS_M.ptDynActor) }, // metres, brazier actor maps (scenery, actor)
     uShNoff: { value: BIAS_M.staticNoff }, uPtBiasM: { value: BIAS_M.staticPt } // static maps: receiver normal offset in m; brazier depth bias in m
@@ -194,6 +194,7 @@ export function createShadows(renderer) {
       u.uPtDyn.value = opts.localLightsOn ? 1 : 0;
       u.uShSelf.value = opts.selfsh === '0' ? 0 : 1;
       u.uShEdge.value = EDGE_MODES[opts.shedge] ?? 0;
+      u.uNoSun.value = opts.dbg === 'nosun' ? 1 : 0;
       if (opts.shadowDirty !== false || opts.lightsMoved) renderStatic(scene, sunCam, opts, opts.shadowDirty !== false);
       sun.sync(sunCam);
       u.uSunBias.value = orthoBias(sunCam, BIAS_M.staticSun);
