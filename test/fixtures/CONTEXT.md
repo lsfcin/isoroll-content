@@ -13,11 +13,7 @@ make a red test green is how a golden stops being an oracle.
 <!-- routing:start -->
 ## Routing
 
-| File | Description |
-|------|-------------|
-| [`golden/dsl_v2_groups.txt`](golden/dsl_v2_groups.txt) | ← add first-line comment |
-| [`golden/dsl_v2_invalid_badincl.txt`](golden/dsl_v2_invalid_badincl.txt) | ← add first-line comment |
-| [`golden/dsl_v2_invalid_misplaced_r.txt`](golden/dsl_v2_invalid_misplaced_r.txt) | ← add first-line comment |
-| [`golden/dsl_v2_lroom.txt`](golden/dsl_v2_lroom.txt) | ← add first-line comment |
-| [`golden/dsl_v2_multilevel.txt`](golden/dsl_v2_multilevel.txt) | ← add first-line comment |
+| Subdirectory | Description |
+|--------------|-------------|
+| [`golden/`](golden/CONTEXT.md) | — |
 <!-- routing:end -->

@@ -6,4 +6,7 @@
 <!-- routing:start -->
 ## Routing
 
+| File | Description |
+|------|-------------|
+| `textures/textures.json` | ← add first-line comment |
 <!-- routing:end -->

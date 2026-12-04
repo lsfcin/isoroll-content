@@ -20,3 +20,9 @@ venv/
 *.log
 
 .fuse_hidden*
+
+# Generated interface stubs — local cache only
+**/*.pyi
+**/*.d.ts
+**/*.dart.api
+**/*.texif

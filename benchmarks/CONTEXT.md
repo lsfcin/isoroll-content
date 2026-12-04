@@ -6,10 +6,13 @@
 
 | Subdirectory | Description |
 |--------------|-------------|
-| [`tile-multiobject-test/`](tile-multiobject-test/CONTEXT.md) | — |
+| [`tile-multiobject-test/`](tile-multiobject-test/CONTEXT.md) | Benchmark output — one NB multi-object tile comparison run. Images, not code. |
 
 | File | Description |
 |------|-------------|
-| [`README.md`](README.md) | isorolling Benchmark Outputs |
-| [`model-comparison/EVALUATION.md`](model-comparison/EVALUATION.md) | Model Comparison — Evaluation |
+| `README.md` | isorolling Benchmark Outputs |
+| `anatomy-test/manifest.json` | ← add first-line comment |
+| `hades-comparison/manifest.json` | ← add first-line comment |
+| `model-comparison/EVALUATION.md` | Model Comparison — Evaluation |
+| `model-comparison/manifest.json` | ← add first-line comment |
 <!-- routing:end -->
