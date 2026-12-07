@@ -6,7 +6,7 @@
 
 | Subdirectory | Description |
 |--------------|-------------|
-| [`workflows/`](workflows/CONTEXT.md) | — |
+| [`workflows/`](workflows/CONTEXT.md) | ComfyUI workflow JSON definitions submitted by `iso-cli.py` for character, tile, and post-processing profiles. |
 
 | File | API | Description |
 |------|-----|-------------|
