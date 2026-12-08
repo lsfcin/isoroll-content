@@ -1,5 +1,8 @@
 # benchmarks
-> Curated, tracked comparison images (checkpoint/anatomy/model tests) and QC dev output for the tile-guide generator. Each comparison folder carries its own `manifest.json` (model, seed, time_s, file — not the aspirational schema in SPECS.md, which is unused). Generator scripts (`run_anatomy_test.py`, `run_model_comparison.py`) live in `src/pipeline/`, not here — this folder holds data, not code.
+> Curated comparison images and tile-guide QC outputs (data only, no code).
+
+Each folder holds its own `manifest.json` (`model, seed, time_s, file`), not the unused root manifest schema.
+Generator scripts (`run_anatomy_test.py`, `run_model_comparison.py`) live in `../src/pipeline/`; rules in [README.md](README.md) · [SPECS.md](SPECS.md).
 
 <!-- routing:start -->
 ## Routing

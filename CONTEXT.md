@@ -2,11 +2,9 @@
 > Offline asset generation pipeline for the isoroll Foundry VTT module
 > goal: [rpg-isoroll](../../brain/goals/rpg-isoroll.md)
 
-**Reference since 2026-12-03:** live real-time work is `../isoroll`; this repo is the offline sprite/tile bake pipeline (`DSL v2 → [renderer] → cell sprites + manifest → Foundry`, companion to `../isoroll-module`).
-
-**Read order:** [`ROADMAP.md`](ROADMAP.md) (live state, milestones) · [`SCENE-CREATION.md`](SCENE-CREATION.md) (canonical scene contract + kill-log) · [`SPECS.md`](SPECS.md) (decisions D1–D10, pipeline/layout/workflow/manifest specs, working rules). Visual work: load `core/skills/iso-visual.md` first.
-
-**Core invariants:** offline Python bake ships pixels; NB (Gemini Flash Image) generates textures/decals; ComfyUI (`COMFY_DIR`) is utility-only; anything that rotates passes through geometry; geometry verified by code, style by human eyeball. Generated PNGs under `assets/` are gitignored; curated comparisons live in `benchmarks/`.
+Live real-time work moved to `../isoroll` (companion: `../isoroll-module`); this repo is the offline bake pipeline.
+Offline Python bake ships pixels (`assets/` gitignored; comparisons in `benchmarks/`); NB textures, `COMFY_DIR` utility-only.
+Read order: [ROADMAP.md](ROADMAP.md) · [SCENE-CREATION.md](SCENE-CREATION.md) · [SPECS.md](SPECS.md); visual: `core/skills/iso-visual.md`.
 
 <!-- routing:start -->
 ## Routing

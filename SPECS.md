@@ -31,3 +31,10 @@ Lucas's rulings for the Foundry production baseline (D1–D7 2026-07-29, D8–D1
 | [`SPECS-render.md`](SPECS-render.md) | The Blender camera rig, the VRAM budget, and the style path it has to hold. | src/pipeline/ |
 | [`SPECS-workflow.md`](SPECS-workflow.md) | What a ComfyUI workflow must expose, the render profiles, the detailer state. | src/cli/workflows/ |
 <!-- routing:end -->
+
+
+## Pipeline Scope & Core Invariants
+
+- **Reference since 2026-12-03:** live real-time work is `../isoroll`; this repo is the offline sprite/tile bake pipeline (`DSL v2 → [renderer] → cell sprites + manifest → Foundry`, companion to `../isoroll-module`).
+- **Read order:** [`ROADMAP.md`](ROADMAP.md) (live state, milestones) · [`SCENE-CREATION.md`](SCENE-CREATION.md) (canonical scene contract + kill-log) · [`SPECS.md`](SPECS.md) (decisions D1–D10, pipeline/layout/workflow/manifest specs, working rules). Visual work: load `core/skills/iso-visual.md` first.
+- **Core invariants:** offline Python bake ships pixels; NB (Gemini Flash Image) generates textures/decals; ComfyUI (`COMFY_DIR`) is utility-only; anything that rotates passes through geometry; geometry verified by code, style by human eyeball. Generated PNGs under `assets/` are gitignored; curated comparisons live in `benchmarks/`.

@@ -1,7 +1,9 @@
 # pipeline
-> Guide rendering + kit assembly + Blender legacy. Spec: [../../SCENE-CREATION.md](../../SCENE-CREATION.md).
-> Status tags: `[OBSOLETE-MESH]` = quarantined legacy (kept only as P-Kit fallback lane — don't extend, don't delete without a cleanup loop). `guide_marks.py`/`scene_anchors.py` = **PARKED at scene scale** (single-pass scene generation killed 2026-07-08); still live at tile/kit-sheet scale.
-> Known scale caveat: `tile_guide_render.py::fit_scale` autofits per cell — cross-view px-per-voxel drifts; fix spec'd in SCENE-CREATION.md § Scale-consistency (program P3).
+> Guide rendering, kit assembly, and quarantined Blender legacy.
+> spec: [../../SCENE-CREATION.md](../../SCENE-CREATION.md)
+
+`[OBSOLETE-MESH]` files are quarantined legacy (don't extend); `guide_marks.py`/`scene_anchors.py` are parked at scene scale.
+Trap: `tile_guide_render.py::fit_scale` autofits per cell, so cross-view px-per-voxel drifts (P3 fix in [SPECS.md](SPECS.md)).
 
 <!-- routing:start -->
 ## Routing

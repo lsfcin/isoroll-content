@@ -2,13 +2,8 @@
 > Committed inputs and expected outputs the suite asserts against, so a regression is a diff.
 > spec: none
 
-Everything here is read, never written, by a test. Three kinds live in [`golden/`](golden/):
-the v2 DSL sources (`dsl_v2_*.txt`, including the two `invalid_*` cases that must raise), the
-PNG sheets the postproc tests measure, and the cabin manifests the PLAYABLE fixture checks per
-view.
-
-A fixture is regenerated only when the contract it pins changes on purpose — re-baking one to
-make a red test green is how a golden stops being an oracle.
+Read-only for tests; [`golden/`](golden/) holds v2 DSL sources (`dsl_v2_*.txt`, `invalid_*`), postproc PNG sheets, and PLAYABLE cabin manifests.
+Regenerate only when the pinned contract changes on purpose — never re-bake a golden just to pass a red test.
 
 <!-- routing:start -->
 ## Routing
