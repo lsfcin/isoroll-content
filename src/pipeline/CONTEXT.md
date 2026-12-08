@@ -1,19 +1,20 @@
 # pipeline
 > Guide rendering, kit assembly, and quarantined Blender legacy.
-> spec: [../../SCENE-CREATION.md](../../SCENE-CREATION.md)
+> spec: SPECS.md
 
 `[OBSOLETE-MESH]` files are quarantined legacy (don't extend); `guide_marks.py`/`scene_anchors.py` are parked at scene scale.
-Trap: `tile_guide_render.py::fit_scale` autofits per cell, so cross-view px-per-voxel drifts (P3 fix in [SPECS.md](SPECS.md)).
+Trap: `tile_guide_render.py::fit_scale` autofits per cell, so cross-view px-per-voxel drifts (P3 fix in [SPECS.md](SPECS.md); scene contract: [../../SCENE-CREATION.md](../../SCENE-CREATION.md)).
 
 <!-- routing:start -->
 ## Routing
 
 | Subdirectory | Description |
 |--------------|-------------|
-| [`prompts/`](prompts/CONTEXT.md) | — |
+| `prompts/` | — |
 
 | File | API | Description |
 |------|-----|-------------|
+| `SPECS.md` | — | Legacy quarantine status and known scale caveats for guide rendering and kit assembly. |
 | `blender_camera.py` | `get_or_create_origin_target`, `create_iso_camera` | [OBSOLETE-MESH] blender_camera.py — Isometric orthographic camera + target-empty creation for blender_iso_rig. |
 | `blender_fbx_import.py` | `import_fbx`, `report` | [OBSOLETE-MESH] blender_fbx_import.py — Mixamo FBX import, normalization, and lighting for blender_iso_rig. |
 | `blender_iso_rig.py` | `parse_args`, `main` | [OBSOLETE-MESH] blender_iso_rig.py — Isometric camera rig for isoroll asset rendering. |
